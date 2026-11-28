@@ -622,7 +622,7 @@ setInterval(() => { if (document.visibilityState === 'visible') pruefeNeuePreise
 
 // ---------- Start ----------
 async function start() {
-  initAnsicht(document.getElementById('ansicht-knopf'));
+  initAnsicht(document.getElementById('ansicht-knopf'), { geaendert: () => { if (ctx.filiale) render(); } });
   try {
     ctx.filialen = await ladeFilialen();
     ctx.filiale = aktiveFiliale(ctx.filialen);

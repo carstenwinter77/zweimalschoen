@@ -408,6 +408,15 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .kacheln-breit .kachel .badge { margin: 0 0 0 auto; }
   .chip-wert { max-width: 11ch; }
   :root[data-schrift='gross'] .kopf-filiale, :root[data-schrift='sehr-gross'] .kopf-text { display: none; }
+  /* Sehr große Schrift auf dem Handy: Kopf enger, damit Logo, „Einstellungen“ und „Preisliste“ nebeneinander passen. */
+  :root[data-schrift='gross'] .kopf { gap: 10px; }
+  :root[data-schrift='gross'] .admin-link { min-width: 0; }
+  :root[data-schrift='sehr-gross'] .kopf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  :root[data-schrift='sehr-gross'] .logo-bild { height: 28px; padding: 3px 5px; }
+  :root[data-schrift='sehr-gross'] .admin-link { min-width: 0; padding: 2px 3px; }
+  :root[data-schrift='sehr-gross'] .kopf-beschriftung { font-size: 10px; letter-spacing: 0; }
+  :root[data-schrift='sehr-gross'] .admin-zahnrad { margin-left: 6px; }
+  :root[data-schrift='sehr-gross'] .logo-bild { height: 24px; }
   .neu-knopf { display: none; }
   .rechenweg { padding: 16px; font-size: 16px; }
 }
@@ -727,6 +736,6 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .ordner-tabelle { margin-top: var(--abstand); }
 .ordner-tabelle .tabelle { max-width: 360px; }
 
-/* Schalter „Oberkategorien“ in der Bewährten Methode */
-.ordner-ober-schalter { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); }
-.ordner-ober-schalter .schalter-titel { font-weight: 600; }
+
+/* Einstellungen: Zwischentitel vor den Ansicht-Optionen */
+.ansicht-zwischentitel { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--beere-rand); font-size: 1.05em; }

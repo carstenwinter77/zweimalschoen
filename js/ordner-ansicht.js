@@ -3,6 +3,7 @@
 import { h, leere } from './dom.js';
 import { berechneOrdnerPreis, neuwarePreis, spanne, sucheOrdner } from './ordner.js';
 import { buchstabe } from './pricing.js';
+import { oberkategorienAn } from './ansicht.js';
 
 let daten = null;
 let fehler = null;
@@ -16,9 +17,8 @@ let teilSuche = '';
 let bereich = 'teile';
 // Gewählte Oberkategorie in „Kategorie A–Z“: null = Übersicht, 'alle' = ganze Liste A–Z, sonst die id.
 let ober = null;
-// Schalter „Oberkategorien“: an = erst Warengruppe, dann Kleidungsstück; aus = lange Liste A–Z. Das Gerät merkt es sich.
-const OBER_SCHLUESSEL = 'zms:ordner-ober';
-let mitOber = (() => { try { return localStorage.getItem(OBER_SCHLUESSEL) !== 'aus'; } catch { return true; } })();
+// Einstellung „Oberkategorien“ (unter Einstellungen oben rechts): an = erst Warengruppe, dann Kleidungsstück; aus = lange Liste A–Z.
+let mitOber = oberkategorienAn();
 let markenSuche = '';
 
 export async function ladeOrdner(filialeId) {
@@ -155,6 +155,8 @@ function renderTeil(schritt) {
     k.querySelector('img')?.addEventListener('error', (e) => e.target.closest('.kachel-icon')?.remove());
     return k;
   };
+  // Einstellung geändert: zurück zur Übersicht.
+  if (mitOber !== oberkategorienAn()) { mitOber = oberkategorienAn(); ober = null; }
   const teile = daten.teile.filter((t) => t.bereich === bereich);
   const gruppen = new Map();
   for (const t of teile) {
@@ -238,17 +240,6 @@ function renderTeil(schritt) {
       u.kachel({ titel: 'Teil unbekannt', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
     // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
     reiter,
-    bereich === 'teile' && daten.oberkategorien?.length > 0 && h('label', { class: 'schalter ordner-ober-schalter' },
-      h('span', { class: 'schalter-text' },
-        h('span', { class: 'schalter-titel' }, 'Oberkategorien'),
-        h('span', { class: 'schalter-unter' }, mitOber ? 'Erst Warengruppe wählen, dann das Kleidungsstück' : 'Aus: alle Kleidungsstücke in einer Liste A–Z')),
-      h('input', { type: 'checkbox', role: 'switch', checked: mitOber, onchange: (e) => {
-        mitOber = e.target.checked;
-        try { localStorage.setItem(OBER_SCHLUESSEL, mitOber ? 'an' : 'aus'); } catch { /* ohne Speicher gilt es bis zum Neuladen */ }
-        ober = null; teilSuche = '';
-        u.sprich(mitOber ? 'Oberkategorien an' : 'Oberkategorien aus');
-        u.render();
-      } })),
     bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
     buchstaben.length > 1 && (bereich !== 'teile' || ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
       buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),

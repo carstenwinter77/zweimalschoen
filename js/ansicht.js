@@ -1,9 +1,9 @@
-// Ansicht und Hilfe: größere Schrift, mehr Kontrast, Vorlesen, weniger Bewegung, Haptik.
+// Einstellungen: Oberkategorien, größere Schrift, mehr Kontrast, Vorlesen, weniger Bewegung, Haptik.
 // Die Einstellungen gelten pro Gerät und werden lokal gespeichert.
 import { h, leere } from './dom.js';
 
 const SCHLUESSEL = 'zms:ansicht';
-const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true };
+const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true };
 
 const MODUS = [['auto', 'Automatisch (wie Gerät)'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
 const SCHRIFT = [['normal', 'Normal'], ['gross', 'Groß'], ['sehr-gross', 'Sehr groß']];
@@ -45,6 +45,7 @@ export function sprich(text, erzwingen = false) {
 
 /** Begrüßung und Nachrichten bei schönen Funden. */
 export const freudeAn = () => einstellungen.freude;
+export const oberkategorienAn = () => einstellungen.oberkategorien !== false;
 
 // ---------- Haptik ----------
 // Android: Vibrations-Schnittstelle des Browsers.
@@ -99,7 +100,7 @@ function schalter(titel, beschreibung, wert, onchange) {
     h('input', { type: 'checkbox', role: 'switch', checked: wert, onchange: (e) => onchange(e.target.checked) }));
 }
 
-export function initAnsicht(knopf) {
+export function initAnsicht(knopf, { geaendert } = {}) {
   anwenden();
   document.addEventListener('click', haptikBeimTippen, true);
   // Wechselt das Gerät zwischen hell und dunkel, die Statusleiste mitziehen.
@@ -112,8 +113,13 @@ export function initAnsicht(knopf) {
     leere(dialog,
       h('form', { method: 'dialog', class: 'ansicht-inhalt' },
         h('div', { class: 'ansicht-kopf' },
-          h('h2', { id: 'ansicht-titel' }, 'Ansicht und Hilfe'),
+          h('h2', { id: 'ansicht-titel' }, 'Einstellungen'),
           h('button', { type: 'submit', class: 'loeschen', 'aria-label': 'Schließen' }, '✕')),
+        schalter('Oberkategorien', 'An: erst die Warengruppe wählen (z. B. Jacken & Mäntel), dann das Kleidungsstück. Aus: alle Kleidungsstücke in einer langen Liste A–Z.', oberkategorienAn(), (v) => {
+          setze('oberkategorien', v);
+          geaendert?.();
+        }),
+        h('h3', { class: 'ansicht-zwischentitel' }, 'Ansicht und Hilfe'),
         auswahlGruppe('Farbschema', 'modus', MODUS, einstellungen.modus, (v) => setze('modus', v)),
         auswahlGruppe('Schriftgröße', 'schrift', SCHRIFT, einstellungen.schrift, (v) => setze('schrift', v)),
         auswahlGruppe('Kontrast', 'kontrast', KONTRAST, einstellungen.kontrast, (v) => setze('kontrast', v)),
@@ -130,10 +136,10 @@ export function initAnsicht(knopf) {
         h('details', { class: 'hilfe' },
           h('summary', {}, 'So funktioniert der Preisfinder'),
           h('ol', {},
-            h('li', {}, 'Antippen, was es ist, zum Beispiel Jacke, und dann die genaue Art.'),
-            h('li', {}, 'Marke suchen oder über die Buchstaben A bis Z finden. Unbekannte Marken über „Unbekannt / No-Name“.'),
-            h('li', {}, 'Hochwertige Materialien vom Etikett mit Anteil eintragen. Baumwolle oder Synthetik einfach überspringen.'),
-            h('li', {}, 'Zustand wählen. Der Preis erscheint groß mit Rechenweg.'),
+            h('li', {}, 'Kleidungsstück wählen: über die Oberkategorie, die Liste A–Z oder die Suche.'),
+            h('li', {}, 'Marke suchen oder über die Buchstaben A bis Z finden. Unbekannte Marken über „Ohne Marke / unbekannt“.'),
+            h('li', {}, 'Edles Material vom Etikett mit Anteil eintragen, sonst „Kein besonderes Material“.'),
+            h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
             h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'))),
         aktionen()));
   };
