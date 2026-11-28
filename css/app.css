@@ -115,7 +115,7 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
 }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
 /* Original-Logo auf weißem Grund, damit es auch im Dunkelmodus lesbar bleibt. */
-.logo-bild { display: block; height: 44px; width: auto; background: #fff; border-radius: 10px; padding: 4px 8px; box-sizing: content-box; }
+.logo-bild { display: block; height: 48px; width: auto; background: #fff; border-radius: 8px; padding: 4px 6px; box-sizing: content-box; }
 .kachel-bild { display: block; width: 1.15em; height: 1.15em; }
 .kopf-text { display: flex; flex-direction: column; line-height: 1.15; border-left: 1px solid var(--beere-rand); padding-left: 16px; min-width: 0; }
 .kopf-titel { text-transform: uppercase; letter-spacing: .08em; font-weight: 400; color: var(--pflaume); font-size: 17px; }
@@ -394,7 +394,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 @media (max-width: 479px) {
   :root { --kachel-min: 130px; --kachel-hoehe: 92px; --kopf-hoehe: 60px; }
   body { font-size: 17px; }
-  .logo-bild { height: 34px; padding: 3px 6px; }
+  .logo-bild { height: 38px; padding: 3px 5px; }
   .kopf { gap: 10px; }
   .kopf-text { padding-left: 10px; }
   .kopf-titel { font-size: 14px; }
@@ -416,7 +416,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   :root[data-schrift='sehr-gross'] .admin-link { min-width: 0; padding: 2px 3px; }
   :root[data-schrift='sehr-gross'] .kopf-beschriftung { font-size: 10px; letter-spacing: 0; }
   :root[data-schrift='sehr-gross'] .admin-zahnrad { margin-left: 6px; }
-  :root[data-schrift='sehr-gross'] .logo-bild { height: 24px; }
+  :root[data-schrift='sehr-gross'] .logo-bild { height: 26px; }
   .neu-knopf { display: none; }
   .rechenweg { padding: 16px; font-size: 16px; }
 }
@@ -445,7 +445,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 @media (orientation: landscape) and (max-height: 520px) {
   :root { --kopf-hoehe: 52px; --kachel-hoehe: 76px; --kachel-min: 140px; --abstand: 12px; }
   .kopf { position: static; padding-top: 4px; padding-bottom: 4px; }
-  .logo-bild { height: 32px; }
+  .logo-bild { height: 36px; }
   .uebersicht { top: var(--abstand); }
   .uebersicht ol { gap: 6px; }
   .schritt-chip button { min-height: 44px; padding: 4px 10px 4px 4px; }
@@ -753,3 +753,11 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   /* Als App auf dem Home-Bildschirm nicht unter die Statusleiste rutschen. */
   .ordner-buchstabe { top: calc(var(--klebe-oben, 0px) + env(safe-area-inset-top, 0px)); }
 }
+
+/* Handy: Das größere Logo braucht den Platz, „Preisfinder / Filiale“ entfällt dort (Filiale steht in der Preisliste). */
+@media (max-width: 479px) {
+  .kopf-text { display: none; }
+  .kopf { gap: 8px; }
+  .admin-zahnrad { margin-left: 4px; }
+}
+@media (max-width: 379px) { :root[data-schrift='gross'] .logo-bild { height: 32px; } }
