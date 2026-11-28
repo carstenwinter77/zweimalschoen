@@ -233,8 +233,15 @@ function datenTab(ctx, neuZeichnen) {
       h('code', {}, `data/filialen/${fid}.json`), ' ersetzen.'),
     h('div', { class: 'aktionen' },
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => download(`${fid}.json`, JSON.stringify(d, null, 2) + '\n', 'application/json') }, 'JSON herunterladen'),
-      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: async () => {
-        if (!confirm('Alle Änderungen auf diesem Gerät verwerfen und die Standard-Preisliste laden?')) return;
+      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: async (e) => {
+        // Zweistufig im Knopf selbst bestätigen statt confirm(), das nicht überall angezeigt wird.
+        const knopf = e.currentTarget;
+        if (!knopf.dataset.bestaetigen) {
+          knopf.dataset.bestaetigen = '1';
+          knopf.textContent = 'Wirklich verwerfen? Nochmal tippen';
+          setTimeout(() => { delete knopf.dataset.bestaetigen; knopf.textContent = 'Änderungen verwerfen'; }, 5000);
+          return;
+        }
         verwerfeLokaleAenderungen(fid);
         ctx.daten = await ladeStandardDaten(fid);
         ctx.lokalGeaendert = false;
