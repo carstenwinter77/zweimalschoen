@@ -190,9 +190,9 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .erklaerung { color: var(--text-leise); margin: 0 0 14px; font-size: 16px; }
 .erklaerung p { margin: 0 0 8px; }
 .erklaerung strong { color: var(--text); font-weight: 500; }
-.freischalten { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 16px; margin: 12px 0; max-width: 640px; }
-.freischalten .zeile-neu > input { flex: 2 1 180px; width: auto; }
-.sync-hinweis[hidden] { display: none; }
+.entwurf-hinweis { margin: 12px 0; }
+.entwurf-hinweis p { margin: 0 0 10px; }
+.entwurf-hinweis .aktionen { margin-top: 0; }
 
 .kacheln {
   display: grid; gap: 12px;

@@ -1,9 +1,9 @@
-// Ansicht und Hilfe: größere Schrift, mehr Kontrast, Vorlesen, weniger Bewegung.
+// Ansicht und Hilfe: größere Schrift, mehr Kontrast, Vorlesen, weniger Bewegung, Haptik.
 // Die Einstellungen gelten pro Gerät und werden lokal gespeichert.
 import { h, leere } from './dom.js';
 
 const SCHLUESSEL = 'zms:ansicht';
-const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false };
+const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true };
 
 const MODUS = [['auto', 'Automatisch (wie Gerät)'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
 const SCHRIFT = [['normal', 'Normal'], ['gross', 'Groß'], ['sehr-gross', 'Sehr groß']];
@@ -43,6 +43,45 @@ export function sprich(text, erzwingen = false) {
   } catch { /* Vorlesen nicht verfügbar */ }
 }
 
+// ---------- Haptik ----------
+// Android: Vibrations-Schnittstelle des Browsers.
+// iPhone/iPad: Safari kennt keine Vibration. Ab iOS 18 gibt aber das Umlegen eines Schalters
+// (<input type="checkbox" switch>) ein leichtes Klick-Gefühl, das nutzen wir unsichtbar.
+const istIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const kannVibrieren = typeof navigator.vibrate === 'function';
+export const haptikVerfuegbar = kannVibrieren || istIOS;
+let iosSchalter = null;
+
+function iosTick() {
+  if (!iosSchalter) {
+    iosSchalter = document.createElement('label');
+    iosSchalter.setAttribute('aria-hidden', 'true');
+    iosSchalter.style.display = 'none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    iosSchalter.append(input);
+    document.body.append(iosSchalter);
+  }
+  iosSchalter.click();
+}
+
+/** Kurzes, sanftes Feedback. art: 'tipp' beim Antippen, 'ergebnis' wenn der Preis erscheint. */
+export function haptik(art = 'tipp') {
+  if (!einstellungen.haptik) return;
+  try {
+    if (kannVibrieren) navigator.vibrate(art === 'ergebnis' ? [12, 70, 18] : 8);
+    else if (istIOS) iosTick();
+  } catch { /* nicht verfügbar */ }
+}
+
+function haptikBeimTippen(e) {
+  if (iosSchalter?.contains(e.target)) return;
+  const ziel = e.target.closest?.('button, a.knopf, .segment, .schalter, summary');
+  if (ziel && !ziel.disabled) haptik();
+}
+
 function auswahlGruppe(titel, name, optionen, wert, onchange) {
   return h('fieldset', { class: 'ansicht-gruppe' },
     h('legend', {}, titel),
@@ -59,6 +98,7 @@ function schalter(titel, beschreibung, wert, onchange) {
 
 export function initAnsicht(knopf) {
   anwenden();
+  document.addEventListener('click', haptikBeimTippen, true);
   // Wechselt das Gerät zwischen hell und dunkel, die Statusleiste mitziehen.
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', anwenden);
   const dialog = h('dialog', { class: 'ansicht-dialog', 'aria-labelledby': 'ansicht-titel' });
@@ -80,6 +120,9 @@ export function initAnsicht(knopf) {
           if (v) sprich('Vorlesen ist eingeschaltet.');
         }),
         schalter('Weniger Bewegung', 'Schaltet Animationen ab.', einstellungen.ruhig, (v) => setze('ruhig', v)),
+        schalter('Haptik', haptikVerfuegbar
+          ? 'Sanftes Antippen-Gefühl bei jedem Knopf und wenn der Preis erscheint.'
+          : 'Auf diesem Gerät nicht verfügbar (nur Handy und Tablet).', einstellungen.haptik, (v) => setze('haptik', v)),
         h('details', { class: 'hilfe' },
           h('summary', {}, 'So funktioniert der Preisfinder'),
           h('ol', {},

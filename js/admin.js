@@ -1,76 +1,77 @@
-// Admin-Bereich: Marken, Grundpreise, Faktoren und feste Preise pflegen, CSV importieren/exportieren.
+// Admin-Bereich: Preisliste ansehen, Änderungen als Entwurf vorbereiten, CSV importieren/exportieren.
 import { h, leere } from './dom.js';
 import { TABELLEN, exportiere, importiere, slug, zahl } from './csv.js';
 import { buchstabe, formatEuro } from './pricing.js';
-import { download, ladeStandardDaten, speichereDaten, verwerfeLokaleAenderungen } from './store.js';
-import { istAusstehend, merkeAusstehend, pruefeSchreibschluessel, schreibschluessel, setzeSchreibschluessel, speichereZentral, zentralAktiv } from './zentral.js';
+import { download } from './store.js';
 
+// Die gültige Preisliste liegt als Datei im GitHub-Repository und ist auf allen Geräten gleich.
+// Änderungen hier sind ein Entwurf auf diesem Gerät. Er gilt erst, wenn die Datei in GitHub ersetzt wird.
 let tab = 'marken';
 let markenFilter = '';
+let entwurf = null;
+let entwurfGeaendert = false;
 
-let speicherTimer = null;
-let syncHoerer = null;
-
-const uhrzeit = (t) => t ? new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-
-function statusText(ctx) {
-  if (speicherTimer) return 'Wird gespeichert …';
-  if (!zentralAktiv()) {
-    return ctx.quelle === 'lokal' ? 'Dieses Gerät nutzt eigene, geänderte Preise (nur auf diesem Gerät).' : 'Standard-Preisliste aus dem Repository.';
-  }
-  if (istAusstehend(ctx.filiale.id)) {
-    return schreibschluessel()
-      ? 'Änderungen sind auf diesem Gerät gespeichert und werden zentral nachgereicht, sobald Internet da ist.'
-      : 'Änderungen sind nur auf diesem Gerät gespeichert. Zum zentralen Speichern oben den Schreibschlüssel eingeben.';
-  }
-  if (ctx.quelle === 'standard') return 'Zentrale Preisliste ist eingerichtet, aber noch leer. Die erste Änderung legt sie für alle Geräte an.';
-  return `Zentrale Preisliste für alle Geräte${ctx.geaendert ? `, zuletzt geändert am ${uhrzeit(ctx.geaendert)}` : ''}.`;
+const entwurfKey = (id) => `zms:entwurf:${id}`;
+function ladeEntwurf(id) {
+  try { return JSON.parse(localStorage.getItem(entwurfKey(id)) ?? 'null'); } catch { return null; }
+}
+function sichereEntwurf(id, daten) {
+  try {
+    if (daten) localStorage.setItem(entwurfKey(id), JSON.stringify(daten));
+    else localStorage.removeItem(entwurfKey(id));
+  } catch { /* Speicher voll oder gesperrt */ }
 }
 
-export function zeigeAdmin(app, ctx, schliessen) {
-  const neuZeichnen = () => zeigeAdmin(app, ctx, schliessen);
-  const fid = ctx.filiale.id;
-  const status = h('span', { class: 'admin-status', role: 'status' }, statusText(ctx));
-  // Nach neuZeichnen gibt es ein neues Status-Element, daher jedes Mal suchen.
-  const setzeStatus = (t) => { const el = document.querySelector('.admin-status'); if (el) el.textContent = t; };
-  const zentralSpeichern = async () => {
-    const r = await speichereZentral(fid, ctx.daten);
-    speicherTimer = null;
-    if (r.ok) Object.assign(ctx, { quelle: 'zentral', geaendert: r.geaendert });
-    setzeStatus(r.ok ? `Gespeichert für alle Geräte (${uhrzeit(r.geaendert)}).`
-      : r.fehler === 'schluessel-falsch' ? 'Nicht zentral gespeichert: Der Schreibschlüssel stimmt nicht mehr. Bitte neu eingeben.'
-        : statusText(ctx));
-  };
-  const speichern = () => {
-    if (!zentralAktiv()) {
-      speichereDaten(fid, ctx.daten);
-      ctx.quelle = 'lokal';
-      status.textContent = 'Gespeichert auf diesem Gerät.';
+const ladeEntwurfHerunter = (fid, daten) => download(`${fid}.json`, JSON.stringify(daten, null, 2) + '\n', 'application/json');
+
+function verwerfKnopf(text, fid, neuZeichnen) {
+  return h('button', { type: 'button', class: 'knopf knopf-leise', onclick: (e) => {
+    // Zweistufig im Knopf selbst bestätigen statt confirm(), das nicht überall angezeigt wird.
+    const knopf = e.currentTarget;
+    if (!knopf.dataset.bestaetigen) {
+      knopf.dataset.bestaetigen = '1';
+      knopf.textContent = 'Wirklich verwerfen? Nochmal tippen';
+      setTimeout(() => { delete knopf.dataset.bestaetigen; knopf.textContent = text; }, 5000);
       return;
     }
-    // Kurz warten, damit beim Tippen nicht jede Ziffer einzeln gesendet wird.
-    merkeAusstehend(fid, ctx.daten);
-    clearTimeout(speicherTimer);
-    speicherTimer = setTimeout(zentralSpeichern, 700);
-    setzeStatus('Wird gespeichert …');
+    sichereEntwurf(fid, null);
+    entwurf = null;
+    entwurfGeaendert = false;
+    neuZeichnen();
+  } }, text);
+}
+
+export function zeigeAdmin(app, ctx, schliessenAussen) {
+  const fid = ctx.filiale.id;
+  const schliessen = () => {
+    // Ohne Änderungen beim nächsten Öffnen wieder von der aktuellen Liste ausgehen.
+    if (!entwurfGeaendert) entwurf = null;
+    schliessenAussen();
+  };
+  const neuZeichnen = () => zeigeAdmin(app, ctx, schliessenAussen);
+  if (!entwurf) {
+    const gespeichert = ladeEntwurf(fid);
+    entwurfGeaendert = !!gespeichert;
+    entwurf = gespeichert ?? structuredClone(ctx.daten);
+  }
+  // Die Tabs arbeiten auf dem Entwurf, nie auf der gültigen Liste.
+  const ectx = { ...ctx, daten: entwurf };
+  const speichern = () => {
+    entwurf = ectx.daten;
+    sichereEntwurf(fid, entwurf);
+    if (!entwurfGeaendert) { entwurfGeaendert = true; neuZeichnen(); }
   };
 
-  // Hinweis, wenn ein anderes Gerät inzwischen etwas geändert hat.
-  if (syncHoerer) document.removeEventListener('zms:sync', syncHoerer);
-  const fremdHinweis = h('div', { class: 'hinweisband sync-hinweis', hidden: !ctx.wartend },
-    'Auf einem anderen Gerät wurde die Preisliste geändert. ',
-    h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => {
-      Object.assign(ctx, { daten: ctx.wartend.daten, geaendert: ctx.wartend.geaendert, quelle: 'zentral', wartend: null });
-      neuZeichnen();
-    } }, 'Neuen Stand laden'));
-  syncHoerer = () => {
-    if (!document.contains(status)) return;
-    fremdHinweis.hidden = !ctx.wartend;
-    status.textContent = statusText(ctx);
-  };
-  document.addEventListener('zms:sync', syncHoerer);
-
-  const freischalten = zentralAktiv() && !schreibschluessel() && schluesselFormular(ctx, neuZeichnen);
+  const status = entwurfGeaendert
+    ? h('div', { class: 'hinweisband entwurf-hinweis', role: 'status' },
+      h('p', {}, h('strong', {}, 'Entwurf mit Änderungen, nur auf diesem Gerät. '),
+        'Im Laden gelten weiter die Preise aus GitHub. Damit die Änderungen für alle Geräte gelten: Entwurf herunterladen und in GitHub die Datei ',
+        h('code', {}, `data/filialen/${fid}.json`), ' damit ersetzen, oder die Datei an Claude schicken.'),
+      h('div', { class: 'aktionen' },
+        h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => ladeEntwurfHerunter(fid, entwurf) }, 'Entwurf herunterladen'),
+        verwerfKnopf('Entwurf verwerfen', fid, neuZeichnen)))
+    : h('span', { class: 'admin-status', role: 'status' },
+      'Diese Preise kommen aus GitHub und sind auf allen Geräten gleich. Änderungen hier werden zuerst als Entwurf gespeichert.');
 
   const tabs = [
     ['marken', 'Marken'],
@@ -81,19 +82,17 @@ export function zeigeAdmin(app, ctx, schliessen) {
   ];
 
   let inhalt;
-  if (tab === 'marken') inhalt = markenTab(ctx, speichern, neuZeichnen);
-  else if (tab === 'grundpreise') inhalt = grundpreiseTab(ctx, speichern, neuZeichnen);
-  else if (tab === 'faktoren') inhalt = faktorenTab(ctx, speichern, neuZeichnen);
-  else if (tab === 'produkte') inhalt = produkteTab(ctx, speichern, neuZeichnen);
-  else inhalt = datenTab(ctx, speichern, neuZeichnen);
+  if (tab === 'marken') inhalt = markenTab(ectx, speichern, neuZeichnen);
+  else if (tab === 'grundpreise') inhalt = grundpreiseTab(ectx, speichern, neuZeichnen);
+  else if (tab === 'faktoren') inhalt = faktorenTab(ectx, speichern, neuZeichnen);
+  else if (tab === 'produkte') inhalt = produkteTab(ectx, speichern, neuZeichnen);
+  else inhalt = datenTab(ectx, speichern, neuZeichnen);
 
   leere(app, h('div', { class: 'admin' },
     h('div', { class: 'admin-kopf' },
       h('h2', {}, `Preisliste verwalten · ${ctx.daten.filiale?.name ?? ''}`),
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: schliessen }, 'Fertig')),
     status,
-    fremdHinweis,
-    freischalten,
     h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, name]) =>
       h('button', { type: 'button', role: 'tab', class: `tab${tab === id ? ' aktiv' : ''}`, 'aria-selected': String(tab === id),
         onclick: () => { tab = id; neuZeichnen(); } }, name))),
@@ -317,26 +316,6 @@ function produkteTab(ctx, speichern, neuZeichnen) {
   ];
 }
 
-function schluesselFormular(ctx, neuZeichnen) {
-  const feld = h('input', { type: 'password', class: 'suchfeld', id: 'schreibschluessel', autocomplete: 'off', placeholder: 'Schreibschlüssel' });
-  const meldung = h('p', { class: 'warnung', hidden: true });
-  return h('form', { class: 'freischalten', onsubmit: async (e) => {
-    e.preventDefault();
-    const s = feld.value.trim();
-    if (!s) return;
-    try {
-      if (!(await pruefeSchreibschluessel(s))) { meldung.textContent = 'Der Schlüssel stimmt nicht.'; meldung.hidden = false; return; }
-    } catch { meldung.textContent = 'Keine Verbindung. Bitte später nochmal versuchen.'; meldung.hidden = false; return; }
-    setzeSchreibschluessel(s);
-    if (istAusstehend(ctx.filiale.id)) await ctx.aktualisiere();
-    neuZeichnen();
-  } },
-    h('label', { class: 'neupreis-label', for: 'schreibschluessel' }, 'Dieses Gerät zum Ändern freischalten'),
-    h('p', { class: 'erklaerung' }, 'Ansehen geht ohne. Damit Änderungen für alle Geräte gelten, einmal den Schreibschlüssel eingeben. Das Gerät merkt ihn sich.'),
-    h('div', { class: 'zeile-neu' }, feld, h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Freischalten')),
-    meldung);
-}
-
 function datenTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
   const fid = ctx.filiale.id;
@@ -370,29 +349,12 @@ function datenTab(ctx, speichern, neuZeichnen) {
     h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' }, h('tbody', {}, zeilen))),
     meldung,
     h('h3', {}, 'Gesamte Preisliste'),
-    zentralAktiv()
-      ? h('p', { class: 'erklaerung' }, 'Alle Änderungen gelten sofort für alle Geräte der Filiale. Die JSON-Datei ist eine Sicherungskopie der gesamten Liste.')
-      : h('p', { class: 'erklaerung' },
-        'Änderungen werden nur auf diesem Gerät gespeichert. Damit alle Geräte der Filiale dieselben Preise nutzen, die JSON-Datei herunterladen und im Repository unter ',
-        h('code', {}, `data/filialen/${fid}.json`), ' ersetzen.'),
-    zentralAktiv() && (ctx.daten.version ?? 0) < (ctx.standardVersion ?? 0) && h('p', { class: 'warnung' },
-      'Im Repository gibt es eine neuere Standardliste (z. B. neue Kategorien). Übernehmen ersetzt die zentrale Liste.'),
+    h('p', { class: 'erklaerung' },
+      'Die gültige Preisliste ist die Datei ', h('code', {}, `data/filialen/${fid}.json`),
+      ' im GitHub-Repository. Alle Geräte laden sie beim Start und prüfen jede Minute auf eine neue Fassung. Ein CSV-Import landet wie jede Änderung hier zuerst im Entwurf.'),
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => download(`${fid}.json`, JSON.stringify(d, null, 2) + '\n', 'application/json') }, 'JSON herunterladen'),
-      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: async (e) => {
-        // Zweistufig im Knopf selbst bestätigen statt confirm(), das nicht überall angezeigt wird.
-        const knopf = e.currentTarget;
-        if (!knopf.dataset.bestaetigen) {
-          knopf.dataset.bestaetigen = '1';
-          const vorher = knopf.textContent;
-          knopf.textContent = zentralAktiv() ? 'Wirklich für alle Geräte ersetzen? Nochmal tippen' : 'Wirklich verwerfen? Nochmal tippen';
-          setTimeout(() => { delete knopf.dataset.bestaetigen; knopf.textContent = vorher; }, 5000);
-          return;
-        }
-        ctx.daten = await ladeStandardDaten(fid);
-        if (zentralAktiv()) speichern();
-        else { verwerfeLokaleAenderungen(fid); ctx.quelle = 'standard'; }
-        neuZeichnen();
-      } }, zentralAktiv() ? 'Standardliste übernehmen' : 'Änderungen verwerfen')),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => ladeEntwurfHerunter(fid, d) },
+        entwurfGeaendert ? 'Entwurf herunterladen' : 'Preisliste herunterladen (JSON)'),
+      entwurfGeaendert && verwerfKnopf('Entwurf verwerfen', fid, neuZeichnen)),
   ];
 }

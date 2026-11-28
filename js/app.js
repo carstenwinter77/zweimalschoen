@@ -1,9 +1,8 @@
 import { h, leere } from './dom.js';
 import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, neupreisFaktor, formatEuro, formatFaktor, materialAufschlag, materialienFuer, produkteFuer, sucheMarken } from './pricing.js';
-import { initAnsicht, sprich } from './ansicht.js';
-import { aktiveFiliale, ladeDaten, ladeFilialen } from './store.js';
+import { haptik, initAnsicht, sprich } from './ansicht.js';
+import { aktiveFiliale, ladeDaten, ladeFilialen, raeumeAlteLokaleDatenAuf } from './store.js';
 import { zeigeAdmin } from './admin.js';
-import { holeZeitstempel, holeZentral, istAusstehend, speichereZentral, zentralAktiv } from './zentral.js';
 
 const app = document.getElementById('app');
 const filialName = document.getElementById('filiale-name');
@@ -12,11 +11,7 @@ const ctx = {
   filialen: null,
   filiale: null,
   daten: null,
-  quelle: 'standard', // siehe ladeDaten in store.js
-  geaendert: null, // Zeitstempel der zentralen Liste
-  standardVersion: null,
-  wartend: null, // neue zentrale Preise, die erst beim nächsten Teil übernommen werden
-  aktualisiere: () => pruefeZentral(), // für den Admin-Bereich
+  wartend: null, // neue Preisliste aus GitHub, die erst beim nächsten Teil übernommen wird
 };
 
 // ---------- Zustand des Klick-Ablaufs ----------
@@ -531,6 +526,7 @@ function renderErgebnis(schritt, index) {
   const badge = sel.preisschild ? h('span', { class: 'badge stufe-lens' }, `${formatAnteil(d.einstellungen.neupreisAnteil ?? 100 / 3)} vom Neupreis`)
     : sel.lens ? h('span', { class: 'badge stufe-lens' }, 'Über Google Lens')
       : h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`);
+  haptik('ergebnis');
   sprich(`Preis: ${formatEuro(endpreis).replace(/\u00a0/g, ' ')}. ${r.hinweise.join(' ')}`);
 
   return [kopfzeile(schritt, index),
@@ -547,43 +543,34 @@ function renderErgebnis(schritt, index) {
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'))];
 }
 
-// ---------- Zentrale Preisliste ----------
-// Neue Preise von anderen Geräten werden nicht mitten in einer Preisermittlung getauscht,
+// ---------- Neue Preisliste aus GitHub ----------
+// Neue Preise werden nicht mitten in einer Preisermittlung getauscht,
 // sondern beim nächsten Teil (oder sofort, wenn gerade nichts ausgewählt ist).
 const mittenDrin = () => location.hash === '#admin' || aktuell !== 'kategorie' || sel.kategorie || sel.neupreis || sel.preisschild || sel.lensStart;
 
 function uebernimmWartende() {
   if (!ctx.wartend) return;
-  Object.assign(ctx, { daten: ctx.wartend.daten, geaendert: ctx.wartend.geaendert, quelle: 'zentral', wartend: null });
+  ctx.daten = ctx.wartend;
+  ctx.wartend = null;
 }
 
 let pruefungLaeuft = false;
-async function pruefeZentral() {
-  if (!zentralAktiv() || !ctx.filiale || pruefungLaeuft) return;
+async function pruefeNeuePreise() {
+  if (!ctx.filiale || pruefungLaeuft || !navigator.onLine) return;
   pruefungLaeuft = true;
-  const fid = ctx.filiale.id;
   try {
-    if (istAusstehend(fid)) {
-      // Eigene Änderungen, die offline gemacht wurden, nachreichen.
-      const r = await speichereZentral(fid, ctx.daten);
-      if (r.ok) Object.assign(ctx, { quelle: 'zentral', geaendert: r.geaendert });
-      return;
-    }
-    const t = await holeZeitstempel(fid);
-    if (t == null || t === ctx.geaendert) { if (t) ctx.quelle = 'zentral'; return; }
-    const z = await holeZentral(fid);
-    if (!z) return;
-    ctx.wartend = z;
+    const neu = await ladeDaten(ctx.filiale.id);
+    if (JSON.stringify(neu) === JSON.stringify(ctx.wartend ?? ctx.daten)) return;
+    ctx.wartend = neu;
     if (!mittenDrin()) { uebernimmWartende(); render(); }
   } catch { /* offline, später erneut */ } finally {
     pruefungLaeuft = false;
-    document.dispatchEvent(new CustomEvent('zms:sync'));
   }
 }
 
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pruefeZentral(); });
-window.addEventListener('online', () => pruefeZentral());
-setInterval(() => { if (document.visibilityState === 'visible') pruefeZentral(); }, 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pruefeNeuePreise(); });
+window.addEventListener('online', () => pruefeNeuePreise());
+setInterval(() => { if (document.visibilityState === 'visible') pruefeNeuePreise(); }, 60 * 1000);
 
 // ---------- Start ----------
 async function start() {
@@ -591,10 +578,10 @@ async function start() {
   try {
     ctx.filialen = await ladeFilialen();
     ctx.filiale = aktiveFiliale(ctx.filialen);
-    Object.assign(ctx, await ladeDaten(ctx.filiale.id));
+    raeumeAlteLokaleDatenAuf();
+    ctx.daten = await ladeDaten(ctx.filiale.id);
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
-    pruefeZentral();
   } catch (e) {
     leere(app, h('div', { class: 'fehler' }, h('h2', {}, 'Die Preisliste konnte nicht geladen werden.'), h('p', {}, String(e.message ?? e))));
   }

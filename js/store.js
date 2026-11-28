@@ -1,10 +1,6 @@
-// Lädt die Preisdaten einer Filiale.
-// Mit zentraler Preisliste (data/zentral.json) gilt die Liste aus der Datenbank für alle Geräte.
-// Ohne werden Änderungen aus dem Admin-Bereich nur lokal gespeichert und überlagern die Datei aus dem Repository.
-import { holeZentral, istAusstehend, ladeZentralConfig, zwischenstand } from './zentral.js';
-
+// Lädt die Preisdaten einer Filiale. Gültig ist immer die Datei im Repository (data/filialen/<id>.json),
+// damit alle Geräte dieselben Preise haben. Offline liefert der Service Worker die zuletzt geladene Fassung.
 const AKTIVE_FILIALE = 'zms:filiale';
-const schluessel = (filialeId) => `zms:daten:${filialeId}`;
 
 function lese(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -33,48 +29,19 @@ export function setzeAktiveFiliale(id) {
   schreibe(AKTIVE_FILIALE, id);
 }
 
-export async function ladeStandardDaten(filialeId) {
-  const res = await fetch(`data/filialen/${filialeId}.json`);
+export async function ladeDaten(filialeId) {
+  // no-cache: beim Browser nachfragen, ob es eine neuere Fassung gibt, statt eine alte aus dem Zwischenspeicher zu nehmen.
+  const res = await fetch(`data/filialen/${filialeId}.json`, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Preisliste für ${filialeId} konnte nicht geladen werden.`);
   return res.json();
 }
 
-/**
- * Liefert { daten, quelle, geaendert, standardVersion }.
- * quelle: 'zentral' | 'zwischenstand' (zentrale Liste von diesem Gerät, noch nicht neu geprüft) |
- *         'ausstehend' (eigene Änderungen, noch nicht zentral gespeichert) | 'standard' | 'lokal'
- */
-export async function ladeDaten(filialeId) {
-  const standard = await ladeStandardDaten(filialeId);
-  const basis = { standardVersion: standard.version };
-  if (await ladeZentralConfig()) {
-    const zw = zwischenstand(filialeId);
-    if (zw?.daten && istAusstehend(filialeId)) return { ...basis, daten: zw.daten, quelle: 'ausstehend', geaendert: zw.geaendert };
-    // Sofort mit dem letzten Stand starten, die App prüft danach im Hintergrund auf neue Preise.
-    if (zw?.daten) return { ...basis, daten: zw.daten, quelle: 'zwischenstand', geaendert: zw.geaendert };
-    try {
-      const z = await holeZentral(filialeId);
-      if (z) return { ...basis, daten: z.daten, quelle: 'zentral', geaendert: z.geaendert };
-    } catch { /* offline: Standardliste nehmen */ }
-    return { ...basis, daten: standard, quelle: 'standard', geaendert: null };
-  }
-  const lokal = lese(schluessel(filialeId));
-  if (lokal) {
-    try {
-      const daten = JSON.parse(lokal);
-      // Lokale Änderungen nur übernehmen, wenn sie zum aktuellen Datenformat passen.
-      if (daten.version === standard.version) return { ...basis, daten, quelle: 'lokal', geaendert: null };
-    } catch { /* kaputt, Standard nehmen */ }
-  }
-  return { ...basis, daten: standard, quelle: 'standard', geaendert: null };
-}
-
-export function speichereDaten(filialeId, daten) {
-  return schreibe(schluessel(filialeId), JSON.stringify(daten));
-}
-
-export function verwerfeLokaleAenderungen(filialeId) {
-  schreibe(schluessel(filialeId), null);
+/** Alte, nur lokal gespeicherte Preis-Änderungen aus früheren Entwürfen der App entfernen. */
+export function raeumeAlteLokaleDatenAuf() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('zms:daten:'))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch { /* egal */ }
 }
 
 export function download(dateiname, inhalt, typ = 'text/csv;charset=utf-8') {
