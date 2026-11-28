@@ -17,7 +17,7 @@ Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Z
 - **Zustand** ist ein Faktor (1,1 = 10 % mehr, 0,5 = halber Preis).
 - **Feste Preise** aus dem Ordner (z. B. „Levi's 501 Jeans = 15 €“) ersetzen Grundpreis und Aufschläge. Der Zustand wird trotzdem eingerechnet.
 - **Unbekannte Marken** laufen ohne Markenaufschlag. Wer die Marke einschätzen kann, wählt die Stufe direkt.
-- **Neupreis bekannt** (z. B. Preisschild): Eigener kurzer Weg gleich auf der Startseite. Neupreis eintragen, der Gebrauchtpreis ist **1/3** davon (in der Preispflege einstellbar, 33,33 % zählt als genau ein Drittel). Marke, Material und Zustand entfallen.
+- **Neupreis bekannt** (z. B. Preisschild): Eigener kurzer Weg gleich auf der Startseite. Neupreis eintragen, der Gebrauchtpreis ist **1/3** davon (in der Preispflege einstellbar, 33,33 % zählt als genau ein Drittel). Marke, Material und Zustand entfallen. Der Preis erscheint schon beim Tippen, ein X leert das Feld für das nächste Teil.
 - **Google Lens** für unbekannte Teile: Auf der Startseite („Teil unbekannt“, Erklärung über das „?“) oder im Marken-Schritt („Mit Google Lens suchen“). Das öffnet Google Lens (bzw. eine Google-Shopping-Suche). Den dort gefundenen Neupreis tippt man ab, die Marke optional dazu. Der Preis ist ebenfalls einfach 1/3 vom Neupreis, ohne Aufschläge und ohne Zustand. In der App selbst steckt keine KI, und es wird nichts automatisch von Google ausgelesen (dafür gibt es keine offizielle Schnittstelle).
 - **Preis anpassen**: Jeder berechnete Preis lässt sich von Hand überschreiben. Der Rechenweg zeigt dann beide Werte.
 - **Rundung**: bis 10 € auf 0,50 €, bis 50 € auf 1 €, darüber auf 5 €. Mindestpreis 1 €. Alles einstellbar.

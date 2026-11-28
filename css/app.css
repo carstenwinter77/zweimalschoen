@@ -498,3 +498,20 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .lens-hilfe.hervorgehoben { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-rand); }
 .lens-hilfe.hervorgehoben a { color: inherit; }
 .lens-hilfe[hidden] { display: none; }
+
+/* Neupreis-Live-Rechner */
+.feld-mit-x { position: relative; flex: 1; min-width: 0; display: flex; }
+.feld-mit-x .neupreis-feld { padding-right: 60px; }
+.feld-leeren {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: 20px; line-height: 1; color: var(--text-leise); background: var(--beere-hell);
+}
+.neupreis-feld:placeholder-shown + .feld-leeren { display: none; }
+.neupreis-feld.klein { font-size: 28px; }
+.neupreis-karte { margin: 4px 0 0; }
+.neupreis-karte .preis { margin: 4px 0; }
+.neupreis-karte .neupreis-vorschau { color: var(--auf-dunkel-leise); font-size: 16px; }
+.neupreis-karte.leer .preis { opacity: .5; }
+.anpassen-zeile[hidden] { display: none; }
+.anpassen-zeile > .knopf { margin-right: 10px; margin-top: 4px; }
