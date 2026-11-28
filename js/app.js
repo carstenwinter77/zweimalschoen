@@ -163,13 +163,7 @@ function renderSchritt(schritt, index) {
   switch (schritt.id) {
     case 'kategorie':
       return [kopfzeile(schritt, index),
-        h('div', { class: 'kacheln kacheln-breit schnellweg' }, kachel({
-          titel: 'Neupreis bekannt?', unter: 'Zum Beispiel vom Preisschild. Direkt eintragen, ohne Marke und Material.', icon: '🏷️', klasse: 'kachel-neutral',
-          onclick: () => { sel = neueAuswahl(); sel.preisschild = true; gehe('preisschild'); },
-        }), kachel({
-          titel: 'Teil unbekannt?', unter: 'Mit Google Lens fotografieren und den Neupreis eintragen.', icon: '📷', klasse: 'kachel-neutral',
-          onclick: () => { sel = neueAuswahl(); Object.assign(sel, { lensStart: true, lens: true }); gehe('neupreis'); },
-        })),
+        renderSchnellwege(),
         h('div', { class: 'kacheln' }, d.kategorien.map((k) => kachel({
           titel: k.name, icon: k.icon, aktiv: sel.kategorie === k.id,
           onclick: () => {
@@ -218,6 +212,39 @@ function renderSchritt(schritt, index) {
     default:
       return null;
   }
+}
+
+// Zwei Abkürzungen auf der Startseite. Erklärung nur auf Wunsch über das „?“.
+function renderSchnellwege() {
+  const wege = [
+    { id: 'preisschild', titel: 'Neupreis bekannt', icon: '🏷️',
+      hilfe: 'Für Teile mit Preisschild oder bekanntem Neupreis: Neupreis eintragen, der Gebrauchtpreis wird direkt berechnet. Marke, Material und Zustand sind nicht nötig.',
+      start: () => { sel = neueAuswahl(); sel.preisschild = true; gehe('preisschild'); } },
+    { id: 'lens', titel: 'Teil unbekannt', icon: '📷',
+      hilfe: 'Für Teile, bei denen Marke oder Wert unklar sind: Mit Google Lens fotografieren, den Neupreis eines passenden Treffers eintragen und den Zustand wählen.',
+      start: () => { sel = neueAuswahl(); Object.assign(sel, { lensStart: true, lens: true }); gehe('neupreis'); } },
+  ];
+  const erklaerung = h('p', { class: 'schnellweg-hilfe', id: 'schnellweg-hilfe', role: 'note', hidden: true });
+  let offen = null;
+  const fragen = [];
+  const zeige = (w, knopf) => {
+    offen = offen === w.id ? null : w.id;
+    erklaerung.hidden = !offen;
+    erklaerung.textContent = offen ? w.hilfe : '';
+    fragen.forEach((f) => f.setAttribute('aria-expanded', String(f === knopf && !!offen)));
+    if (offen) sprich(w.hilfe, false);
+  };
+  return h('div', { class: 'schnellwege' },
+    h('div', { class: 'schnellweg-reihe' }, wege.map((w) => {
+      const frage = h('button', { type: 'button', class: 'schnellweg-frage', 'aria-label': `Was ist „${w.titel}“?`,
+        'aria-expanded': 'false', 'aria-controls': 'schnellweg-hilfe', onclick: () => zeige(w, frage) }, '?');
+      fragen.push(frage);
+      return h('div', { class: 'schnellweg' },
+        h('button', { type: 'button', class: 'schnellweg-knopf', onclick: w.start },
+          h('span', { class: 'schnellweg-icon', 'aria-hidden': 'true' }, w.icon), h('span', {}, w.titel)),
+        frage);
+    })),
+    erklaerung);
 }
 
 function renderMarke(schritt, index) {
