@@ -712,5 +712,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .ordner-material input[type='range'] { width: 100%; accent-color: var(--beere); min-height: 32px; }
 .ordner-schnellanteil { display: flex; gap: 8px; flex-wrap: wrap; }
 .knopf.knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 16px; flex: 1 1 70px; }
+.ordner-schnellanteil .knopf-klein { flex: 1 1 0; min-width: 0; padding: 6px 4px; white-space: nowrap; }
+.ordner-schnellanteil .knopf-klein.aktiv { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
 .ordner-tabelle { margin-top: var(--abstand); }
 .ordner-tabelle .tabelle { max-width: 360px; }

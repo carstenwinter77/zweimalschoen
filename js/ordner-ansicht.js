@@ -284,21 +284,29 @@ function renderMaterial(schritt) {
   };
   const zeilen = daten.materialien.map((m) => {
     const wert = h('output', { class: 'ordner-anteil' }, `${s.materialien[m.id] ?? 0} %`);
+    // Schnellwahl von klein nach groß. Ein zweiter Tipp auf den gewählten Wert setzt wieder auf 0 %.
+    const knoepfe = [20, 50, 80, 100].map((a) => h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', 'aria-pressed': 'false', onclick: () => {
+      regler.value = Number(regler.value) === a ? 0 : a; regler.dispatchEvent(new Event('input'));
+    } }, `${a} %`));
+    const markiere = (a) => knoepfe.forEach((k) => {
+      const an = k.textContent === `${a} %`;
+      k.classList.toggle('aktiv', an); k.setAttribute('aria-pressed', String(an));
+    });
     const regler = h('input', {
       type: 'range', min: 0, max: 100, step: 10, value: s.materialien[m.id] ?? 0, 'aria-label': `Anteil ${m.name} in Prozent`,
       oninput: (e) => {
         const a = Number(e.target.value);
         if (a > 0) s.materialien[m.id] = a; else delete s.materialien[m.id];
         wert.textContent = `${a} %`;
+        markiere(a);
         zeigeSumme();
       },
     });
+    markiere(s.materialien[m.id] ?? 0);
     return h('div', { class: 'ordner-material' },
       h('div', { class: 'ordner-material-kopf' }, h('strong', {}, m.name), h('span', { class: 'kachel-unter' }, `+${euro(m.aufschlag)} bei 100 %`), wert),
       regler,
-      h('div', { class: 'ordner-schnellanteil' }, [100, 50, 0].map((a) => h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: () => {
-        regler.value = a; regler.dispatchEvent(new Event('input'));
-      } }, a === 0 ? 'keins' : `${a} %`))));
+      h('div', { class: 'ordner-schnellanteil' }, knoepfe));
   });
   zeigeSumme();
   const keins = () => { s.materialien = {}; s.materialGesetzt = true; gehe('ergebnis'); };
