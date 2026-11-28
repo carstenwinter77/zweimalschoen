@@ -39,6 +39,8 @@ export function setzeOrdnerZurueck() {
   markenSuche = '';
 }
 
+// Nach „/“ darf die Zeile umbrechen, sonst ragen lange Namen wie „Damenkostüm/Jackenkleid“ aus dem Kasten.
+const umbruch = (text) => text.replace(/\//g, '/\u200B');
 const euro = (z) => `${z.toFixed(2).replace('.', ',')} €`;
 const markenBadge = (m) => (m.absprache ? 'A' : `+${spanne(m.aufschlag.von, m.aufschlag.bis, m.aufschlag.ab).replace(' €', '')} €`);
 
@@ -128,7 +130,7 @@ function renderTeil(schritt) {
     u.sprich(t.name);
     gehe(s.markeGesetzt ? (s.materialGesetzt ? 'ergebnis' : 'material') : 'marke');
   };
-  const tile = (t) => u.kachel({ titel: t.name, unter: spanne(t.von, t.bis, t.ab), aktiv: s.teil?.id === t.id, klasse: 'kachel-ordner', onclick: () => waehle(t) });
+  const tile = (t) => u.kachel({ titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`, unter: spanne(t.von, t.bis, t.ab), aktiv: s.teil?.id === t.id, klasse: 'kachel-ordner', onclick: () => waehle(t) });
   const zeichne = () => {
     if (teilSuche) {
       const treffer = sucheOrdner(daten.teile, teilSuche);
@@ -162,7 +164,7 @@ function renderTeil(schritt) {
       buchstaben.length > 1 && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
         buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
       sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Teile mit ${b}` : null },
-        b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b, h('span', { class: 'anzahl' }, ` ${liste.length} ${liste.length === 1 ? 'Teil' : 'Teile'}`)),
+        b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b),
         h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))));
     requestAnimationFrame(klebeOben);
   };
@@ -202,7 +204,7 @@ function renderMarke(schritt) {
   }
   const reihenfolge = [...gruppen.keys()].sort((x, y) => (x === '#') - (y === '#') || x.localeCompare(y, 'de'));
   const kachelFuer = (m) => u.kachel({
-    titel: m.name, unter: m.absprache ? 'A = Absprache' : `Aufschlag ${markenBadge(m)}`, aktiv: s.marke?.id === m.id,
+    titel: umbruch(m.name), unter: m.absprache ? 'A = Absprache' : `Aufschlag ${markenBadge(m)}`, aktiv: s.marke?.id === m.id,
     klasse: m.absprache ? 'kachel-absprache' : '', onclick: () => waehle(m) });
   const springe = (b) => {
     if (markenSuche) { markenSuche = ''; suche.value = ''; zeichne(); }
@@ -230,8 +232,7 @@ function renderMarke(schritt) {
       reihenfolge.map((b) => {
         const liste = gruppen.get(b);
         return h('section', { class: 'ordner-gruppe', 'aria-label': b === '#' ? 'Marken mit Ziffer' : `Marken mit ${b}` },
-          h('h3', { class: 'ordner-buchstabe', id: `marken-${b === '#' ? 'ziffer' : b}` }, b === '#' ? '0–9' : b,
-            h('span', { class: 'anzahl' }, ` ${liste.length} ${liste.length === 1 ? 'Marke' : 'Marken'}`)),
+          h('h3', { class: 'ordner-buchstabe', id: `marken-${b === '#' ? 'ziffer' : b}` }, b === '#' ? '0–9' : b),
           h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(kachelFuer)));
       }),
       h('div', { class: 'marken-schnell marken-schnell-unten' }, schnell()));
