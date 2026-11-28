@@ -645,3 +645,4 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .kacheln-schnell .kachel-unter { display: none; }
   .kacheln-schnell .kachel-titel { font-size: 15px; hyphens: auto; }
 }
+.marken-schnell-unten { margin-top: 20px; }

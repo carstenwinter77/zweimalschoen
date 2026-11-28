@@ -302,17 +302,20 @@ function renderMarke(schritt, index) {
         })))
         : h('p', { class: 'erklaerung' }, 'Diese Marke steht noch nicht in der Liste. Wie hochwertig ist sie ungefähr?'),
       suchtext && !treffer.length && !stufenAuswahlOffen && stufenKacheln);
-    // Abkürzungen stehen ganz oben, damit niemand erst nach unten scrollen muss.
-    leere(oben,
+    // Abkürzungen oben und am Ende der Liste, damit man sie von überall schnell erreicht.
+    // Die Preisstufen klappen dort auf, wo man „Marke nicht dabei“ angetippt hat.
+    const reihe = (ort) => [
       h('div', { class: 'kacheln kacheln-schnell' },
         kachel({ titel: 'Unbekannt / No-Name', unter: 'ohne Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
           aktiv: sel.markeGesetzt && !sel.marke && !sel.stufe && !sel.lens, onclick: unbekannt }),
         kachel({ titel: 'Mit Google Lens suchen', unter: 'Foto machen, Neupreis eintragen', icon: '📷', klasse: 'kachel-neutral',
           aktiv: sel.lens, onclick: perLens }),
         kachel({ titel: 'Marke nicht dabei', unter: 'Preisstufe selbst wählen', icon: '🏷️', klasse: 'kachel-neutral',
-          aktiv: stufenAuswahlOffen || (sel.markeGesetzt && !!sel.stufe),
-          onclick: () => { stufenAuswahlOffen = !stufenAuswahlOffen; zeichneErgebnisse(); } })),
-      stufenAuswahlOffen && [h('h3', { class: 'zwischentitel' }, 'Preisstufe wählen'), stufenKacheln]);
+          aktiv: stufenAuswahlOffen === ort || (sel.markeGesetzt && !!sel.stufe),
+          onclick: () => { stufenAuswahlOffen = stufenAuswahlOffen === ort ? false : ort; zeichneErgebnisse(); } })),
+      stufenAuswahlOffen === ort && [h('h3', { class: 'zwischentitel' }, 'Preisstufe wählen'), stufenKacheln]];
+    leere(oben, reihe('oben'));
+    ergebnisse.append(h('div', { class: 'marken-schnell marken-schnell-unten' }, reihe('unten')));
   };
 
   const suche = h('input', {
