@@ -739,3 +739,8 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 
 /* Einstellungen: Zwischentitel vor den Ansicht-Optionen */
 .ansicht-zwischentitel { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--beere-rand); font-size: 1.05em; }
+
+/* Preis antippen zum Vorlesen */
+.preis-vorlesbar { cursor: pointer; }
+.preis-vorlesbar:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.preis-vorlesen { margin: 8px 0 0; font-size: 14px; color: var(--auf-dunkel-leise); }
