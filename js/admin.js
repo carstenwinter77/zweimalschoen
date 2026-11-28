@@ -3,19 +3,74 @@ import { h, leere } from './dom.js';
 import { TABELLEN, exportiere, importiere, slug, zahl } from './csv.js';
 import { buchstabe, formatEuro } from './pricing.js';
 import { download, ladeStandardDaten, speichereDaten, verwerfeLokaleAenderungen } from './store.js';
+import { istAusstehend, merkeAusstehend, pruefeSchreibschluessel, schreibschluessel, setzeSchreibschluessel, speichereZentral, zentralAktiv } from './zentral.js';
 
 let tab = 'marken';
 let markenFilter = '';
 
+let speicherTimer = null;
+let syncHoerer = null;
+
+const uhrzeit = (t) => t ? new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+function statusText(ctx) {
+  if (speicherTimer) return 'Wird gespeichert …';
+  if (!zentralAktiv()) {
+    return ctx.quelle === 'lokal' ? 'Dieses Gerät nutzt eigene, geänderte Preise (nur auf diesem Gerät).' : 'Standard-Preisliste aus dem Repository.';
+  }
+  if (istAusstehend(ctx.filiale.id)) {
+    return schreibschluessel()
+      ? 'Änderungen sind auf diesem Gerät gespeichert und werden zentral nachgereicht, sobald Internet da ist.'
+      : 'Änderungen sind nur auf diesem Gerät gespeichert. Zum zentralen Speichern oben den Schreibschlüssel eingeben.';
+  }
+  if (ctx.quelle === 'standard') return 'Zentrale Preisliste ist eingerichtet, aber noch leer. Die erste Änderung legt sie für alle Geräte an.';
+  return `Zentrale Preisliste für alle Geräte${ctx.geaendert ? `, zuletzt geändert am ${uhrzeit(ctx.geaendert)}` : ''}.`;
+}
+
 export function zeigeAdmin(app, ctx, schliessen) {
   const neuZeichnen = () => zeigeAdmin(app, ctx, schliessen);
-  const speichern = () => {
-    speichereDaten(ctx.filiale.id, ctx.daten);
-    ctx.lokalGeaendert = true;
-    status.textContent = 'Gespeichert auf diesem Gerät.';
+  const fid = ctx.filiale.id;
+  const status = h('span', { class: 'admin-status', role: 'status' }, statusText(ctx));
+  // Nach neuZeichnen gibt es ein neues Status-Element, daher jedes Mal suchen.
+  const setzeStatus = (t) => { const el = document.querySelector('.admin-status'); if (el) el.textContent = t; };
+  const zentralSpeichern = async () => {
+    const r = await speichereZentral(fid, ctx.daten);
+    speicherTimer = null;
+    if (r.ok) Object.assign(ctx, { quelle: 'zentral', geaendert: r.geaendert });
+    setzeStatus(r.ok ? `Gespeichert für alle Geräte (${uhrzeit(r.geaendert)}).`
+      : r.fehler === 'schluessel-falsch' ? 'Nicht zentral gespeichert: Der Schreibschlüssel stimmt nicht mehr. Bitte neu eingeben.'
+        : statusText(ctx));
   };
-  const status = h('span', { class: 'admin-status', role: 'status' },
-    ctx.lokalGeaendert ? 'Dieses Gerät nutzt eigene, geänderte Preise.' : 'Standard-Preisliste aus dem Repository.');
+  const speichern = () => {
+    if (!zentralAktiv()) {
+      speichereDaten(fid, ctx.daten);
+      ctx.quelle = 'lokal';
+      status.textContent = 'Gespeichert auf diesem Gerät.';
+      return;
+    }
+    // Kurz warten, damit beim Tippen nicht jede Ziffer einzeln gesendet wird.
+    merkeAusstehend(fid, ctx.daten);
+    clearTimeout(speicherTimer);
+    speicherTimer = setTimeout(zentralSpeichern, 700);
+    setzeStatus('Wird gespeichert …');
+  };
+
+  // Hinweis, wenn ein anderes Gerät inzwischen etwas geändert hat.
+  if (syncHoerer) document.removeEventListener('zms:sync', syncHoerer);
+  const fremdHinweis = h('div', { class: 'hinweisband sync-hinweis', hidden: !ctx.wartend },
+    'Auf einem anderen Gerät wurde die Preisliste geändert. ',
+    h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => {
+      Object.assign(ctx, { daten: ctx.wartend.daten, geaendert: ctx.wartend.geaendert, quelle: 'zentral', wartend: null });
+      neuZeichnen();
+    } }, 'Neuen Stand laden'));
+  syncHoerer = () => {
+    if (!document.contains(status)) return;
+    fremdHinweis.hidden = !ctx.wartend;
+    status.textContent = statusText(ctx);
+  };
+  document.addEventListener('zms:sync', syncHoerer);
+
+  const freischalten = zentralAktiv() && !schreibschluessel() && schluesselFormular(ctx, neuZeichnen);
 
   const tabs = [
     ['marken', 'Marken'],
@@ -30,13 +85,15 @@ export function zeigeAdmin(app, ctx, schliessen) {
   else if (tab === 'grundpreise') inhalt = grundpreiseTab(ctx, speichern, neuZeichnen);
   else if (tab === 'faktoren') inhalt = faktorenTab(ctx, speichern, neuZeichnen);
   else if (tab === 'produkte') inhalt = produkteTab(ctx, speichern, neuZeichnen);
-  else inhalt = datenTab(ctx, neuZeichnen);
+  else inhalt = datenTab(ctx, speichern, neuZeichnen);
 
   leere(app, h('div', { class: 'admin' },
     h('div', { class: 'admin-kopf' },
       h('h2', {}, `Preisliste verwalten · ${ctx.daten.filiale?.name ?? ''}`),
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: schliessen }, 'Fertig')),
     status,
+    fremdHinweis,
+    freischalten,
     h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, name]) =>
       h('button', { type: 'button', role: 'tab', class: `tab${tab === id ? ' aktiv' : ''}`, 'aria-selected': String(tab === id),
         onclick: () => { tab = id; neuZeichnen(); } }, name))),
@@ -131,13 +188,18 @@ function markenTab(ctx, speichern, neuZeichnen) {
 function grundpreiseTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
   return [
-    h('p', { class: 'erklaerung' }, 'Grundpreis in Euro je Art, für eine günstige Marke im Zustand „Sehr gut“. Teurere Marken und Materialien kommen als Aufschlag dazu. Rechts stehen die typischen Materialien, die bei dieser Art zur Auswahl angezeigt werden (kommagetrennt, Namen wie im Tab „Aufschläge“).'),
+    h('div', { class: 'erklaerung' },
+      h('p', {}, h('strong', {}, 'Die Zahl neben jeder Art ist der Grundpreis in Euro.'),
+        ' Das ist der Preis für ein Teil einer günstigen Marke im Zustand „Sehr gut“, ohne besonderes Material. Darauf rechnet die App die Aufschläge.'),
+      h('p', {}, 'Beispiel: T-Shirt mit Grundpreis 2 bedeutet 2 € für ein T-Shirt einer günstigen Marke. Bei einer Marke der Stufe „Mittel“ (+50 %) werden daraus 3 €, bei Gebrauchsspuren entsprechend weniger.'),
+      h('p', {}, 'Rechts stehen die Materialien, die bei dieser Art zur Auswahl angeboten werden, zum Beispiel Wolle oder Leinen. Wie viel Aufschlag ein Material bringt, steht im Tab „Aufschläge & Zustand“. Mehrere Materialien mit Komma trennen.')),
     h('div', { class: 'arten-gitter' }, d.kategorien.map((k) => {
       const neu = h('input', { type: 'text', placeholder: 'Neue Art', 'aria-label': `Neue Art für ${k.name}` });
       const neuPreis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Grundpreis' });
       return h('div', { class: 'faktor-block' },
         h('h3', {}, `${k.icon && !/\.(svg|png|webp)$/i.test(k.icon) ? `${k.icon} ` : ''}${k.name}`),
         h('table', { class: 'tabelle' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Art'), h('th', {}, 'Grundpreis €'), h('th', {}, 'Materialien zur Auswahl'), h('th', {}, ''))),
           h('tbody', {}, (k.arten ?? []).map((a) => h('tr', {},
             h('td', {}, h('input', { type: 'text', value: a.name, 'aria-label': 'Art', onchange: (e) => { a.name = e.target.value.trim() || a.name; speichern(); } })),
             h('td', {}, zahlFeld(a.grundpreis, (v) => { a.grundpreis = v; speichern(); }, { 'aria-label': `Grundpreis ${a.name}` })),
@@ -255,7 +317,27 @@ function produkteTab(ctx, speichern, neuZeichnen) {
   ];
 }
 
-function datenTab(ctx, neuZeichnen) {
+function schluesselFormular(ctx, neuZeichnen) {
+  const feld = h('input', { type: 'password', class: 'suchfeld', id: 'schreibschluessel', autocomplete: 'off', placeholder: 'Schreibschlüssel' });
+  const meldung = h('p', { class: 'warnung', hidden: true });
+  return h('form', { class: 'freischalten', onsubmit: async (e) => {
+    e.preventDefault();
+    const s = feld.value.trim();
+    if (!s) return;
+    try {
+      if (!(await pruefeSchreibschluessel(s))) { meldung.textContent = 'Der Schlüssel stimmt nicht.'; meldung.hidden = false; return; }
+    } catch { meldung.textContent = 'Keine Verbindung. Bitte später nochmal versuchen.'; meldung.hidden = false; return; }
+    setzeSchreibschluessel(s);
+    if (istAusstehend(ctx.filiale.id)) await ctx.aktualisiere();
+    neuZeichnen();
+  } },
+    h('label', { class: 'neupreis-label', for: 'schreibschluessel' }, 'Dieses Gerät zum Ändern freischalten'),
+    h('p', { class: 'erklaerung' }, 'Ansehen geht ohne. Damit Änderungen für alle Geräte gelten, einmal den Schreibschlüssel eingeben. Das Gerät merkt ihn sich.'),
+    h('div', { class: 'zeile-neu' }, feld, h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Freischalten')),
+    meldung);
+}
+
+function datenTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
   const fid = ctx.filiale.id;
   const meldung = h('div', { class: 'import-meldung', role: 'status' });
@@ -271,8 +353,7 @@ function datenTab(ctx, neuZeichnen) {
         return;
       }
       ctx.daten = r.daten;
-      speichereDaten(fid, ctx.daten);
-      ctx.lokalGeaendert = true;
+      speichern();
       neuZeichnen();
       const neu = document.querySelector('.import-meldung');
       if (neu) leere(neu, h('p', { class: 'ok' }, `${t.titel}: ${r.anzahl} Einträge übernommen.`),
@@ -289,9 +370,13 @@ function datenTab(ctx, neuZeichnen) {
     h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' }, h('tbody', {}, zeilen))),
     meldung,
     h('h3', {}, 'Gesamte Preisliste'),
-    h('p', { class: 'erklaerung' },
-      'Änderungen werden nur auf diesem Gerät gespeichert. Damit alle Geräte der Filiale dieselben Preise nutzen, die JSON-Datei herunterladen und im Repository unter ',
-      h('code', {}, `data/filialen/${fid}.json`), ' ersetzen.'),
+    zentralAktiv()
+      ? h('p', { class: 'erklaerung' }, 'Alle Änderungen gelten sofort für alle Geräte der Filiale. Die JSON-Datei ist eine Sicherungskopie der gesamten Liste.')
+      : h('p', { class: 'erklaerung' },
+        'Änderungen werden nur auf diesem Gerät gespeichert. Damit alle Geräte der Filiale dieselben Preise nutzen, die JSON-Datei herunterladen und im Repository unter ',
+        h('code', {}, `data/filialen/${fid}.json`), ' ersetzen.'),
+    zentralAktiv() && (ctx.daten.version ?? 0) < (ctx.standardVersion ?? 0) && h('p', { class: 'warnung' },
+      'Im Repository gibt es eine neuere Standardliste (z. B. neue Kategorien). Übernehmen ersetzt die zentrale Liste.'),
     h('div', { class: 'aktionen' },
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => download(`${fid}.json`, JSON.stringify(d, null, 2) + '\n', 'application/json') }, 'JSON herunterladen'),
       h('button', { type: 'button', class: 'knopf knopf-leise', onclick: async (e) => {
@@ -299,14 +384,15 @@ function datenTab(ctx, neuZeichnen) {
         const knopf = e.currentTarget;
         if (!knopf.dataset.bestaetigen) {
           knopf.dataset.bestaetigen = '1';
-          knopf.textContent = 'Wirklich verwerfen? Nochmal tippen';
-          setTimeout(() => { delete knopf.dataset.bestaetigen; knopf.textContent = 'Änderungen verwerfen'; }, 5000);
+          const vorher = knopf.textContent;
+          knopf.textContent = zentralAktiv() ? 'Wirklich für alle Geräte ersetzen? Nochmal tippen' : 'Wirklich verwerfen? Nochmal tippen';
+          setTimeout(() => { delete knopf.dataset.bestaetigen; knopf.textContent = vorher; }, 5000);
           return;
         }
-        verwerfeLokaleAenderungen(fid);
         ctx.daten = await ladeStandardDaten(fid);
-        ctx.lokalGeaendert = false;
+        if (zentralAktiv()) speichern();
+        else { verwerfeLokaleAenderungen(fid); ctx.quelle = 'standard'; }
         neuZeichnen();
-      } }, 'Änderungen verwerfen')),
+      } }, zentralAktiv() ? 'Standardliste übernehmen' : 'Änderungen verwerfen')),
   ];
 }

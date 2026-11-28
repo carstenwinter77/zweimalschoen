@@ -30,7 +30,7 @@ Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Z
 - **Hell oder dunkel**: Die App folgt automatisch der Einstellung des Geräts. Unter „Aa“ lässt sich das Farbschema auch fest auf Hell oder Dunkel stellen.
 - **Ansicht und Hilfe** („Aa“ oben rechts): Schrift größer oder sehr groß, hoher Kontrast hell oder dunkel, Vorlesen der Fragen und des Preises, weniger Bewegung und eine kurze Anleitung. Die Einstellung merkt sich jedes Gerät.
 - **Auf den Home-Bildschirm legen** (iPad/iPhone: Teilen → „Zum Home-Bildschirm“). Danach funktioniert die App auch **offline**.
-- **Zahnrad oben rechts** öffnet die Preispflege (im Entwurf ohne PIN).
+- **Zahnrad oben rechts** öffnet die Preispflege (im Entwurf ohne PIN). Mit zentraler Preisliste braucht jedes Gerät zum Ändern einmal den Schreibschlüssel.
 
 ## Preisliste pflegen
 
@@ -69,3 +69,7 @@ Für den Einsatz im Laden reicht ein beliebiger statischer Webspace mit HTTPS (z
 | `js/csv.js` | CSV-Import und -Export |
 | `js/store.js` | Laden und lokales Speichern der Preisliste |
 | `data/filialen/hildesheim.json` | Preisliste Hildesheim (Platzhalter) |
+
+## Zentrale Preisliste
+
+Ist in `data/zentral.json` eine Supabase-Adresse eingetragen, lesen alle Geräte dieselbe Preisliste aus der Datenbank, und Änderungen im Zahnrad-Bereich gelten sofort überall. Ohne Eintrag bleiben Änderungen auf dem jeweiligen Gerät. Einrichtung: [`datenbank/ANLEITUNG.md`](datenbank/ANLEITUNG.md), Datenbank-Skript: `datenbank/einrichten.sql`. Code: `js/zentral.js`.

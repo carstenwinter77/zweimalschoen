@@ -3,6 +3,7 @@ import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, n
 import { initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen } from './store.js';
 import { zeigeAdmin } from './admin.js';
+import { holeZeitstempel, holeZentral, istAusstehend, speichereZentral, zentralAktiv } from './zentral.js';
 
 const app = document.getElementById('app');
 const filialName = document.getElementById('filiale-name');
@@ -11,7 +12,11 @@ const ctx = {
   filialen: null,
   filiale: null,
   daten: null,
-  lokalGeaendert: false,
+  quelle: 'standard', // siehe ladeDaten in store.js
+  geaendert: null, // Zeitstempel der zentralen Liste
+  standardVersion: null,
+  wartend: null, // neue zentrale Preise, die erst beim nächsten Teil übernommen werden
+  aktualisiere: () => pruefeZentral(), // für den Admin-Bereich
 };
 
 // ---------- Zustand des Klick-Ablaufs ----------
@@ -100,6 +105,7 @@ function gehe(schritt) {
 
 function neuesTeil() {
   sel = neueAuswahl();
+  uebernimmWartende();
   gehe('kategorie');
 }
 
@@ -541,6 +547,44 @@ function renderErgebnis(schritt, index) {
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'))];
 }
 
+// ---------- Zentrale Preisliste ----------
+// Neue Preise von anderen Geräten werden nicht mitten in einer Preisermittlung getauscht,
+// sondern beim nächsten Teil (oder sofort, wenn gerade nichts ausgewählt ist).
+const mittenDrin = () => location.hash === '#admin' || aktuell !== 'kategorie' || sel.kategorie || sel.neupreis || sel.preisschild || sel.lensStart;
+
+function uebernimmWartende() {
+  if (!ctx.wartend) return;
+  Object.assign(ctx, { daten: ctx.wartend.daten, geaendert: ctx.wartend.geaendert, quelle: 'zentral', wartend: null });
+}
+
+let pruefungLaeuft = false;
+async function pruefeZentral() {
+  if (!zentralAktiv() || !ctx.filiale || pruefungLaeuft) return;
+  pruefungLaeuft = true;
+  const fid = ctx.filiale.id;
+  try {
+    if (istAusstehend(fid)) {
+      // Eigene Änderungen, die offline gemacht wurden, nachreichen.
+      const r = await speichereZentral(fid, ctx.daten);
+      if (r.ok) Object.assign(ctx, { quelle: 'zentral', geaendert: r.geaendert });
+      return;
+    }
+    const t = await holeZeitstempel(fid);
+    if (t == null || t === ctx.geaendert) { if (t) ctx.quelle = 'zentral'; return; }
+    const z = await holeZentral(fid);
+    if (!z) return;
+    ctx.wartend = z;
+    if (!mittenDrin()) { uebernimmWartende(); render(); }
+  } catch { /* offline, später erneut */ } finally {
+    pruefungLaeuft = false;
+    document.dispatchEvent(new CustomEvent('zms:sync'));
+  }
+}
+
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pruefeZentral(); });
+window.addEventListener('online', () => pruefeZentral());
+setInterval(() => { if (document.visibilityState === 'visible') pruefeZentral(); }, 60 * 1000);
+
 // ---------- Start ----------
 async function start() {
   initAnsicht(document.getElementById('ansicht-knopf'));
@@ -550,6 +594,7 @@ async function start() {
     Object.assign(ctx, await ladeDaten(ctx.filiale.id));
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
+    pruefeZentral();
   } catch (e) {
     leere(app, h('div', { class: 'fehler' }, h('h2', {}, 'Die Preisliste konnte nicht geladen werden.'), h('p', {}, String(e.message ?? e))));
   }
@@ -558,6 +603,7 @@ async function start() {
 window.addEventListener('hashchange', () => {
   // Nach dem Admin-Bereich mit frischer Auswahl starten, da sich Marken oder Preise geändert haben können.
   if (location.hash !== '#admin') { sel = neueAuswahl(); aktuell = 'kategorie'; }
+  uebernimmWartende();
   document.body.classList.toggle('admin-modus', location.hash === '#admin');
   render();
 });
