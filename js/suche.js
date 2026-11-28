@@ -175,38 +175,88 @@ export function finde(liste, text, mindestens = 0.6, abdeckung) {
  * Probiert jede Wortgruppe als Marke und den Rest als Kleidungsstück.
  * Liefert { teil, marke, wertTeil, wertMarke, wert } oder null.
  */
+// Zusammengesetzte Wörter wie „Winterjacke“ oder „Sommerkleid“ in „Jacke Winter“ zerlegen,
+// außer das Wort steht so im Ordner (z. B. „Strickjacke“, „Jeansjacke“).
+const KOEPFE = ['jacke', 'mantel', 'hose', 'bluse', 'hemd', 'kleid', 'rock', 'shirt', 'pullover', 'pulli', 'weste', 'shorts'];
+let namensWoerter = null;
+const zusaetze = new Set(); // abgetrennte Vorderteile wie „winter“: nie als Marke deuten
+function zerlege(w, daten) {
+  namensWoerter ??= new Set(daten.teile.flatMap((t) => einfach(t.name).split(/[ /-]+/)));
+  if (namensWoerter.has(w)) return [w];
+  // Tippfehler wie „Strikjacke“ nicht zerlegen, wenn es fast so im Ordner steht.
+  if (w.length > 6 && [...namensWoerter].some((n) => n.length > 6 && aehnlich(w, n) >= 0.85)) return [w];
+  const kopf = KOEPFE.find((k) => w.endsWith(k) && w.length >= k.length + 3);
+  if (!kopf) return [w];
+  const zusatz = w.slice(0, -kopf.length);
+  zusaetze.add(zusatz);
+  return [kopf, zusatz];
+}
+
 export function erkenne(daten, text) {
-  const roh = einfach(text).split(' ').filter((w) => w && !FUELLWOERTER.has(w));
+  zusaetze.clear();
+  const roh = einfach(text).split(' ').filter((w) => w && !FUELLWOERTER.has(w)).flatMap((w) => zerlege(w, daten));
   if (!roh.length) return null;
   const kandidaten = [];
   const teilBest = (rest) => (rest ? finde(daten.teile, rest, 0.62)[0] : null);
   const markeBest = (stueck) => (stueck ? finde(daten.marken, stueck, 0.8, 0.4)[0] : null);
   // nur Kleidungsstück, nur Marke
   const t0 = teilBest(roh.join(' '));
-  if (t0) kandidaten.push({ teil: t0.x, wertTeil: t0.wert, marke: null, wertMarke: 0, wert: t0.wert });
+  if (t0) kandidaten.push({ teil: t0.x, wertTeil: t0.wert, marke: null, wertMarke: 0, wert: t0.wert, rest: roh.join(' ') });
+  // „Sommerkleid“: passt „Kleid Sommer“ nicht, dann wenigstens „Kleid“.
+  if (zusaetze.size) {
+    const ohne = roh.filter((w) => !zusaetze.has(w));
+    const marken = [];
+    for (let i = 0; i < ohne.length; i++) for (let j = i + 1; j <= Math.min(ohne.length, i + 3); j++) {
+      if (ohne.slice(i, j).some((w) => KOEPFE.includes(w))) continue;
+      const m = markeBest(ohne.slice(i, j).join(' '));
+      if (m) marken.push({ m, rest: [...ohne.slice(0, i), ...ohne.slice(j)].join(' ') });
+    }
+    for (const { m, rest } of [{ m: null, rest: ohne.join(' ') }, ...marken]) {
+      const t = teilBest(rest);
+      if (t) kandidaten.push({ teil: t.x, wertTeil: t.wert, marke: m?.x ?? null, wertMarke: m?.wert ?? 0, wert: (m ? (m.wert + t.wert) / 2 + 0.02 : t.wert) * 0.95, rest });
+    }
+    // „Esprit Sommerkleid“: ein übriges Wort ist eine Marke, die nicht im Ordner steht.
+    ohne.forEach((w, i) => {
+      if (KOEPFE.includes(w) || markeBest(w)) return;
+      const rest = ohne.filter((_, k) => k !== i).join(' ');
+      const t = rest && teilBest(rest);
+      if (t && !finde(daten.teile, w, 0.6).length) kandidaten.push({ teil: t.x, wertTeil: t.wert, marke: null, wertMarke: 0, wert: t.wert * 0.92, fremdeMarke: w, rest });
+    });
+  }
   const m0 = markeBest(roh.join(' '));
   if (m0) kandidaten.push({ teil: null, wertTeil: 0, marke: m0.x, wertMarke: m0.wert, wert: m0.wert * 0.95 });
   // Kleidungsstück erkannt, aber ein Wort bleibt übrig („Esprit Bluse“): vermutlich eine Marke, die nicht im Ordner steht.
   for (let i = 0; i < roh.length; i++) {
     const rest = roh.filter((_, k) => k !== i).join(' ');
     const t = rest && teilBest(rest);
-    if (t && !markeBest(roh[i]) && !finde(daten.teile, roh[i], 0.6).length) {
-      kandidaten.push({ teil: t.x, wertTeil: t.wert, marke: null, wertMarke: 0, wert: t.wert * 0.97, fremdeMarke: roh[i] });
+    if (t && !zusaetze.has(roh[i]) && !KOEPFE.includes(roh[i]) && !markeBest(roh[i]) && !finde(daten.teile, roh[i], 0.6).length) {
+      kandidaten.push({ teil: t.x, wertTeil: t.wert, marke: null, wertMarke: 0, wert: t.wert * 0.97, fremdeMarke: roh[i], rest });
     }
   }
   // Wortgruppe als Marke, Rest als Kleidungsstück
   for (let i = 0; i < roh.length; i++) {
     for (let j = i + 1; j <= Math.min(roh.length, i + 3); j++) {
       if (i === 0 && j === roh.length) continue;
+      // Abgetrennte Vorderteile und Wörter aus dem Ordner („Kleid“, „Jacke“) sind keine Marken.
+      if (roh.slice(i, j).some((w) => zusaetze.has(w) || KOEPFE.includes(w))) continue;
       const m = markeBest(roh.slice(i, j).join(' '));
       if (!m) continue;
       const rest = [...roh.slice(0, i), ...roh.slice(j)].join(' ');
       const t = teilBest(rest);
-      if (t) kandidaten.push({ teil: t.x, wertTeil: t.wert, marke: m.x, wertMarke: m.wert, wert: (m.wert + t.wert) / 2 + 0.02 });
+      if (t) kandidaten.push({ teil: t.x, wertTeil: t.wert, marke: m.x, wertMarke: m.wert, wert: (m.wert + t.wert) / 2 + 0.02, rest });
     }
   }
   kandidaten.sort((a, b) => b.wert - a.wert);
-  return kandidaten[0] ?? null;
+  const best = kandidaten[0];
+  if (!best) return null;
+  // Allgemeine Wörter wie „Jacke“, „Hose“ oder „Bluse“ passen auf mehrere Kleidungsstücke fast gleich gut.
+  // Dann nicht eins raten, sondern alle passenden zur Auswahl geben.
+  if (best.teil && best.rest) {
+    const treffer = finde(daten.teile, best.rest, 0.62);
+    const auswahl = treffer.filter((x) => x.wert >= treffer[0].wert - 0.08).map((x) => x.x);
+    if (auswahl.length > 1) { best.mehrdeutig = true; best.auswahl = auswahl.slice(0, 12); }
+  }
+  return best;
 }
 
 // ---------- Nutzung merken (nur auf diesem Gerät) ----------

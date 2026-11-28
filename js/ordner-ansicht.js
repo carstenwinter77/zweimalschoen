@@ -408,12 +408,22 @@ function oeffneSuche({ sprechen = false } = {}) {
     const teile = trefferListe(daten.teile, texte, 0.62).slice(0, 8);
     const marken = trefferListe(daten.marken, texte, 0.72, 0.3).slice(0, 8);
     const sicher = erkannt && erkannt.wert >= 0.88;
+    const markeZeile = (e) => (e.marke ? e.marke.name : e.fremdeMarke ? `„${e.fremdeMarke}“ steht nicht im Ordner: ohne Markenaufschlag` : 'Marke wählst du als Nächstes');
+    const auswahlIds = new Set(erkannt?.mehrdeutig ? erkannt.auswahl.map((t) => t.id) : []);
     leere(ergebnis,
-      erkannt?.teil && h('div', { class: 'such-erkannt' },
+      // Allgemeines Wort wie „Jacke“: Marke ist klar, das genaue Kleidungsstück wählt man selbst.
+      erkannt?.mehrdeutig && h('div', { class: 'such-erkannt such-erkannt-auswahl' },
+        h('p', { class: 'such-erkannt-titel' }, sicher ? 'Erkannt' : 'Meintest du?'),
+        h('p', { class: 'such-erkannt-marke' }, markeZeile(erkannt)),
+        h('p', { class: 'such-erkannt-frage' }, 'Welches Kleidungsstück genau?'),
+        h('div', { class: 'kacheln kacheln-kompakt' }, erkannt.auswahl.map((t) => u.kachel({
+          titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`, unter: preisVon(t, erkannt.marke), klasse: 'kachel-ordner',
+          onclick: () => uebernimm({ ...erkannt, teil: t }) })))),
+      erkannt?.teil && !erkannt.mehrdeutig && h('div', { class: 'such-erkannt' },
         h('p', { class: 'such-erkannt-titel' }, sicher ? 'Erkannt' : 'Meintest du?'),
         h('button', { type: 'button', class: 'such-erkannt-knopf', onclick: () => uebernimm(erkannt) },
           h('span', { class: 'such-erkannt-was' }, erkannt.teil.name,
-            h('small', {}, erkannt.marke ? erkannt.marke.name : erkannt.fremdeMarke ? `„${erkannt.fremdeMarke}“ steht nicht im Ordner: ohne Markenaufschlag` : 'Marke wählst du als Nächstes')),
+            h('small', {}, markeZeile(erkannt))),
           h('strong', {}, preisVon(erkannt.teil, erkannt.marke)),
           h('span', { class: 'such-erkannt-ok' }, 'Übernehmen'))),
       erkannt && !erkannt.teil && erkannt.marke && h('div', { class: 'such-erkannt' },
@@ -422,7 +432,8 @@ function oeffneSuche({ sprechen = false } = {}) {
           h('span', { class: 'such-erkannt-was' }, erkannt.marke.name, h('small', {}, 'Danach das Kleidungsstück wählen')),
           h('strong', {}, erkannt.marke.absprache ? 'A' : markenBadge(erkannt.marke)),
           h('span', { class: 'such-erkannt-ok' }, 'Übernehmen'))),
-      teile.length > 0 && [h('h3', { class: 'zwischentitel' }, sicher ? 'Weitere Kleidungsstücke' : 'Kleidungsstücke'), h('div', { class: 'kacheln kacheln-kompakt' }, teile.map((x) => kachelTeil(x.x)))],
+      teile.some((x) => !auswahlIds.has(x.x.id)) && [h('h3', { class: 'zwischentitel' }, sicher ? 'Weitere Kleidungsstücke' : 'Kleidungsstücke'),
+        h('div', { class: 'kacheln kacheln-kompakt' }, teile.filter((x) => !auswahlIds.has(x.x.id)).map((x) => kachelTeil(x.x)))],
       marken.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Marken'), h('div', { class: 'kacheln kacheln-kompakt' }, marken.map((x) => kachelMarke(x.x)))],
       !erkannt && !teile.length && !marken.length && h('p', { class: 'erklaerung' }, `Zu „${text}“ passt nichts. Anders sagen oder tippen, oder über die Liste wählen. Marken, die nicht im Ordner stehen, haben keinen Aufschlag.`));
   }
@@ -484,7 +495,9 @@ function oeffneSuche({ sprechen = false } = {}) {
       if (feld.value) { alternativen = alternativen.length ? alternativen : [feld.value]; zeichne(); }
       const erkannt = feld.value && erkenne(daten, feld.value);
       // Erst kurz warten, damit das iPhone das Mikrofon freigibt, bevor es spricht.
-      if (erkannt?.teil) setTimeout(() => u.sprich(`${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?`), 300);
+      const ansage = erkannt?.mehrdeutig ? `${erkannt.marke ? `${erkannt.marke.name}. ` : ''}Welches Kleidungsstück genau?`
+        : erkannt?.teil ? `${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?` : '';
+      if (ansage) setTimeout(() => u.sprich(ansage), 300);
     };
     // Wachhund: Safari meldet manchmal kein Ende. Dann hart zurücksetzen, damit der nächste Tipp wieder startet.
     wachhund = setTimeout(() => {

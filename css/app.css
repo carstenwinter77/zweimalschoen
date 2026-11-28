@@ -895,6 +895,8 @@ dialog.blatt::backdrop { background: rgba(31, 9, 21, .45); }
 .such-erkannt-was small { font-size: 15px; font-weight: 400; color: var(--auf-dunkel-leise); }
 .such-erkannt-knopf strong { font-size: 22px; white-space: nowrap; }
 .such-erkannt-ok { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: var(--auf-dunkel); color: var(--akzent-stark); font-weight: 600; font-size: 15px; }
+.such-erkannt-marke { margin: 0; font-size: 22px; font-weight: 600; }
+.such-erkannt-frage { margin: 2px 0 10px; font-size: 17px; }
 .such-zuletzt { display: grid; gap: 8px; }
 .such-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); text-align: left; }
 .such-zeile span { display: flex; flex-direction: column; }
