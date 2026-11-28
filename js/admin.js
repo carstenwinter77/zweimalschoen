@@ -4,22 +4,10 @@ import { TABELLEN, exportiere, importiere, slug, zahl } from './csv.js';
 import { buchstabe, formatEuro } from './pricing.js';
 import { download, ladeStandardDaten, speichereDaten, verwerfeLokaleAenderungen } from './store.js';
 
-const ENTSPERRT = 'zms:admin-entsperrt';
 let tab = 'marken';
 let markenFilter = '';
 
-function istEntsperrt() {
-  try { return sessionStorage.getItem(ENTSPERRT) === '1'; } catch { return false; }
-}
-function entsperre() {
-  try { sessionStorage.setItem(ENTSPERRT, '1'); } catch { /* egal */ }
-}
-
 export function zeigeAdmin(app, ctx, schliessen) {
-  if (!istEntsperrt()) {
-    leere(app, pinMaske(ctx, () => zeigeAdmin(app, ctx, schliessen), schliessen));
-    return;
-  }
   const neuZeichnen = () => zeigeAdmin(app, ctx, schliessen);
   const speichern = () => {
     speichereDaten(ctx.filiale.id, ctx.daten);
@@ -53,24 +41,6 @@ export function zeigeAdmin(app, ctx, schliessen) {
       h('button', { type: 'button', role: 'tab', class: `tab${tab === id ? ' aktiv' : ''}`, 'aria-selected': String(tab === id),
         onclick: () => { tab = id; neuZeichnen(); } }, name))),
     h('div', { class: 'tab-inhalt' }, inhalt)));
-}
-
-function pinMaske(ctx, weiter, abbrechen) {
-  const feld = h('input', { type: 'password', inputmode: 'numeric', class: 'suchfeld pin', autocomplete: 'off', 'aria-label': 'PIN' });
-  const meldung = h('p', { class: 'warnung', hidden: true }, 'PIN falsch.');
-  const pruefe = (e) => {
-    e.preventDefault();
-    if (feld.value === String(ctx.daten.einstellungen.adminPin ?? '')) { entsperre(); weiter(); }
-    else { meldung.hidden = false; feld.select(); }
-  };
-  setTimeout(() => feld.focus(), 50);
-  return h('form', { class: 'pin-maske', onsubmit: pruefe },
-    h('h2', {}, 'Preisliste verwalten'),
-    h('p', { class: 'erklaerung' }, 'Bitte PIN eingeben. Die PIN schützt nur vor versehentlichen Änderungen.'),
-    feld, meldung,
-    h('div', { class: 'aktionen' },
-      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Öffnen'),
-      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: abbrechen }, 'Abbrechen')));
 }
 
 function stufenSelect(d, wert, onchange) {

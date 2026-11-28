@@ -366,16 +366,16 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .zeile-neu > input[type='text']:not(.zahl) { flex: 2 1 180px; width: auto; }
 .zeile-neu > select { flex: 1 1 140px; width: auto; }
 .zeile-neu > .knopf { flex: 0 0 auto; }
-.faktoren { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.faktoren { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.faktoren > * { min-width: 0; }
+.faktor-block .tabelle { width: 100%; }
+.faktor-block thead th { white-space: nowrap; }
 .arten-gitter { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
 .mat-zelle input { font-size: 15px; }
 .arten-gitter .zeile-neu { margin-top: 8px; }
 .faktor-block h3 { margin-top: 0 !important; margin-bottom: 8px; }
 .faktor-block .tabelle { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); overflow: hidden; }
 .import-meldung p { margin: 4px 0; font-size: 15px; }
-.pin-maske { max-width: 420px; margin: 8vh auto; background: var(--flaeche); padding: 28px; border-radius: var(--radius); border: 1px solid var(--beere-rand); }
-.pin-maske h2 { color: var(--pflaume); margin-bottom: 8px; }
-.pin { letter-spacing: .4em; text-align: center; margin-top: 8px; }
 
 /* ======================================================================
    Responsives Verhalten

@@ -30,7 +30,7 @@ Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Z
 - **Hell oder dunkel**: Die App folgt automatisch der Einstellung des Geräts. Unter „Aa“ lässt sich das Farbschema auch fest auf Hell oder Dunkel stellen.
 - **Ansicht und Hilfe** („Aa“ oben rechts): Schrift größer oder sehr groß, hoher Kontrast hell oder dunkel, Vorlesen der Fragen und des Preises, weniger Bewegung und eine kurze Anleitung. Die Einstellung merkt sich jedes Gerät.
 - **Auf den Home-Bildschirm legen** (iPad/iPhone: Teilen → „Zum Home-Bildschirm“). Danach funktioniert die App auch **offline**.
-- **Zahnrad oben rechts** öffnet die Preispflege (PIN im Entwurf: `1234`, nur Schutz vor versehentlichen Änderungen).
+- **Zahnrad oben rechts** öffnet die Preispflege (im Entwurf ohne PIN).
 
 ## Preisliste pflegen
 
