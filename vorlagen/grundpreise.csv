@@ -37,19 +37,40 @@ Mantel;Wollmantel;10;Wolle, Kaschmir, Kamelhaar, Alpaka / Mohair
 Mantel;Trenchcoat;10;Wolle
 Mantel;Daunenmantel;12;Daunen, Funktionsmembran (z. B. Gore-Tex)
 Mantel;Parka;9;Daunen, Lammfell, Funktionsmembran (z. B. Gore-Tex)
+Sportbekleidung;Sport- / Funktionsshirt;3;Merinowolle
+Sportbekleidung;Trikot (Fußball u. a.);5;
+Sportbekleidung;Sporthose / Shorts;3;
+Sportbekleidung;Leggings / Tights;3;
+Sportbekleidung;Sport-BH;2;
+Sportbekleidung;Trainingsjacke;4;
+Sportbekleidung;Trainingsanzug;6;
+Sportbekleidung;Lauf- / Outdoorjacke;5;Funktionsmembran (z. B. Gore-Tex), Merinowolle
+Sportbekleidung;Fußballschuhe;5;Leder
+Sportbekleidung;Lauf- / Sportschuhe;5;
 Schuhe;Sneaker;4;Leder, Wildleder
 Schuhe;Stiefel;8;Leder, Wildleder, Lammfell
 Schuhe;Stiefeletten;6;Leder, Wildleder, Lammfell
 Schuhe;Pumps;5;Leder, Wildleder
 Schuhe;Halbschuhe;5;Leder, Wildleder
 Schuhe;Sandalen;3;Leder
-Tasche;Handtasche;5;Leder, Wildleder
-Tasche;Shopper;4;Leder
-Tasche;Rucksack;4;Leder
-Tasche;Clutch;3;Leder, Wildleder, Seide
-Tasche;Geldbörse;3;Leder
-Schal / Accessoire;Schal / Tuch;2;Wolle, Kaschmir, Seide, Merinowolle, Alpaka / Mohair
-Schal / Accessoire;Mütze;2;Wolle, Kaschmir, Merinowolle, Alpaka / Mohair
-Schal / Accessoire;Gürtel;2;Leder, Wildleder
-Schal / Accessoire;Handschuhe;2;Leder, Wolle, Kaschmir, Lammfell
-Schal / Accessoire;Sonnenbrille;3;
+Taschen & Kleinleder;Handtasche;5;Leder, Wildleder
+Taschen & Kleinleder;Umhängetasche;4;Leder, Wildleder
+Taschen & Kleinleder;Clutch / Abendtasche;3;Leder, Wildleder, Seide
+Taschen & Kleinleder;Shopper / große Tasche;4;Leder
+Taschen & Kleinleder;Rucksack;4;Leder
+Taschen & Kleinleder;Sport- / Reisetasche;4;Leder
+Taschen & Kleinleder;Koffer / Trolley;8;
+Taschen & Kleinleder;Gürtel- / Bauchtasche;3;Leder
+Taschen & Kleinleder;Geldbörse;3;Leder, Wildleder
+Taschen & Kleinleder;Karten- / Schlüsseletui;2;Leder
+Accessoires;Schal / Tuch;2;Wolle, Kaschmir, Seide, Merinowolle, Alpaka / Mohair
+Accessoires;Mütze;2;Wolle, Kaschmir, Merinowolle, Alpaka / Mohair
+Accessoires;Hut / Cap;2;Wolle, Leinen, Leder
+Accessoires;Handschuhe;2;Leder, Wolle, Kaschmir, Lammfell
+Accessoires;Gürtel;2;Leder, Wildleder
+Accessoires;Krawatte / Fliege;2;Seide, Wolle
+Accessoires;Sonnenbrille;3;
+Accessoires;Armbanduhr;5;Leder
+Accessoires;Modeschmuck;2;
+Accessoires;Haarschmuck;1;Seide
+Accessoires;Regenschirm;2;

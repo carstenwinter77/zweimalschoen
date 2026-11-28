@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "platzhalter": true,
   "filiale": {
     "id": "hildesheim",
@@ -483,6 +483,80 @@
       ]
     },
     {
+      "id": "sport",
+      "name": "Sportbekleidung",
+      "icon": "⚽",
+      "arten": [
+        {
+          "id": "sportshirt",
+          "name": "Sport- / Funktionsshirt",
+          "grundpreis": 3,
+          "materialien": [
+            "merino"
+          ]
+        },
+        {
+          "id": "trikot",
+          "name": "Trikot (Fußball u. a.)",
+          "grundpreis": 5,
+          "materialien": []
+        },
+        {
+          "id": "sporthose",
+          "name": "Sporthose / Shorts",
+          "grundpreis": 3,
+          "materialien": []
+        },
+        {
+          "id": "tights",
+          "name": "Leggings / Tights",
+          "grundpreis": 3,
+          "materialien": []
+        },
+        {
+          "id": "sport-bh",
+          "name": "Sport-BH",
+          "grundpreis": 2,
+          "materialien": []
+        },
+        {
+          "id": "trainingsjacke",
+          "name": "Trainingsjacke",
+          "grundpreis": 4,
+          "materialien": []
+        },
+        {
+          "id": "trainingsanzug",
+          "name": "Trainingsanzug",
+          "grundpreis": 6,
+          "materialien": []
+        },
+        {
+          "id": "laufjacke",
+          "name": "Lauf- / Outdoorjacke",
+          "grundpreis": 5,
+          "materialien": [
+            "membran",
+            "merino"
+          ]
+        },
+        {
+          "id": "fussballschuhe",
+          "name": "Fußballschuhe",
+          "grundpreis": 5,
+          "materialien": [
+            "leder"
+          ]
+        },
+        {
+          "id": "laufschuhe",
+          "name": "Lauf- / Sportschuhe",
+          "grundpreis": 5,
+          "materialien": []
+        }
+      ]
+    },
+    {
       "id": "schuhe",
       "name": "Schuhe",
       "icon": "👠",
@@ -546,7 +620,7 @@
     },
     {
       "id": "tasche",
-      "name": "Tasche",
+      "name": "Taschen & Kleinleder",
       "icon": "👜",
       "arten": [
         {
@@ -559,8 +633,27 @@
           ]
         },
         {
+          "id": "umhaengetasche",
+          "name": "Umhängetasche",
+          "grundpreis": 4,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
+        },
+        {
+          "id": "clutch",
+          "name": "Clutch / Abendtasche",
+          "grundpreis": 3,
+          "materialien": [
+            "leder",
+            "wildleder",
+            "seide"
+          ]
+        },
+        {
           "id": "shopper",
-          "name": "Shopper",
+          "name": "Shopper / große Tasche",
           "grundpreis": 4,
           "materialien": [
             "leder"
@@ -575,19 +668,40 @@
           ]
         },
         {
-          "id": "clutch",
-          "name": "Clutch",
+          "id": "sport-reisetasche",
+          "name": "Sport- / Reisetasche",
+          "grundpreis": 4,
+          "materialien": [
+            "leder"
+          ]
+        },
+        {
+          "id": "koffer",
+          "name": "Koffer / Trolley",
+          "grundpreis": 8,
+          "materialien": []
+        },
+        {
+          "id": "guerteltasche",
+          "name": "Gürtel- / Bauchtasche",
           "grundpreis": 3,
           "materialien": [
-            "leder",
-            "wildleder",
-            "seide"
+            "leder"
           ]
         },
         {
           "id": "geldboerse",
           "name": "Geldbörse",
           "grundpreis": 3,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
+        },
+        {
+          "id": "etui",
+          "name": "Karten- / Schlüsseletui",
+          "grundpreis": 2,
           "materialien": [
             "leder"
           ]
@@ -596,7 +710,7 @@
     },
     {
       "id": "accessoire",
-      "name": "Schal / Accessoire",
+      "name": "Accessoires",
       "icon": "🧣",
       "arten": [
         {
@@ -623,12 +737,13 @@
           ]
         },
         {
-          "id": "guertel",
-          "name": "Gürtel",
+          "id": "hut-cap",
+          "name": "Hut / Cap",
           "grundpreis": 2,
           "materialien": [
-            "leder",
-            "wildleder"
+            "wolle",
+            "leinen",
+            "leder"
           ]
         },
         {
@@ -643,9 +758,55 @@
           ]
         },
         {
+          "id": "guertel",
+          "name": "Gürtel",
+          "grundpreis": 2,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
+        },
+        {
+          "id": "krawatte",
+          "name": "Krawatte / Fliege",
+          "grundpreis": 2,
+          "materialien": [
+            "seide",
+            "wolle"
+          ]
+        },
+        {
           "id": "sonnenbrille",
           "name": "Sonnenbrille",
           "grundpreis": 3,
+          "materialien": []
+        },
+        {
+          "id": "uhr",
+          "name": "Armbanduhr",
+          "grundpreis": 5,
+          "materialien": [
+            "leder"
+          ]
+        },
+        {
+          "id": "modeschmuck",
+          "name": "Modeschmuck",
+          "grundpreis": 2,
+          "materialien": []
+        },
+        {
+          "id": "haarschmuck",
+          "name": "Haarschmuck",
+          "grundpreis": 1,
+          "materialien": [
+            "seide"
+          ]
+        },
+        {
+          "id": "regenschirm",
+          "name": "Regenschirm",
+          "grundpreis": 2,
           "materialien": []
         }
       ]
@@ -768,6 +929,11 @@
       "stufe": "luxus"
     },
     {
+      "id": "arc-teryx",
+      "name": "Arc'teryx",
+      "stufe": "premium"
+    },
+    {
       "id": "arket",
       "name": "Arket",
       "stufe": "gehoben"
@@ -783,9 +949,24 @@
       "stufe": "gehoben"
     },
     {
+      "id": "ascot",
+      "name": "Ascot",
+      "stufe": "mittel"
+    },
+    {
+      "id": "asics",
+      "name": "Asics",
+      "stufe": "mittel"
+    },
+    {
       "id": "atmosphere",
       "name": "Atmosphere",
       "stufe": "guenstig"
+    },
+    {
+      "id": "aunts-und-uncles",
+      "name": "Aunts & Uncles",
+      "stufe": "mittel"
     },
     {
       "id": "b-young",
@@ -868,6 +1049,11 @@
       "stufe": "mittel"
     },
     {
+      "id": "bijou-brigitte",
+      "name": "Bijou Brigitte",
+      "stufe": "guenstig"
+    },
+    {
       "id": "birkenstock",
       "name": "Birkenstock",
       "stufe": "gehoben"
@@ -901,6 +1087,11 @@
       "id": "bogner",
       "name": "Bogner",
       "stufe": "premium"
+    },
+    {
+      "id": "bogner-leather",
+      "name": "Bogner Leather",
+      "stufe": "gehoben"
     },
     {
       "id": "bonita",
@@ -941,6 +1132,11 @@
       "id": "brioni",
       "name": "Brioni",
       "stufe": "luxus"
+    },
+    {
+      "id": "brooks",
+      "name": "Brooks",
+      "stufe": "mittel"
     },
     {
       "id": "brunello-cucinelli",
@@ -1029,6 +1225,16 @@
       "stufe": "luxus"
     },
     {
+      "id": "casio",
+      "name": "Casio",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "castore",
+      "name": "Castore",
+      "stufe": "mittel"
+    },
+    {
       "id": "cecil",
       "name": "Cecil",
       "stufe": "mittel",
@@ -1115,6 +1321,11 @@
       "stufe": "gehoben"
     },
     {
+      "id": "codello",
+      "name": "Codello",
+      "stufe": "mittel"
+    },
+    {
       "id": "colloseum",
       "name": "Colloseum",
       "stufe": "guenstig"
@@ -1135,8 +1346,18 @@
       "stufe": "gehoben"
     },
     {
+      "id": "craft",
+      "name": "Craft",
+      "stufe": "mittel"
+    },
+    {
       "id": "crivit",
       "name": "Crivit",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "crivit-lidl",
+      "name": "Crivit (Lidl)",
       "stufe": "guenstig"
     },
     {
@@ -1155,9 +1376,19 @@
       "stufe": "gehoben"
     },
     {
+      "id": "daniel-wellington",
+      "name": "Daniel Wellington",
+      "stufe": "mittel"
+    },
+    {
       "id": "day-birger-et-mikkelsen",
       "name": "Day Birger et Mikkelsen",
       "stufe": "gehoben"
+    },
+    {
+      "id": "decathlon-kalenji-domyos-kipsta",
+      "name": "Decathlon (Kalenji, Domyos, Kipsta)",
+      "stufe": "guenstig"
     },
     {
       "id": "delvaux",
@@ -1172,6 +1403,11 @@
     {
       "id": "desigual",
       "name": "Desigual",
+      "stufe": "mittel"
+    },
+    {
+      "id": "deuter",
+      "name": "Deuter",
       "stufe": "mittel"
     },
     {
@@ -1200,6 +1436,11 @@
       "stufe": "luxus"
     },
     {
+      "id": "doppler",
+      "name": "Doppler",
+      "stufe": "mittel"
+    },
+    {
       "id": "dorothee-schumacher",
       "name": "Dorothee Schumacher",
       "stufe": "premium"
@@ -1220,6 +1461,11 @@
       "stufe": "premium"
     },
     {
+      "id": "eastpak",
+      "name": "Eastpak",
+      "stufe": "mittel"
+    },
+    {
       "id": "ecco",
       "name": "Ecco",
       "stufe": "gehoben"
@@ -1235,6 +1481,11 @@
       "stufe": "luxus"
     },
     {
+      "id": "ellesse",
+      "name": "Ellesse",
+      "stufe": "mittel"
+    },
+    {
       "id": "emilio-pucci",
       "name": "Emilio Pucci",
       "stufe": "luxus"
@@ -1248,6 +1499,11 @@
       "id": "envii",
       "name": "Envii",
       "stufe": "mittel"
+    },
+    {
+      "id": "erima",
+      "name": "Erima",
+      "stufe": "guenstig"
     },
     {
       "id": "ermanno-scervino",
@@ -1361,6 +1617,11 @@
       "stufe": "gehoben"
     },
     {
+      "id": "fritzi-aus-preu-en",
+      "name": "Fritzi aus Preußen",
+      "stufe": "mittel"
+    },
+    {
       "id": "ftc-cashmere",
       "name": "FTC Cashmere",
       "stufe": "premium"
@@ -1379,6 +1640,11 @@
       "id": "gabor",
       "name": "Gabor",
       "stufe": "gehoben"
+    },
+    {
+      "id": "gabor-bags",
+      "name": "Gabor Bags",
+      "stufe": "mittel"
     },
     {
       "id": "ganni",
@@ -1437,6 +1703,21 @@
       "stufe": "premium"
     },
     {
+      "id": "goldpfeil",
+      "name": "Goldpfeil",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "golla",
+      "name": "Golla",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "got-bag",
+      "name": "Got Bag",
+      "stufe": "mittel"
+    },
+    {
       "id": "goyard",
       "name": "Goyard",
       "stufe": "luxus"
@@ -1455,6 +1736,11 @@
       "id": "guess",
       "name": "Guess",
       "stufe": "gehoben"
+    },
+    {
+      "id": "gymshark",
+      "name": "Gymshark",
+      "stufe": "mittel"
     },
     {
       "id": "hm",
@@ -1508,6 +1794,11 @@
       "stufe": "gehoben"
     },
     {
+      "id": "herschel",
+      "name": "Herschel",
+      "stufe": "mittel"
+    },
+    {
       "id": "hessnatur",
       "name": "Hessnatur",
       "stufe": "gehoben"
@@ -1516,6 +1807,11 @@
       "id": "hogan",
       "name": "Hogan",
       "stufe": "luxus"
+    },
+    {
+      "id": "hoka",
+      "name": "Hoka",
+      "stufe": "gehoben"
     },
     {
       "id": "hollister",
@@ -1544,6 +1840,11 @@
       "haeufig": true
     },
     {
+      "id": "hummel",
+      "name": "Hummel",
+      "stufe": "mittel"
+    },
+    {
       "id": "hunter",
       "name": "Hunter",
       "stufe": "gehoben"
@@ -1551,6 +1852,11 @@
     {
       "id": "hoegl",
       "name": "Högl",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "icebreaker",
+      "name": "Icebreaker",
       "stufe": "gehoben"
     },
     {
@@ -1599,6 +1905,11 @@
       "stufe": "mittel"
     },
     {
+      "id": "jako",
+      "name": "Jako",
+      "stufe": "guenstig"
+    },
+    {
       "id": "jana",
       "name": "Jana",
       "stufe": "mittel"
@@ -1629,6 +1940,11 @@
       "stufe": "guenstig"
     },
     {
+      "id": "joma",
+      "name": "Joma",
+      "stufe": "guenstig"
+    },
+    {
       "id": "joop",
       "name": "Joop!",
       "stufe": "gehoben"
@@ -1641,6 +1957,11 @@
     {
       "id": "joules",
       "name": "Joules",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "junghans",
+      "name": "Junghans",
       "stufe": "gehoben"
     },
     {
@@ -1694,9 +2015,19 @@
       "stufe": "mittel"
     },
     {
+      "id": "kipling",
+      "name": "Kipling",
+      "stufe": "mittel"
+    },
+    {
       "id": "kiton",
       "name": "Kiton",
       "stufe": "luxus"
+    },
+    {
+      "id": "knirps",
+      "name": "Knirps",
+      "stufe": "mittel"
     },
     {
       "id": "lacoste",
@@ -1820,6 +2151,11 @@
       "stufe": "premium"
     },
     {
+      "id": "lululemon",
+      "name": "Lululemon",
+      "stufe": "gehoben"
+    },
+    {
       "id": "mac-jeans",
       "name": "MAC Jeans",
       "stufe": "gehoben"
@@ -1847,6 +2183,11 @@
     {
       "id": "mammut",
       "name": "Mammut",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mandarina-duck",
+      "name": "Mandarina Duck",
       "stufe": "gehoben"
     },
     {
@@ -1984,6 +2325,11 @@
       "stufe": "luxus"
     },
     {
+      "id": "mizuno",
+      "name": "Mizuno",
+      "stufe": "mittel"
+    },
+    {
       "id": "mohito",
       "name": "Mohito",
       "stufe": "guenstig"
@@ -2002,6 +2348,11 @@
       "id": "monki",
       "name": "Monki",
       "stufe": "guenstig"
+    },
+    {
+      "id": "montblanc",
+      "name": "Montblanc",
+      "stufe": "luxus"
     },
     {
       "id": "montego",
@@ -2084,8 +2435,18 @@
       "stufe": "mittel"
     },
     {
+      "id": "oakley",
+      "name": "Oakley",
+      "stufe": "gehoben"
+    },
+    {
       "id": "object",
       "name": "Object",
+      "stufe": "mittel"
+    },
+    {
+      "id": "odlo",
+      "name": "Odlo",
       "stufe": "mittel"
     },
     {
@@ -2109,6 +2470,16 @@
       "stufe": "gehoben"
     },
     {
+      "id": "omega",
+      "name": "Omega",
+      "stufe": "luxus"
+    },
+    {
+      "id": "on-running",
+      "name": "On Running",
+      "stufe": "gehoben"
+    },
+    {
       "id": "only",
       "name": "Only",
       "stufe": "mittel",
@@ -2126,6 +2497,11 @@
       "stufe": "guenstig"
     },
     {
+      "id": "ortlieb",
+      "name": "Ortlieb",
+      "stufe": "mittel"
+    },
+    {
       "id": "oscar-de-la-renta",
       "name": "Oscar de la Renta",
       "stufe": "luxus"
@@ -2134,6 +2510,11 @@
       "id": "oui",
       "name": "Oui",
       "stufe": "gehoben"
+    },
+    {
+      "id": "pandora",
+      "name": "Pandora",
+      "stufe": "mittel"
     },
     {
       "id": "parajumpers",
@@ -2196,6 +2577,11 @@
       "stufe": "premium"
     },
     {
+      "id": "picard",
+      "name": "Picard",
+      "stufe": "mittel"
+    },
+    {
       "id": "pieces",
       "name": "Pieces",
       "stufe": "mittel"
@@ -2203,6 +2589,11 @@
     {
       "id": "pierre-cardin",
       "name": "Pierre Cardin",
+      "stufe": "mittel"
+    },
+    {
+      "id": "pierre-lang",
+      "name": "Pierre Lang",
       "stufe": "mittel"
     },
     {
@@ -2287,6 +2678,16 @@
       "stufe": "premium"
     },
     {
+      "id": "rapha",
+      "name": "Rapha",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "ray-ban",
+      "name": "Ray-Ban",
+      "stufe": "gehoben"
+    },
+    {
       "id": "red-valentino",
       "name": "Red Valentino",
       "stufe": "premium"
@@ -2357,8 +2758,23 @@
       "stufe": "mittel"
     },
     {
+      "id": "rimowa",
+      "name": "Rimowa",
+      "stufe": "premium"
+    },
+    {
+      "id": "roeckl",
+      "name": "Roeckl",
+      "stufe": "gehoben"
+    },
+    {
       "id": "roger-vivier",
       "name": "Roger Vivier",
+      "stufe": "luxus"
+    },
+    {
+      "id": "rolex",
+      "name": "Rolex",
       "stufe": "luxus"
     },
     {
@@ -2393,6 +2809,11 @@
       "stufe": "gehoben"
     },
     {
+      "id": "salomon",
+      "name": "Salomon",
+      "stufe": "gehoben"
+    },
+    {
       "id": "salvatore-ferragamo",
       "name": "Salvatore Ferragamo",
       "stufe": "luxus"
@@ -2403,6 +2824,11 @@
       "stufe": "mittel"
     },
     {
+      "id": "samsonite",
+      "name": "Samsonite",
+      "stufe": "gehoben"
+    },
+    {
       "id": "samsoe-samsoe",
       "name": "Samsøe Samsøe",
       "stufe": "gehoben"
@@ -2411,6 +2837,11 @@
       "id": "sandro",
       "name": "Sandro",
       "stufe": "premium"
+    },
+    {
+      "id": "saucony",
+      "name": "Saucony",
+      "stufe": "mittel"
     },
     {
       "id": "schiaparelli",
@@ -2458,6 +2889,11 @@
       "stufe": "luxus"
     },
     {
+      "id": "sergio-tacchini",
+      "name": "Sergio Tacchini",
+      "stufe": "mittel"
+    },
+    {
       "id": "sezane",
       "name": "Sezane",
       "stufe": "gehoben"
@@ -2476,6 +2912,11 @@
       "id": "sinsay",
       "name": "Sinsay",
       "stufe": "guenstig"
+    },
+    {
+      "id": "skagen",
+      "name": "Skagen",
+      "stufe": "mittel"
     },
     {
       "id": "skechers",
@@ -2549,6 +2990,21 @@
       "stufe": "gehoben"
     },
     {
+      "id": "suri-frey",
+      "name": "Suri Frey",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "swatch",
+      "name": "Swatch",
+      "stufe": "mittel"
+    },
+    {
+      "id": "tag-heuer",
+      "name": "TAG Heuer",
+      "stufe": "luxus"
+    },
+    {
       "id": "taifun",
       "name": "Taifun",
       "stufe": "mittel"
@@ -2609,6 +3065,11 @@
       "stufe": "luxus"
     },
     {
+      "id": "thomas-sabo",
+      "name": "Thomas Sabo",
+      "stufe": "mittel"
+    },
+    {
       "id": "tiger-of-sweden",
       "name": "Tiger of Sweden",
       "stufe": "gehoben"
@@ -2616,6 +3077,11 @@
     {
       "id": "timberland",
       "name": "Timberland",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "tissot",
+      "name": "Tissot",
       "stufe": "gehoben"
     },
     {
@@ -2640,6 +3106,11 @@
       "haeufig": true
     },
     {
+      "id": "tom-tailor-bags",
+      "name": "Tom Tailor Bags",
+      "stufe": "guenstig"
+    },
+    {
       "id": "tommy-hilfiger",
       "name": "Tommy Hilfiger",
       "stufe": "gehoben",
@@ -2656,6 +3127,11 @@
       "stufe": "premium"
     },
     {
+      "id": "tumi",
+      "name": "Tumi",
+      "stufe": "premium"
+    },
+    {
       "id": "twinset",
       "name": "Twinset",
       "stufe": "gehoben"
@@ -2666,8 +3142,23 @@
       "stufe": "gehoben"
     },
     {
+      "id": "uhlsport",
+      "name": "Uhlsport",
+      "stufe": "guenstig"
+    },
+    {
       "id": "ulla-popken",
       "name": "Ulla Popken",
+      "stufe": "mittel"
+    },
+    {
+      "id": "umbro",
+      "name": "Umbro",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "under-armour",
+      "name": "Under Armour",
       "stufe": "mittel"
     },
     {
@@ -2713,6 +3204,11 @@
     {
       "id": "vans",
       "name": "Vans",
+      "stufe": "mittel"
+    },
+    {
+      "id": "vaude",
+      "name": "Vaude",
       "stufe": "mittel"
     },
     {
@@ -2835,6 +3331,11 @@
       "id": "zuhair-murad",
       "name": "Zuhair Murad",
       "stufe": "luxus"
+    },
+    {
+      "id": "zwei",
+      "name": "Zwei",
+      "stufe": "mittel"
     }
   ],
   "materialien": [
