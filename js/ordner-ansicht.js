@@ -46,6 +46,14 @@ export const bereichsName = (name) => {
   const m = name.match(/^(.*\S)\s+(A–Z)$/);
   return m ? [h('span', { class: 'segment-zeile' }, m[1]), h('span', { class: 'segment-zeile' }, m[2])] : name;
 };
+// Suchfeld mit X rechts: löscht die Eingabe mit einem Tipp. Das X erscheint erst, wenn etwas eingetippt ist.
+function mitX(feld, beimLeeren) {
+  const x = h('button', { type: 'button', class: 'feld-leeren', 'aria-label': 'Eingabe löschen', onclick: () => {
+    feld.value = '';
+    beimLeeren();
+  } }, '✕');
+  return h('div', { class: 'feld-mit-x such-mit-x' }, feld, x);
+}
 const euro = (z) => `${z.toFixed(2).replace('.', ',')} €`;
 const markenBadge = (m) => (m.absprache ? 'A' : `+${spanne(m.aufschlag.von, m.aufschlag.bis, m.aufschlag.ab).replace(' €', '')} €`);
 
@@ -193,7 +201,11 @@ function renderTeil(schritt) {
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', unter: '1/3 vom Neupreis', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
       u.kachel({ titel: 'Teil unbekannt', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
-    suche, !teilSuche && reiter, ergebnis];
+    mitX(suche, () => {
+      teilSuche = '';
+      u.render();
+      document.querySelector('.ordner .suchfeld')?.focus();
+    }), !teilSuche && reiter, ergebnis];
 }
 
 // ---------- Marke ----------
@@ -260,7 +272,7 @@ function renderMarke(schritt) {
     },
   });
   zeichne();
-  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()), suche, leiste, ergebnisse];
+  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()), mitX(suche, () => { markenSuche = ''; zeichne(); suche.focus(); }), leiste, ergebnisse];
 }
 
 // ---------- Material ----------

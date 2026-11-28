@@ -516,6 +516,11 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   font: inherit; font-size: 20px; line-height: 1; color: var(--text-leise); background: var(--beere-hell);
 }
 .neupreis-feld:placeholder-shown + .feld-leeren { display: none; }
+/* Suchfeld mit eigenem X (statt des kleinen X vom Browser) */
+.such-mit-x { flex: none; }
+.such-mit-x .suchfeld { width: 100%; padding-right: 56px; }
+.such-mit-x .suchfeld::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.such-mit-x .suchfeld:placeholder-shown + .feld-leeren { display: none; }
 .neupreis-feld.klein { font-size: 28px; }
 .neupreis-karte { margin: 4px 0 0; }
 .neupreis-karte .preis { margin: 4px 0; }

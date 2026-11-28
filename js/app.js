@@ -532,7 +532,7 @@ function renderNeupreis(schritt, index, lens) {
     h('div', { class: 'neupreis-zeile' }, h('div', { class: 'feld-mit-x' }, preisFeld, leeren), h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
     karte,
     lens && [h('label', { class: 'neupreis-label', for: 'lens-marke' }, 'Marke, falls erkannt (freiwillig)'), markeFeld],
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: neuesTeil }, 'Nächstes Teil')));
+    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: neuesTeil }, 'Nächstes Kleidungsstück')));
   if (!lens) {
     setTimeout(() => preisFeld.focus({ preventScroll: true }));
     return [kopfzeile(schritt, index),
@@ -581,7 +581,7 @@ function renderErgebnis(schritt, index) {
         h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),
         r.hinweise.map((t) => h('p', { class: 'warnung' }, t)))),
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'))];
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Kleidungsstück'))];
 }
 
 // ---------- Neue Preisliste aus GitHub ----------
