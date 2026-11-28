@@ -1,21 +1,22 @@
 # Zweimalschön Preisfinder
 
-Web-App zur Preisfindung für gebrauchte Kleidung in den Zweimalschön-Filialen. Sie ersetzt den Papierordner: Man tippt sich durch **Kategorie → Marke → (Modell) → Material → Zustand** und bekommt am Ende einen Ladenpreis samt Rechenweg.
+Web-App zur Preisfindung für gebrauchte Kleidung in den Zweimalschön-Filialen. Sie ersetzt den Papierordner: Man tippt sich durch **Kategorie → Art → Marke → (Modell) → Material → Zustand** und bekommt am Ende einen Ladenpreis samt Rechenweg.
 
-> **Entwurf für die Filiale Hildesheim.** Alle Preise, Marken und Faktoren sind **Platzhalter**, bis die echte Preisliste aus dem Ordner eingepflegt ist.
+> **Entwurf für die Filiale Hildesheim.** Alle Preise, Marken und Aufschläge sind **Platzhalter**, bis die echte Preisliste aus dem Ordner eingepflegt ist.
 
 ## So funktioniert die Preisberechnung
 
 ```
-Preis = Grundpreis(Kategorie, Preisstufe der Marke) × Materialfaktor × Zustandsfaktor
+Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Zustandsfaktor
         → gerundet auf Ladenpreise
 ```
 
-- **Preisstufen**: Jede Marke gehört zu einer Stufe (Günstig, Mittel, Gehoben, Premium & Luxus). Dadurch kostet ein Primark-Kleid etwas anderes als ein Max-Mara-Kleid.
-- **Grundpreis** pro Kategorie und Stufe gilt für Zustand „Sehr gut“ und normales Material.
-- **Material** und **Zustand** sind Faktoren (1,2 = 20 % teurer, 0,5 = halber Preis).
-- **Feste Preise** aus dem Ordner (z. B. „Levi's 501 Jeans = 15 €“) haben Vorrang vor der Formel. Der Zustand wird trotzdem eingerechnet, das Material nicht.
-- **Unbekannte Marken** landen in der Standardstufe (`einstellungen.unbekannteMarkeStufe`). Wer die Marke einschätzen kann, wählt die Stufe direkt.
+- **Art**: Jede Kategorie hat Arten mit eigenem Grundpreis (Jacke → Übergangsjacke, Lederjacke, Daunenjacke …). Der Grundpreis gilt für eine günstige Marke im Zustand „Sehr gut“.
+- **Marke**: Jede Marke gehört zu einer Preisstufe. Günstige Marken bekommen **keinen Abzug**, teurere Stufen einen **Aufschlag** in Prozent (Platzhalter: Mittel +50 %, Gehoben +150 %, Premium & Luxus +400 %).
+- **Material**: Nur hochwertige Materialien geben einen **Aufschlag**, verrechnet nach Anteil laut Etikett. Wolle hat +20 % bei 100 %, also ergeben 90 % Wolle +18 % und 50 % Wolle +10 %. Baumwolle, Synthetik und Sonstiges zählen ohne Aufschlag, aber nie als Abzug.
+- **Zustand** ist ein Faktor (1,1 = 10 % mehr, 0,5 = halber Preis).
+- **Feste Preise** aus dem Ordner (z. B. „Levi's 501 Jeans = 15 €“) ersetzen Grundpreis und Aufschläge. Der Zustand wird trotzdem eingerechnet.
+- **Unbekannte Marken** laufen ohne Markenaufschlag. Wer die Marke einschätzen kann, wählt die Stufe direkt.
 - **Rundung**: bis 10 € auf 0,50 €, bis 50 € auf 1 €, darüber auf 5 €. Mindestpreis 1 €. Alles einstellbar.
 - Bei **Luxusmarken** erscheint ein Hinweis, die Echtheit zu prüfen.
 
@@ -28,13 +29,13 @@ Preis = Grundpreis(Kategorie, Preisstufe der Marke) × Materialfaktor × Zustand
 
 ## Preisliste pflegen
 
-Im Admin-Bereich lassen sich Marken, Grundpreise, Material- und Zustandsfaktoren sowie feste Preise ändern. Jede Tabelle kann als **CSV für Excel** heruntergeladen und wieder importiert werden (Semikolon, Dezimalkomma). Vorlagen mit den Platzhalterdaten liegen in [`vorlagen/`](vorlagen/).
+Im Admin-Bereich lassen sich Marken, Arten mit Grundpreisen, Aufschläge für Preisstufen und Materialien, Zustandsfaktoren sowie feste Preise ändern. Jede Tabelle kann als **CSV für Excel** heruntergeladen und wieder importiert werden (Semikolon, Dezimalkomma). Vorlagen mit den Platzhalterdaten liegen in [`vorlagen/`](vorlagen/).
 
 Änderungen im Admin-Bereich werden **nur auf dem jeweiligen Gerät** gespeichert. Damit alle Geräte dieselben Preise haben: im Admin-Bereich „JSON herunterladen“ und die Datei im Repository unter `data/filialen/hildesheim.json` ersetzen.
 
 ### Echte Liste aus dem Ordner übernehmen
 
-1. Die Tabellen in `vorlagen/` in Excel öffnen und mit den Werten aus dem Ordner füllen (Marken mit Stufe, Grundpreise, feste Preise).
+1. Die Tabellen in `vorlagen/` in Excel öffnen und mit den Werten aus dem Ordner füllen (Marken mit Stufe, Arten mit Grundpreis, Aufschläge, feste Preise).
 2. Im Admin-Bereich unter „Import / Export“ die CSV-Dateien importieren.
 3. „JSON herunterladen“ und ins Repository übernehmen, dabei `"platzhalter": true` auf `false` setzen. Dann verschwindet auch der gelbe Hinweis.
 

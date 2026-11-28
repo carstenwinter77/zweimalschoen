@@ -1,13 +1,55 @@
-﻿Kategorie;Günstig;Mittel;Gehoben;Premium & Luxus
-T-Shirt / Top;2;4;8;25
-Bluse / Hemd;3;6;12;35
-Pullover / Strick;4;7;15;45
-Hose / Jeans;4;8;15;45
-Rock;3;6;12;40
-Kleid;5;10;20;70
-Blazer / Sakko;5;10;20;70
-Jacke;6;12;25;90
-Mantel;8;18;35;130
-Schuhe;4;10;20;80
-Tasche;3;8;20;120
-Schal / Accessoire;2;4;8;35
+﻿Kategorie;Art;Grundpreis
+T-Shirt / Top;T-Shirt;2
+T-Shirt / Top;Top;2
+T-Shirt / Top;Poloshirt;3
+T-Shirt / Top;Langarmshirt;3
+Bluse / Hemd;Bluse;3
+Bluse / Hemd;Hemd;3
+Bluse / Hemd;Tunika;4
+Pullover / Strick;Pullover;4
+Pullover / Strick;Strickjacke;4
+Pullover / Strick;Sweatshirt / Hoodie;4
+Pullover / Strick;Rollkragenpullover;4
+Hose / Jeans;Jeans;4
+Hose / Jeans;Stoffhose;4
+Hose / Jeans;Shorts;3
+Hose / Jeans;Leggings;2
+Hose / Jeans;Jumpsuit;5
+Rock;Minirock;3
+Rock;Midirock;4
+Rock;Maxirock;4
+Kleid;Sommerkleid;5
+Kleid;Strickkleid;6
+Kleid;Etuikleid;6
+Kleid;Abendkleid;10
+Blazer / Sakko;Blazer;5
+Blazer / Sakko;Sakko;5
+Blazer / Sakko;Kostüm / Anzug;10
+Jacke;Übergangsjacke;6
+Jacke;Jeansjacke;6
+Jacke;Lederjacke;12
+Jacke;Daunenjacke;10
+Jacke;Steppjacke;7
+Jacke;Winterjacke;9
+Jacke;Regen- / Funktionsjacke;8
+Jacke;Fleecejacke;5
+Mantel;Wollmantel;10
+Mantel;Trenchcoat;10
+Mantel;Daunenmantel;12
+Mantel;Parka;9
+Schuhe;Sneaker;4
+Schuhe;Stiefel;8
+Schuhe;Stiefeletten;6
+Schuhe;Pumps;5
+Schuhe;Halbschuhe;5
+Schuhe;Sandalen;3
+Tasche;Handtasche;5
+Tasche;Shopper;4
+Tasche;Rucksack;4
+Tasche;Clutch;3
+Tasche;Geldbörse;3
+Schal / Accessoire;Schal / Tuch;2
+Schal / Accessoire;Mütze;2
+Schal / Accessoire;Gürtel;2
+Schal / Accessoire;Handschuhe;2
+Schal / Accessoire;Sonnenbrille;3

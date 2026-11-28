@@ -31,15 +31,15 @@ export function zeigeAdmin(app, ctx, schliessen) {
 
   const tabs = [
     ['marken', 'Marken'],
-    ['grundpreise', 'Grundpreise'],
-    ['faktoren', 'Material & Zustand'],
+    ['grundpreise', 'Arten & Grundpreise'],
+    ['faktoren', 'Aufschläge & Zustand'],
     ['produkte', 'Feste Preise'],
     ['daten', 'Import / Export'],
   ];
 
   let inhalt;
   if (tab === 'marken') inhalt = markenTab(ctx, speichern, neuZeichnen);
-  else if (tab === 'grundpreise') inhalt = grundpreiseTab(ctx, speichern);
+  else if (tab === 'grundpreise') inhalt = grundpreiseTab(ctx, speichern, neuZeichnen);
   else if (tab === 'faktoren') inhalt = faktorenTab(ctx, speichern, neuZeichnen);
   else if (tab === 'produkte') inhalt = produkteTab(ctx, speichern, neuZeichnen);
   else inhalt = datenTab(ctx, neuZeichnen);
@@ -129,16 +129,32 @@ function markenTab(ctx, speichern, neuZeichnen) {
   ];
 }
 
-function grundpreiseTab(ctx, speichern) {
+function grundpreiseTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
   return [
-    h('p', { class: 'erklaerung' }, 'Grundpreis in Euro für ein Teil im Zustand „Sehr gut“ mit Standardmaterial.'),
-    h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Kategorie'), d.stufen.map((s) => h('th', {}, s.name)))),
-      h('tbody', {}, d.kategorien.map((k) => h('tr', {},
-        h('th', { scope: 'row' }, `${k.icon ?? ''} ${k.name}`),
-        d.stufen.map((s) => h('td', {}, zahlFeld(k.grundpreise[s.id], (v) => { k.grundpreise[s.id] = v; speichern(); },
-          { 'aria-label': `${k.name}, ${s.name}` })))))))),
+    h('p', { class: 'erklaerung' }, 'Grundpreis in Euro je Art, für eine günstige Marke im Zustand „Sehr gut“. Teurere Marken und Materialien kommen als Aufschlag dazu.'),
+    h('div', { class: 'arten-gitter' }, d.kategorien.map((k) => {
+      const neu = h('input', { type: 'text', placeholder: 'Neue Art', 'aria-label': `Neue Art für ${k.name}` });
+      const neuPreis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Grundpreis' });
+      return h('div', { class: 'faktor-block' },
+        h('h3', {}, `${k.icon ?? ''} ${k.name}`),
+        h('table', { class: 'tabelle' },
+          h('tbody', {}, (k.arten ?? []).map((a) => h('tr', {},
+            h('td', {}, h('input', { type: 'text', value: a.name, 'aria-label': 'Art', onchange: (e) => { a.name = e.target.value.trim() || a.name; speichern(); } })),
+            h('td', {}, zahlFeld(a.grundpreis, (v) => { a.grundpreis = v; speichern(); }, { 'aria-label': `Grundpreis ${a.name}` })),
+            h('td', {}, h('button', { type: 'button', class: 'loeschen', 'aria-label': `${a.name} löschen`, disabled: k.arten.length <= 1, onclick: () => {
+              k.arten = k.arten.filter((x) => x !== a); speichern(); neuZeichnen();
+            } }, '✕')))))),
+        h('form', { class: 'zeile-neu', onsubmit: (e) => {
+          e.preventDefault();
+          const p = zahl(neuPreis.value);
+          if (!neu.value.trim() || !Number.isFinite(p)) return;
+          let id = slug(neu.value);
+          while (k.arten.some((x) => x.id === id)) id += '-2';
+          k.arten.push({ id, name: neu.value.trim(), grundpreis: p });
+          speichern(); neuZeichnen();
+        } }, neu, neuPreis, h('button', { type: 'submit', class: 'knopf knopf-leise' }, '+')));
+    })),
     rundungsInfo(d),
   ];
 }
@@ -150,18 +166,41 @@ function rundungsInfo(d) {
     : `bis ${formatEuro(x.bis)} auf ${formatEuro(x.schritt)}`).join(', '), `. Mindestpreis ${formatEuro(d.einstellungen.mindestpreis)}.`);
 }
 
-function faktorenTab(ctx, speichern) {
+function faktorenTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
-  const liste = (schluessel, titel) => h('div', { class: 'faktor-block' },
+  const prozentListe = (schluessel, titel, loeschbar) => h('div', { class: 'faktor-block' },
     h('h3', {}, titel),
     h('table', { class: 'tabelle' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Faktor'))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Aufschlag %'), loeschbar && h('th', {}, ''))),
       h('tbody', {}, d[schluessel].map((x) => h('tr', {},
         h('td', {}, x.name),
-        h('td', {}, zahlFeld(x.faktor, (v) => { x.faktor = v; speichern(); }, { 'aria-label': `Faktor ${x.name}` })))))));
+        h('td', {}, zahlFeld(x.aufschlag ?? 0, (v) => { x.aufschlag = v; speichern(); }, { 'aria-label': `Aufschlag ${x.name}` })),
+        loeschbar && h('td', {}, h('button', { type: 'button', class: 'loeschen', 'aria-label': `${x.name} löschen`, onclick: () => {
+          d[schluessel] = d[schluessel].filter((y) => y !== x); speichern(); neuZeichnen();
+        } }, '✕')))))));
+  const neuMat = h('input', { type: 'text', placeholder: 'Neues Material', 'aria-label': 'Neues Material' });
+  const neuAuf = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: '%', 'aria-label': 'Aufschlag in Prozent' });
   return [
-    h('p', { class: 'erklaerung' }, 'Faktor 1 = keine Änderung, 1,2 = 20 % teurer, 0,8 = 20 % günstiger.'),
-    h('div', { class: 'faktoren' }, liste('materialien', 'Material'), liste('zustaende', 'Zustand')),
+    h('p', { class: 'erklaerung' }, 'Aufschläge in Prozent auf den Grundpreis. 0 heißt kein Aufschlag. Abzüge gibt es bei Marke und Material nicht. Der Materialaufschlag gilt bei 100 % Anteil und wird nach Anteil verrechnet (90 % Wolle bei +20 % ergibt +18 %).'),
+    h('div', { class: 'faktoren' },
+      prozentListe('stufen', 'Marken-Preisstufen', false),
+      h('div', {},
+        prozentListe('materialien', 'Materialien', true),
+        h('form', { class: 'zeile-neu', style: { marginTop: '8px' }, onsubmit: (e) => {
+          e.preventDefault();
+          const p = zahl(neuAuf.value);
+          if (!neuMat.value.trim() || !Number.isFinite(p) || p < 0) return;
+          d.materialien.push({ id: slug(neuMat.value), name: neuMat.value.trim(), aufschlag: p });
+          speichern(); neuZeichnen();
+        } }, neuMat, neuAuf, h('button', { type: 'submit', class: 'knopf knopf-leise' }, '+'))),
+      h('div', { class: 'faktor-block' },
+        h('h3', {}, 'Zustand'),
+        h('table', { class: 'tabelle' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Faktor'))),
+          h('tbody', {}, d.zustaende.map((x) => h('tr', {},
+            h('td', {}, x.name),
+            h('td', {}, zahlFeld(x.faktor, (v) => { x.faktor = v; speichern(); }, { 'aria-label': `Faktor ${x.name}` })))))),
+        h('p', { class: 'erklaerung' }, 'Faktor 1 = unverändert, 1,2 = 20 % mehr, 0,8 = 20 % weniger.'))),
   ];
 }
 
@@ -173,7 +212,7 @@ function produkteTab(ctx, speichern, neuZeichnen) {
   const prodName = h('input', { type: 'text', placeholder: 'Modell, z. B. 501 Jeans', 'aria-label': 'Modell' });
   const preis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Preis' });
   return [
-    h('p', { class: 'erklaerung' }, 'Feste Preise haben Vorrang vor der Formel. Der Zustand wird trotzdem eingerechnet.'),
+    h('p', { class: 'erklaerung' }, 'Feste Preise ersetzen Grundpreis und Aufschläge. Der Zustand wird trotzdem eingerechnet.'),
     h('form', { class: 'zeile-neu', onsubmit: (e) => {
       e.preventDefault();
       const p = zahl(preis.value);

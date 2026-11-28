@@ -1,12 +1,9 @@
-﻿Material;Faktor
-Weiß nicht / Mischgewebe;1
-Baumwolle;1
-Polyester / Synthetik;0,9
-Viskose;1
-Leinen;1,1
-Wolle;1,2
-Seide;1,3
-Kaschmir;1,5
-Leder;1,4
-Kunstleder;0,9
-Daunen;1,3
+﻿Material;Aufschlag %
+Wolle;20
+Merinowolle;30
+Leinen;15
+Seide;30
+Kaschmir;60
+Alpaka / Mohair;40
+Leder;40
+Daunen;30

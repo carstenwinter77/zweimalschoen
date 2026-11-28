@@ -39,11 +39,16 @@ export async function ladeStandardDaten(filialeId) {
 
 /** Liefert { daten, lokalGeaendert }. */
 export async function ladeDaten(filialeId) {
+  const standard = await ladeStandardDaten(filialeId);
   const lokal = lese(schluessel(filialeId));
   if (lokal) {
-    try { return { daten: JSON.parse(lokal), lokalGeaendert: true }; } catch { /* kaputt, Standard nehmen */ }
+    try {
+      const daten = JSON.parse(lokal);
+      // Lokale Änderungen nur übernehmen, wenn sie zum aktuellen Datenformat passen.
+      if (daten.version === standard.version) return { daten, lokalGeaendert: true };
+    } catch { /* kaputt, Standard nehmen */ }
   }
-  return { daten: await ladeStandardDaten(filialeId), lokalGeaendert: false };
+  return { daten: standard, lokalGeaendert: false };
 }
 
 export function speichereDaten(filialeId, daten) {

@@ -1,5 +1,5 @@
 import { h, leere } from './dom.js';
-import { berechnePreis, formatEuro, formatFaktor, produkteFuer, stufeFuer, sucheMarken } from './pricing.js';
+import { anteilSumme, berechnePreis, formatAufschlag, formatEuro, formatFaktor, materialAufschlag, produkteFuer, stufeFuer, sucheMarken } from './pricing.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen } from './store.js';
 import { zeigeAdmin } from './admin.js';
 
@@ -20,7 +20,7 @@ let suchtext = '';
 let stufenAuswahlOffen = false;
 
 function neueAuswahl() {
-  return { kategorie: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, material: null, zustand: null };
+  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null };
 }
 
 const byId = (list, id) => list.find((x) => x.id === id);
@@ -29,17 +29,29 @@ function schritte() {
   const d = ctx.daten;
   const liste = [
     { id: 'kategorie', titel: 'Was ist es?', kurz: 'Kategorie', fertig: !!sel.kategorie, wert: byId(d.kategorien, sel.kategorie)?.name },
+    { id: 'art', titel: 'Welche Art genau?', kurz: 'Art', fertig: !!sel.art, wert: artObjekt()?.name },
     { id: 'marke', titel: 'Welche Marke?', kurz: 'Marke', fertig: sel.markeGesetzt, wert: markenText() },
   ];
   if (sel.markeGesetzt && produkteFuer(d, sel.marke, sel.kategorie).length) {
     liste.push({ id: 'produkt', titel: 'Welches Modell?', kurz: 'Modell', fertig: sel.produktGesetzt, wert: sel.produkt ? byId(d.produkte, sel.produkt)?.name : 'Anderes Modell' });
   }
   if (!sel.produkt) {
-    liste.push({ id: 'material', titel: 'Welches Material?', kurz: 'Material', fertig: !!sel.material, wert: byId(d.materialien, sel.material)?.name });
+    liste.push({ id: 'material', titel: 'Welches Material?', kurz: 'Material', fertig: sel.materialGesetzt, wert: materialText() });
   }
   liste.push({ id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name });
   liste.push({ id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false });
   return liste;
+}
+
+function artObjekt() {
+  return byId(byId(ctx.daten.kategorien, sel.kategorie)?.arten ?? [], sel.art);
+}
+
+function materialText() {
+  if (!sel.materialGesetzt) return null;
+  const teile = Object.entries(sel.materialien).filter(([, a]) => a > 0)
+    .map(([id, a]) => `${a} % ${byId(ctx.daten.materialien, id)?.name ?? id}`);
+  return teile.length ? teile.join(', ') : 'Ohne Aufschlag';
 }
 
 function markenText() {
@@ -124,10 +136,18 @@ function renderSchritt(schritt, index) {
         h('div', { class: 'kacheln' }, d.kategorien.map((k) => kachel({
           titel: k.name, icon: k.icon, aktiv: sel.kategorie === k.id,
           onclick: () => {
-            if (sel.kategorie !== k.id) { sel.produktGesetzt = false; sel.produkt = null; }
+            if (sel.kategorie !== k.id) { sel.art = null; sel.produktGesetzt = false; sel.produkt = null; }
             sel.kategorie = k.id; weiter();
           },
         })))];
+    case 'art': {
+      const kat = byId(d.kategorien, sel.kategorie);
+      return [kopfzeile({ ...schritt, titel: `Welche Art ${kat.name}?` }, index),
+        h('div', { class: 'kacheln' }, (kat.arten ?? []).map((a) => kachel({
+          titel: a.name, unter: `Grundpreis ${formatEuro(a.grundpreis)}`, aktiv: sel.art === a.id,
+          onclick: () => { sel.art = a.id; weiter(); },
+        })))];
+    }
     case 'marke':
       return renderMarke(schritt, index);
     case 'produkt': {
@@ -141,12 +161,7 @@ function renderSchritt(schritt, index) {
             onclick: () => { sel.produkt = null; sel.produktGesetzt = true; weiter(); } }))];
     }
     case 'material':
-      return [kopfzeile(schritt, index),
-        h('div', { class: 'kacheln' }, d.materialien.map((m) => kachel({
-          titel: m.name, unter: m.faktor === 1 ? null : formatFaktor(m.faktor), aktiv: sel.material === m.id,
-          klasse: m.id === 'unbekannt' ? 'kachel-neutral' : '',
-          onclick: () => { sel.material = m.id; weiter(); },
-        })))];
+      return renderMaterial(schritt, index);
     case 'zustand':
       return [kopfzeile(schritt, index),
         h('div', { class: 'kacheln kacheln-breit' }, d.zustaende.map((z) => kachel({
@@ -212,6 +227,72 @@ function renderMarke(schritt, index) {
   return [kopfzeile(schritt, index), suche, ergebnisse];
 }
 
+function renderMaterial(schritt, index) {
+  const d = ctx.daten;
+  const bereich = h('div', { class: 'material' });
+  const rest = () => 100 - anteilSumme(sel.materialien);
+
+  const zusammenfassung = h('p', { class: 'material-summe', 'aria-live': 'polite' });
+  const aktualisiereSumme = () => {
+    const auf = materialAufschlag(d, sel.materialien).prozent;
+    leere(zusammenfassung,
+      h('span', {}, `Rest ohne Aufschlag (${d.einstellungen.materialHinweis ?? 'Baumwolle, Synthetik, Sonstiges'}): `, h('strong', {}, `${rest()} %`)),
+      h('span', {}, 'Materialaufschlag: ', h('strong', {}, formatAufschlag(auf))));
+  };
+
+  const zeichne = () => {
+    const gewaehlt = Object.keys(sel.materialien);
+    const zeilen = gewaehlt.map((id) => {
+      const m = byId(d.materialien, id);
+      const wertText = h('span', { class: 'anteil-wert' }, `${sel.materialien[id]} %`);
+      const setze = (v, neuZeichnen) => {
+        const max = sel.materialien[id] + rest();
+        sel.materialien[id] = Math.max(5, Math.min(max, Math.round(v / 5) * 5));
+        if (neuZeichnen) zeichne();
+        else { wertText.textContent = `${sel.materialien[id]} %`; regler.value = sel.materialien[id]; aktualisiereSumme(); }
+      };
+      const regler = h('input', { type: 'range', min: 5, max: 100, step: 5, value: sel.materialien[id], 'aria-label': `Anteil ${m.name}`,
+        oninput: (e) => setze(Number(e.target.value), false) });
+      return h('div', { class: 'anteil-zeile' },
+        h('div', { class: 'anteil-kopf' },
+          h('span', { class: 'anteil-name' }, m.name, h('span', { class: 'anteil-auf' }, ` ${formatAufschlag(m.aufschlag)} bei 100 %`)),
+          h('button', { type: 'button', class: 'loeschen', 'aria-label': `${m.name} entfernen`, onclick: () => { delete sel.materialien[id]; zeichne(); } }, '✕')),
+        h('div', { class: 'anteil-steuerung' },
+          h('button', { type: 'button', class: 'rund', 'aria-label': 'Weniger', onclick: () => setze(sel.materialien[id] - 5, false) }, '−'),
+          regler,
+          h('button', { type: 'button', class: 'rund', 'aria-label': 'Mehr', onclick: () => setze(sel.materialien[id] + 5, false) }, '+'),
+          wertText));
+    });
+    const frei = d.materialien.filter((m) => !(m.id in sel.materialien));
+    leere(bereich,
+      zeilen.length > 0 && h('div', { class: 'anteile' }, zeilen),
+      zeilen.length > 0 && zusammenfassung,
+      h('h3', { class: 'zwischentitel' }, zeilen.length ? 'Weiteres Material hinzufügen' : 'Hochwertige Materialien laut Etikett'),
+      h('div', { class: 'kacheln' }, frei.map((m) => kachel({
+        titel: m.name, unter: `${formatAufschlag(m.aufschlag)} bei 100 %`,
+        onclick: () => {
+          if (rest() > 0) sel.materialien[m.id] = rest();
+          else {
+            // Schon 100 % verteilt: dem größten Anteil 10 % abnehmen, damit das neue Material Platz hat.
+            const [groesstes] = Object.entries(sel.materialien).sort((a, b) => b[1] - a[1])[0];
+            if (sel.materialien[groesstes] <= 10) return;
+            sel.materialien[groesstes] -= 10;
+            sel.materialien[m.id] = 10;
+          }
+          zeichne();
+        },
+      }))),
+      h('div', { class: 'aktionen' },
+        h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => { sel.materialGesetzt = true; weiter(); } },
+          zeilen.length ? 'Weiter' : 'Kein besonderes Material, weiter')));
+    aktualisiereSumme();
+  };
+  zeichne();
+  return [kopfzeile(schritt, index),
+    h('p', { class: 'erklaerung' }, 'Material vom Etikett mit Anteil eintragen, z. B. 90 % Wolle. Nur hochwertige Materialien geben einen Aufschlag, alles andere zählt ohne Aufschlag.'),
+    bereich];
+}
+
 function renderErgebnis(schritt, index) {
   const d = ctx.daten;
   const offen = schritte().filter((s) => s.id !== 'ergebnis' && !s.fertig);
@@ -221,7 +302,7 @@ function renderErgebnis(schritt, index) {
   return [kopfzeile(schritt, index),
     h('div', { class: 'ergebnis' },
       h('div', { class: 'preis-karte' },
-        h('p', { class: 'preis-label' }, `${kat.icon} ${kat.name} · ${markenText()}`),
+        h('p', { class: 'preis-label' }, `${kat.icon} ${r.art?.name ?? kat.name} · ${markenText()}`),
         h('p', { class: 'preis' }, formatEuro(r.preis)),
         h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`)),
       h('div', { class: 'rechenweg' },
@@ -229,12 +310,7 @@ function renderErgebnis(schritt, index) {
         h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),
         r.hinweise.map((t) => h('p', { class: 'warnung' }, t)))),
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'),
-      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => {
-        const { markeGesetzt, marke, stufe } = sel;
-        sel = { ...neueAuswahl(), markeGesetzt, marke, stufe };
-        weiter();
-      } }, 'Nächstes Teil, gleiche Marke'))];
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'))];
 }
 
 // ---------- Start ----------

@@ -19,6 +19,11 @@ export function formatFaktor(faktor) {
   return `${prozent > 0 ? '+' : '−'}${Math.abs(prozent)} %`;
 }
 
+export function formatAufschlag(prozent) {
+  const p = Math.round(prozent * 10) / 10;
+  return p ? `+${String(p).replace('.', ',')} %` : '±0 %';
+}
+
 const byId = (list, id) => list.find((x) => x.id === id);
 
 /**
@@ -37,52 +42,79 @@ export function produkteFuer(data, markeId, kategorieId) {
   return data.produkte.filter((p) => p.marke === markeId && p.kategorie === kategorieId);
 }
 
+/** Summe der eingegebenen Materialanteile in Prozent (höchstens 100). */
+export function anteilSumme(anteile = {}) {
+  return Object.values(anteile).reduce((s, v) => s + (Number(v) || 0), 0);
+}
+
+/**
+ * Materialaufschlag in Prozent, gewichtet nach Anteil.
+ * Beispiel: 90 % Wolle (+20 %) → +18 %. Der Rest (Baumwolle, Synthetik …) bringt keinen Aufschlag.
+ */
+export function materialAufschlag(data, anteile = {}) {
+  let summe = 0;
+  const teile = [];
+  for (const [id, anteil] of Object.entries(anteile)) {
+    const m = byId(data.materialien, id);
+    if (!m || !anteil) continue;
+    const beitrag = (anteil / 100) * (m.aufschlag || 0);
+    summe += beitrag;
+    teile.push({ material: m, anteil, beitrag });
+  }
+  return { prozent: summe, teile };
+}
+
 /**
  * Berechnet den Endpreis.
- * auswahl = { kategorie, marke?, stufe?, produkt?, material?, zustand }
- * Rückgabe: { preis, rohwert, posten: [{ label, wert }], hinweise: [] }
+ * auswahl = { kategorie, art, marke?, stufe?, produkt?, materialien?: { id: anteil }, zustand }
+ *
+ * Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Zustandsfaktor, gerundet.
+ * Günstige Marken und einfache Materialien bekommen keinen Abzug, nur teurere bekommen Aufschläge.
+ * Ein fester Listenpreis (Marke + Modell) ersetzt Grundpreis und Aufschläge, der Zustand gilt weiter.
  */
 export function berechnePreis(data, auswahl) {
   const kategorie = byId(data.kategorien, auswahl.kategorie);
   if (!kategorie) throw new Error(`Unbekannte Kategorie: ${auswahl.kategorie}`);
+  const art = byId(kategorie.arten ?? [], auswahl.art);
   const stufe = stufeFuer(data, auswahl);
   const marke = auswahl.marke ? byId(data.marken, auswahl.marke) : null;
   const produkt = auswahl.produkt ? byId(data.produkte, auswahl.produkt) : null;
-  const material = byId(data.materialien, auswahl.material) ?? { name: 'Keine Angabe', faktor: 1 };
   const zustand = byId(data.zustaende, auswahl.zustand) ?? { name: 'Keine Angabe', faktor: 1 };
 
   const posten = [];
   const hinweise = [];
-  let basis;
+  let rohwert;
 
   if (produkt) {
-    // Fester Preis aus der Liste hat Vorrang vor Grundpreis und Material.
-    basis = produkt.preis;
-    posten.push({ label: `Fester Listenpreis: ${marke?.name ?? ''} ${produkt.name}`.trim(), wert: formatEuro(basis) });
+    posten.push({ label: `Fester Listenpreis: ${marke?.name ?? ''} ${produkt.name}`.trim(), wert: formatEuro(produkt.preis) });
+    rohwert = produkt.preis;
   } else {
-    basis = kategorie.grundpreise?.[stufe.id];
-    if (basis == null) throw new Error(`Kein Grundpreis für ${kategorie.name} / ${stufe.name}`);
-    posten.push({ label: `Grundpreis ${kategorie.name} · ${stufe.name}`, wert: formatEuro(basis) });
-    if (material.faktor !== 1) {
-      posten.push({ label: `Material: ${material.name}`, wert: formatFaktor(material.faktor) });
+    if (!art) throw new Error(`Unbekannte Art: ${auswahl.art}`);
+    const basis = art.grundpreis;
+    posten.push({ label: `Grundpreis ${art.name}`, wert: formatEuro(basis) });
+    const markenProzent = stufe.aufschlag || 0;
+    if (markenProzent) posten.push({ label: `Marke: Stufe ${stufe.name}`, wert: formatAufschlag(markenProzent) });
+    const mat = materialAufschlag(data, auswahl.materialien);
+    for (const t of mat.teile) {
+      if (t.beitrag) posten.push({ label: `Material: ${t.anteil} % ${t.material.name}`, wert: formatAufschlag(t.beitrag) });
     }
+    rohwert = basis * (1 + (markenProzent + mat.prozent) / 100);
+    if (markenProzent || mat.prozent) posten.push({ label: 'Mit Aufschlägen', wert: formatEuro(rohwert) });
   }
 
-  const materialFaktor = produkt ? 1 : material.faktor;
   if (zustand.faktor !== 1) {
     posten.push({ label: `Zustand: ${zustand.name}`, wert: formatFaktor(zustand.faktor) });
   }
-
-  const rohwert = basis * materialFaktor * zustand.faktor;
+  rohwert *= zustand.faktor;
   const preis = roundPrice(rohwert, data.einstellungen.rundung, data.einstellungen.mindestpreis);
   if (Math.abs(preis - rohwert) >= 0.005) {
     posten.push({ label: `Gerundet von ${formatEuro(rohwert)}`, wert: formatEuro(preis) });
   }
 
   if (stufe.pruefen) hinweise.push('Luxusmarke: Bitte Echtheit prüfen und im Zweifel die Filialleitung fragen.');
-  if (!marke && !auswahl.stufe) hinweise.push('Marke unbekannt, daher wurde die Standardstufe verwendet.');
+  if (!marke && !auswahl.stufe && !produkt) hinweise.push('Marke unbekannt, daher ohne Markenaufschlag berechnet.');
 
-  return { preis, rohwert, stufe, posten, hinweise };
+  return { preis, rohwert, stufe, art, posten, hinweise };
 }
 
 /** Normalisiert Text für die Markensuche ("Marc O'Polo" ≈ "marcopolo", "Hermès" ≈ "hermes"). */

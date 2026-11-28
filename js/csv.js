@@ -77,33 +77,34 @@ export const TABELLEN = {
     },
   },
   grundpreise: {
-    titel: 'Grundpreise',
-    kopf: (d) => ['Kategorie', ...d.stufen.map((s) => s.name)],
-    export: (d) => d.kategorien.map((k) => [k.name, ...d.stufen.map((s) => k.grundpreise[s.id] ?? '')]),
-    import(d, zeilen, kopf) {
+    titel: 'Arten und Grundpreise',
+    kopf: ['Kategorie', 'Art', 'Grundpreis'],
+    export: (d) => d.kategorien.flatMap((k) => (k.arten ?? []).map((a) => [k.name, a.name, a.grundpreis])),
+    import(d, zeilen) {
       const fehler = [];
-      const spalten = kopf.slice(1).map((k) => findeId(d.stufen, k));
-      spalten.forEach((s, i) => { if (!s) fehler.push(`Spalte "${kopf[i + 1]}" ist keine bekannte Stufe`); });
-      const kategorien = d.kategorien.map((k) => ({ ...k, grundpreise: { ...k.grundpreise } }));
+      // Kategorien bleiben erhalten (Icons, Reihenfolge), ihre Arten werden aus der Datei neu aufgebaut.
+      const kategorien = d.kategorien.map((k) => ({ ...k, arten: [] }));
       let anzahl = 0;
       zeilen.forEach((z, i) => {
-        if (!z[0]) return;
-        let kat = kategorien.find((k) => normalisiere(k.name) === normalisiere(z[0]) || k.id === z[0]);
+        const [katText, artName, preisText] = z;
+        if (!katText || !artName) return;
+        const preis = zahl(preisText);
+        if (!Number.isFinite(preis)) { fehler.push(`Zeile ${i + 2}: Grundpreis "${preisText}" ungültig`); return; }
+        let kat = kategorien.find((k) => normalisiere(k.name) === normalisiere(katText) || k.id === katText);
         if (!kat) {
-          kat = { id: slug(z[0]), name: z[0], icon: '🏷️', grundpreise: {} };
+          kat = { id: slug(katText), name: katText, icon: '🏷️', arten: [] };
           kategorien.push(kat);
         }
-        spalten.forEach((s, j) => {
-          if (!s) return;
-          const p = zahl(z[j + 1]);
-          if (Number.isFinite(p)) kat.grundpreise[s] = p;
-          else if (z[j + 1]) fehler.push(`Zeile ${i + 2}: "${z[j + 1]}" ist kein Preis`);
-        });
+        const alt = d.kategorien.find((k) => k.id === kat.id)?.arten?.find((a) => normalisiere(a.name) === normalisiere(artName));
+        kat.arten.push({ id: alt?.id ?? slug(artName), name: artName, grundpreis: preis });
         anzahl++;
       });
-      return { daten: { ...d, kategorien }, fehler, anzahl };
+      const leer = kategorien.filter((k) => !k.arten.length);
+      if (anzahl && leer.length) fehler.push(`Ohne Arten und daher ausgeblendet: ${leer.map((k) => k.name).join(', ')}`);
+      return { daten: { ...d, kategorien: anzahl ? kategorien.filter((k) => k.arten.length) : d.kategorien }, fehler, anzahl };
     },
   },
+  stufen: prozentTabelle('stufen', 'Preisstufen der Marken', 'Stufe', false),
   produkte: {
     titel: 'Feste Preise (Marke + Produkt)',
     kopf: ['Marke', 'Kategorie', 'Produkt', 'Preis'],
@@ -131,9 +132,34 @@ export const TABELLEN = {
       return { daten: { ...d, produkte }, fehler, anzahl: produkte.length };
     },
   },
-  materialien: faktorTabelle('materialien', 'Materialien', 'Material'),
+  materialien: prozentTabelle('materialien', 'Materialaufschläge', 'Material', true),
   zustaende: faktorTabelle('zustaende', 'Zustände', 'Zustand'),
 };
+
+/** Tabelle mit Aufschlag in Prozent (nur Aufschläge, keine Abzüge). */
+function prozentTabelle(schluessel, titel, spalte, neueErlaubt) {
+  return {
+    titel,
+    kopf: [spalte, 'Aufschlag %'],
+    export: (d) => d[schluessel].map((x) => [x.name, x.aufschlag ?? 0]),
+    import(d, zeilen) {
+      const fehler = [];
+      const liste = neueErlaubt ? [] : d[schluessel].map((x) => ({ ...x }));
+      let anzahl = 0;
+      zeilen.forEach((z, i) => {
+        if (!z[0]) return;
+        const aufschlag = zahl(String(z[1] ?? '').replace('%', '').replace('+', ''));
+        if (!Number.isFinite(aufschlag) || aufschlag < 0) { fehler.push(`Zeile ${i + 2}: Aufschlag "${z[1]}" ungültig (nur 0 oder mehr)`); return; }
+        const alt = d[schluessel].find((x) => normalisiere(x.name) === normalisiere(z[0]) || x.id === z[0]);
+        if (neueErlaubt) liste.push({ ...alt, id: alt?.id ?? slug(z[0]), name: z[0], aufschlag });
+        else if (alt) liste.find((x) => x.id === alt.id).aufschlag = aufschlag;
+        else { fehler.push(`Zeile ${i + 2}: Stufe "${z[0]}" unbekannt`); return; }
+        anzahl++;
+      });
+      return { daten: { ...d, [schluessel]: liste }, fehler, anzahl };
+    },
+  };
+}
 
 function faktorTabelle(schluessel, titel, spalte) {
   return {
