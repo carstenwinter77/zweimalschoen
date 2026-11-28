@@ -421,8 +421,13 @@ function oeffneSuche({ sprechen = false } = {}) {
   let hoerer = null;
   function hoere() {
     if (hoerer) { hoerer.stop(); return; }
-    if (!Erkenner) {
-      status.textContent = 'Sprechen geht hier über die Tastatur: ins Suchfeld tippen und unten auf das Mikrofon 🎤 tippen.';
+    const tastatur = 'Sprich stattdessen über die Tastatur: Das Suchfeld ist offen, tippe unten auf der Tastatur auf das Mikrofon 🎤.';
+    // In einer eingebetteten Vorschau (z. B. der Claude-App) gibt der Browser das Mikrofon nicht frei.
+    let eingebettet = false; try { eingebettet = window.top !== window; } catch { eingebettet = true; }
+    if (!Erkenner || eingebettet) {
+      status.textContent = eingebettet
+        ? `In dieser Vorschau ist das Mikrofon gesperrt. ${tastatur} Über die richtige Web-Adresse geöffnet klappt „Sprechen“ direkt.`
+        : tastatur;
       feld.focus();
       return;
     }
@@ -441,9 +446,13 @@ function oeffneSuche({ sprechen = false } = {}) {
       zeichne();
     };
     r.onerror = (e) => {
-      status.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed'
-        ? 'Das Mikrofon ist nicht erlaubt. In den Einstellungen des iPhones (Safari, Mikrofon) erlauben oder über die Tastatur diktieren.'
-        : e.error === 'no-speech' ? 'Nichts gehört. Noch einmal auf das Mikrofon tippen und deutlich sprechen.' : 'Das hat nicht geklappt. Bitte noch einmal versuchen oder tippen.';
+      status.textContent = e.error === 'service-not-allowed'
+        ? `Die Spracherkennung des iPhones ist aus. Einschalten unter Einstellungen › Allgemein › Tastatur › „Diktierfunktion“. ${tastatur}`
+        : e.error === 'not-allowed'
+          ? `Das Mikrofon ist für diese Seite nicht erlaubt. Auf dem iPhone unter Einstellungen › Apps › Safari › Mikrofon erlauben. ${tastatur}`
+          : e.error === 'no-speech' ? 'Nichts gehört. Noch einmal auf das Mikrofon tippen und deutlich sprechen.'
+            : `Das hat nicht geklappt (${e.error}). ${tastatur}`;
+      if (e.error !== 'no-speech') feld.focus();
     };
     r.onend = () => {
       hoerer = null; d.classList.remove('hoert');
