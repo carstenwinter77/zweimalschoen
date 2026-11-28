@@ -1,5 +1,5 @@
 import { h, leere } from './dom.js';
-import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, neupreisFaktor, roundPrice, formatEuro, formatFaktor, materialAufschlag, materialienFuer, produkteFuer, sucheMarken } from './pricing.js';
+import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, neupreisFaktor, formatEuro, formatFaktor, materialAufschlag, materialienFuer, produkteFuer, sucheMarken } from './pricing.js';
 import { initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen } from './store.js';
 import { zeigeAdmin } from './admin.js';
@@ -22,7 +22,7 @@ let stufenAuswahlOffen = false;
 let aktiverBuchstabe = null;
 
 function neueAuswahl() {
-  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null, lens: false, neupreis: null, lensMarke: '', preisschild: false, lensStart: false, angepasst: null };
+  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null, lens: false, neupreis: null, lensMarke: '', preisschild: false, lensStart: false };
 }
 
 const byId = (list, id) => list.find((x) => x.id === id);
@@ -88,7 +88,6 @@ function weiter() {
 
 function gehe(schritt) {
   aktuell = schritt;
-  if (schritt !== 'ergebnis') sel.angepasst = null;
   if (schritt === 'marke') { suchtext = ''; stufenAuswahlOffen = false; aktiverBuchstabe = null; }
   render();
   document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
@@ -459,7 +458,6 @@ function renderNeupreis(schritt, index, lens) {
   // Live-Rechner: Der Gebrauchtpreis erscheint beim Tippen, ohne extra Knopf.
   const preisAnzeige = h('p', { class: 'preis' });
   const rechenweg = h('p', { class: 'neupreis-vorschau' });
-  const anpassenZeile = h('div', { class: 'anpassen-zeile' });
   const karte = h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' },
     h('p', { class: 'preis-label' }, 'Gebrauchtpreis'), preisAnzeige, rechenweg);
   const shopping = h('a', { class: 'knopf knopf-leise', target: '_blank', rel: 'noopener' }, 'Neupreis bei Google Shopping suchen');
@@ -467,60 +465,33 @@ function renderNeupreis(schritt, index, lens) {
     const ok = sel.neupreis > 0;
     if (ok) {
       const r = berechnePreis(d, { neupreis: sel.neupreis, neupreisQuelle: lens ? 'lens' : 'preisschild' });
-      preisAnzeige.textContent = formatEuro(sel.angepasst ?? r.preis);
-      rechenweg.textContent = sel.angepasst != null
-        ? `Von Hand angepasst. Berechnet: ${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)} = ${formatEuro(r.preis)}`
-        : `${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)}${Math.abs(r.preis - r.rohwert) >= 0.005 ? `, gerundet von ${formatEuro(r.rohwert)}` : ''}`;
+      preisAnzeige.textContent = formatEuro(r.preis);
+      rechenweg.textContent = `${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)}${Math.abs(r.preis - r.rohwert) >= 0.005 ? `, gerundet von ${formatEuro(r.rohwert)}` : ''}`;
     } else {
       preisAnzeige.textContent = '–';
       rechenweg.textContent = `Neupreis eintragen. Der Gebrauchtpreis ist ${formatAnteil(anteil)} davon.`;
     }
     karte.classList.toggle('leer', !ok);
-    anpassenZeile.hidden = !ok;
     const begriff = [sel.lensMarke.trim(), artObjekt()?.name ?? byId(d.kategorien, sel.kategorie)?.name].filter(Boolean).join(' ') || 'Kleidung';
     shopping.href = `https://www.google.com/search?tbm=shop&q=${encodeURIComponent(begriff)}`;
   };
   const preisFeld = h('input', {
     type: 'text', inputmode: 'decimal', class: 'neupreis-feld', id: 'neupreis-feld', autocomplete: 'off', size: 6,
     placeholder: '0,00', value: sel.neupreis ? String(sel.neupreis).replace('.', ',') : '',
-    oninput: (e) => { sel.neupreis = lesen(e.target.value); sel.angepasst = null; zeichneAnpassen(); aktualisiere(); },
+    oninput: (e) => { sel.neupreis = lesen(e.target.value); aktualisiere(); },
   });
   const leeren = h('button', { type: 'button', class: 'feld-leeren', 'aria-label': 'Neupreis löschen', onclick: () => {
-    preisFeld.value = ''; sel.neupreis = null; sel.angepasst = null; zeichneAnpassen(); aktualisiere(); preisFeld.focus();
+    preisFeld.value = ''; sel.neupreis = null; aktualisiere(); preisFeld.focus();
   } }, '✕');
-  // Preis von Hand anpassen, falls nötig.
-  const zeichneAnpassen = (offen = false) => {
-    if (!offen) {
-      leere(anpassenZeile, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => zeichneAnpassen(true) },
-        sel.angepasst != null ? 'Eigenen Preis ändern' : 'Preis anpassen'),
-        sel.angepasst != null && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { sel.angepasst = null; zeichneAnpassen(); aktualisiere(); } }, 'Berechneten Preis nehmen'));
-      return;
-    }
-    const feld = h('input', { type: 'text', inputmode: 'decimal', class: 'neupreis-feld klein', id: 'anpassen-feld', autocomplete: 'off', size: 6,
-      value: sel.angepasst != null ? String(sel.angepasst).replace('.', ',') : '' });
-    leere(anpassenZeile, h('form', { class: 'anpassen', onsubmit: (e) => {
-      e.preventDefault();
-      const z = lesen(feld.value);
-      if (!z) { feld.classList.add('ungueltig'); return; }
-      sel.angepasst = roundPrice(z, [{ bis: null, schritt: 0.5 }], 0.5);
-      zeichneAnpassen(); aktualisiere();
-    } },
-      h('label', { class: 'neupreis-label', for: 'anpassen-feld' }, 'Eigener Preis in Euro'),
-      h('div', { class: 'neupreis-zeile' }, feld, h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
-      h('div', { class: 'aktionen' }, h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Übernehmen'))));
-    feld.focus();
-  };
   const markeFeld = h('input', {
     type: 'text', class: 'suchfeld', id: 'lens-marke', autocomplete: 'off', placeholder: 'z. B. Esprit', value: sel.lensMarke,
     oninput: (e) => { sel.lensMarke = e.target.value; aktualisiere(); },
   });
-  zeichneAnpassen();
   aktualisiere();
   const formular = h('form', { class: 'neupreis-form', onsubmit: (e) => { e.preventDefault(); preisFeld.blur(); } },
     h('label', { class: 'neupreis-label', for: 'neupreis-feld' }, 'Neupreis in Euro'),
     h('div', { class: 'neupreis-zeile' }, h('div', { class: 'feld-mit-x' }, preisFeld, leeren), h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
     karte,
-    anpassenZeile,
     lens && [h('label', { class: 'neupreis-label', for: 'lens-marke' }, 'Marke, falls erkannt (freiwillig)'), markeFeld],
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: neuesTeil }, 'Nächstes Teil')));
   if (!lens) {
@@ -549,47 +520,25 @@ function renderErgebnis(schritt, index) {
     ? { ...sel, neupreisQuelle: sel.lens ? 'lens' : 'preisschild', zustand: sel.preisschild ? null : sel.zustand }
     : { ...sel, neupreis: null });
   const kat = byId(d.kategorien, sel.kategorie);
-  const endpreis = sel.angepasst ?? r.preis;
+  const endpreis = r.preis;
   const label = sel.preisschild ? 'Neupreis bekannt' : !kat ? `Google Lens${sel.lensMarke.trim() ? ` · ${sel.lensMarke.trim()}` : ''}` : `${iconText(r.art?.icon ?? kat.icon)}${r.art?.name ?? kat.name} · ${markenText()}`;
   const badge = sel.preisschild ? h('span', { class: 'badge stufe-lens' }, `${formatAnteil(d.einstellungen.neupreisAnteil ?? 100 / 3)} vom Neupreis`)
     : sel.lens ? h('span', { class: 'badge stufe-lens' }, 'Über Google Lens')
       : h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`);
   sprich(`Preis: ${formatEuro(endpreis).replace(/\u00a0/g, ' ')}. ${r.hinweise.join(' ')}`);
 
-  // Preis von Hand anpassen, z. B. wenn das Teil besonders gut oder schlecht ist.
-  const anpassen = h('form', { class: 'anpassen', hidden: sel.angepasst == null, onsubmit: (e) => {
-    e.preventDefault();
-    const z = Number(String(feld.value).replace(/[^0-9,.]/g, '').replace(',', '.'));
-    if (!(z > 0)) { feld.classList.add('ungueltig'); return; }
-    sel.angepasst = roundPrice(z, [{ bis: null, schritt: 0.5 }], 0.5);
-    render();
-  } });
-  const feld = h('input', { type: 'text', inputmode: 'decimal', class: 'neupreis-feld', id: 'anpassen-feld', autocomplete: 'off', size: 6,
-    value: String(endpreis).replace('.', ',') });
-  leere(anpassen,
-    h('label', { class: 'neupreis-label', for: 'anpassen-feld' }, 'Eigener Preis in Euro'),
-    h('div', { class: 'neupreis-zeile' }, feld, h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
-    h('div', { class: 'aktionen' },
-      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Übernehmen'),
-      sel.angepasst != null && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { sel.angepasst = null; render(); } }, 'Berechneten Preis nehmen')));
-
   return [kopfzeile(schritt, index),
     h('div', { class: 'ergebnis' },
       h('div', { class: 'preis-karte', role: 'status' },
         h('p', { class: 'preis-label' }, label),
         h('p', { class: 'preis' }, formatEuro(endpreis)),
-        sel.angepasst != null ? h('span', { class: 'badge stufe-lens' }, `Von Hand angepasst, berechnet ${formatEuro(r.preis)}`) : badge),
+        badge),
       h('div', { class: 'rechenweg' },
         h('h3', {}, 'So kommt der Preis zustande'),
-        h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)]),
-          sel.angepasst != null && [h('dt', {}, 'Von Hand angepasst'), h('dd', {}, formatEuro(sel.angepasst))]),
+        h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),
         r.hinweise.map((t) => h('p', { class: 'warnung' }, t)))),
-    anpassen,
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'),
-      anpassen.hidden && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: (e) => {
-        anpassen.hidden = false; e.currentTarget.remove(); feld.focus(); feld.select();
-      } }, 'Preis anpassen'))];
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'))];
 }
 
 // ---------- Start ----------
