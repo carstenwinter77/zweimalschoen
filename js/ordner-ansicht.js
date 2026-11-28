@@ -107,6 +107,20 @@ function kopf(schritt, zurueck) {
     h('h2', {}, schritt.titel));
 }
 
+// Buchstaben-Zeilen kleben unter Kopfzeile und Schrittleiste. Die Höhe hängt von Gerät und Schriftgröße ab.
+function klebeOben() {
+  const kopf = document.querySelector('.kopf');
+  const leiste = document.querySelector('.ordner .uebersicht');
+  const buehne = document.querySelector('.ordner .buehne');
+  if (!kopf || !buehne) return;
+  let oben = kopf.offsetHeight;
+  if (leiste && getComputedStyle(leiste).position === 'sticky' && leiste.offsetWidth >= buehne.offsetWidth * 0.8) {
+    oben = Math.max(oben, (parseFloat(getComputedStyle(leiste).top) || 0) + leiste.offsetHeight);
+  }
+  document.documentElement.style.setProperty('--klebe-oben', `${Math.round(oben)}px`);
+}
+addEventListener('resize', () => requestAnimationFrame(klebeOben));
+
 // ---------- Teil ----------
 function renderTeil(schritt) {
   const ergebnis = h('div', { class: 'ordner-teile' });
@@ -138,12 +152,21 @@ function renderTeil(schritt) {
       if (!gruppen.has(b)) gruppen.set(b, []);
       gruppen.get(b).push(t);
     }
+    // Nachgetragene Teile (handschriftlich) stehen in der Datei hinten: Gruppen nach Buchstaben sortieren.
+    const sortiert = [...gruppen].sort(([a], [b]) => a.localeCompare(b, 'de'));
+    const buchstaben = sortiert.map(([b]) => b).filter(Boolean);
+    const springe = (b) => {
+      document.getElementById(`teile-${b}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      u.sprich(`Teile mit ${b}`);
+    };
     leere(ergebnis,
       bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
-      [...gruppen].map(([b, liste]) => [
-        b && h('h3', { class: 'zwischentitel ordner-buchstabe' }, b),
-        h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)),
-      ]));
+      buchstaben.length > 1 && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
+        buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
+      sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Teile mit ${b}` : null },
+        b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b, h('span', { class: 'anzahl' }, ` ${liste.length} ${liste.length === 1 ? 'Teil' : 'Teile'}`)),
+        h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))));
+    requestAnimationFrame(klebeOben);
   };
   const suche = h('input', {
     type: 'search', class: 'suchfeld', placeholder: 'Teil suchen, z. B. Bluse', value: teilSuche, 'aria-label': 'Teil suchen',
