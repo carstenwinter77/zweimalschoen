@@ -149,6 +149,21 @@ function renderTeil(schritt) {
     k.querySelector('img')?.addEventListener('error', (e) => e.target.closest('.kachel-icon')?.remove());
     return k;
   };
+  const teile = daten.teile.filter((t) => t.bereich === bereich);
+  const gruppen = new Map();
+  for (const t of teile) {
+    const b = bereich === 'teile' ? buchstabe(t.name) : '';
+    if (!gruppen.has(b)) gruppen.set(b, []);
+    gruppen.get(b).push(t);
+  }
+  // Nachgetragene Teile (handschriftlich) stehen in der Datei hinten: Gruppen nach Buchstaben sortieren.
+  const sortiert = [...gruppen].sort(([a], [b]) => a.localeCompare(b, 'de'));
+  const buchstaben = sortiert.map(([b]) => b).filter(Boolean);
+  const springe = (b) => {
+    if (teilSuche) { teilSuche = ''; suche.value = ''; zeichne(); }
+    document.getElementById(`teile-${b}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    u.sprich(`Teile mit ${b}`);
+  };
   const zeichne = () => {
     if (teilSuche) {
       const treffer = sucheOrdner(daten.teile, teilSuche);
@@ -163,24 +178,7 @@ function renderTeil(schritt) {
           : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Bei besonderen Teilen den Preis bitte nach fachkundiger Beurteilung festlegen.'));
       return;
     }
-    const teile = daten.teile.filter((t) => t.bereich === bereich);
-    const gruppen = new Map();
-    for (const t of teile) {
-      const b = bereich === 'teile' ? buchstabe(t.name) : '';
-      if (!gruppen.has(b)) gruppen.set(b, []);
-      gruppen.get(b).push(t);
-    }
-    // Nachgetragene Teile (handschriftlich) stehen in der Datei hinten: Gruppen nach Buchstaben sortieren.
-    const sortiert = [...gruppen].sort(([a], [b]) => a.localeCompare(b, 'de'));
-    const buchstaben = sortiert.map(([b]) => b).filter(Boolean);
-    const springe = (b) => {
-      document.getElementById(`teile-${b}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      u.sprich(`Teile mit ${b}`);
-    };
     leere(ergebnis,
-      bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
-      buchstaben.length > 1 && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
-        buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
       sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Teile mit ${b}` : null },
         b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b),
         h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))));
@@ -201,11 +199,13 @@ function renderTeil(schritt) {
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', unter: '1/3 vom Neupreis', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
       u.kachel({ titel: 'Teil unbekannt', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
-    mitX(suche, () => {
-      teilSuche = '';
-      u.render();
-      document.querySelector('.ordner .suchfeld')?.focus();
-    }), !teilSuche && reiter, ergebnis];
+    // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
+    reiter,
+    bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
+    buchstaben.length > 1 && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
+      buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
+    mitX(suche, () => { teilSuche = ''; zeichne(); suche.focus(); }),
+    ergebnis];
 }
 
 // ---------- Marke ----------
@@ -272,7 +272,7 @@ function renderMarke(schritt) {
     },
   });
   zeichne();
-  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()), mitX(suche, () => { markenSuche = ''; zeichne(); suche.focus(); }), leiste, ergebnisse];
+  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()), leiste, mitX(suche, () => { markenSuche = ''; zeichne(); suche.focus(); }), ergebnisse];
 }
 
 // ---------- Material ----------
