@@ -490,3 +490,11 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .neupreis-euro { font-size: 36px; font-weight: 600; color: var(--text-leise); }
 .neupreis-vorschau { margin: 0; font-size: 1.1em; }
 .neupreis-vorschau strong { font-size: 1.25em; color: var(--pflaume); }
+
+.lens-hilfe { padding: 10px 14px; border-radius: var(--radius); border: var(--rand-breite, 1px) solid var(--beere-rand); background: var(--flaeche); font-size: 16px; margin-top: 10px; }
+.lens-hilfe p { margin: 0; }
+.lens-hilfe p + p { margin-top: 6px; }
+.lens-hilfe a { color: var(--pflaume); font-weight: 600; }
+.lens-hilfe.hervorgehoben { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-rand); }
+.lens-hilfe.hervorgehoben a { color: inherit; }
+.lens-hilfe[hidden] { display: none; }

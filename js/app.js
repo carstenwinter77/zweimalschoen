@@ -396,6 +396,58 @@ function renderMaterial(schritt, index) {
     bereich];
 }
 
+// ---------- Google Lens öffnen ----------
+// Es gibt keine offizielle Schnittstelle. Wir versuchen, die App direkt zu öffnen,
+// und zeigen eine Anleitung, falls das nicht klappt (z. B. App fehlt oder der Browser blockiert).
+function geraet() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return 'desktop';
+}
+const LENS = {
+  // iOS: Lens steckt in der Google-App.
+  ios: { app: 'googleapp://lens', laden: 'https://apps.apple.com/de/app/google/id284815942', ladenName: 'Google-App im App Store' },
+  // Android: eigene Google-Lens-App; fehlt sie, öffnet Android den Play Store.
+  android: { app: 'intent://#Intent;package=com.google.ar.lens;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end',
+    laden: 'https://play.google.com/store/apps/details?id=com.google.ar.lens', ladenName: 'Google Lens im Play Store' },
+  desktop: { app: 'https://lens.google.com/', laden: null },
+};
+let lensHilfeElement = null;
+
+function lensHilfe() {
+  const g = geraet();
+  const info = LENS[g];
+  lensHilfeElement = h('div', { class: 'lens-hilfe', hidden: g === 'desktop' ? true : null },
+    h('p', {}, g === 'ios'
+      ? 'Öffnet sich Google Lens nicht? Google-App öffnen und rechts in der Suchleiste auf das Kamera-Symbol tippen. Danach zurück in den Preisfinder wechseln.'
+      : 'Öffnet sich Google Lens nicht? Google-App öffnen und in der Suchleiste auf das Kamera-Symbol tippen. Danach zurück in den Preisfinder wechseln.'),
+    info.laden && h('p', {}, 'Noch keine App? ', h('a', { href: info.laden, target: '_blank', rel: 'noopener' }, info.ladenName)));
+  return lensHilfeElement;
+}
+
+function lensKnopf() {
+  const g = geraet();
+  const info = LENS[g];
+  return h('a', {
+    class: 'knopf knopf-haupt', href: info.app,
+    ...(g === 'desktop' ? { target: '_blank', rel: 'noopener' } : {}),
+    onclick: (e) => {
+      if (g === 'desktop') return;
+      e.preventDefault();
+      // App-Link auf oberster Ebene öffnen, auch wenn die Seite eingebettet läuft.
+      try { (window.top ?? window).location.href = info.app; } catch { window.location.href = info.app; }
+      // Bleibt die Seite sichtbar, ging die App nicht auf: Anleitung hervorheben.
+      setTimeout(() => {
+        if (document.visibilityState === 'visible' && lensHilfeElement) {
+          lensHilfeElement.hidden = false;
+          lensHilfeElement.classList.add('hervorgehoben');
+        }
+      }, 1500);
+    },
+  }, '📷 Google Lens öffnen');
+}
+
 // Google Lens als externer Dienst: Die App öffnet Lens, liest aber nichts automatisch aus.
 // Den Neupreis tippt man selbst ab, daraus wird ein fester Anteil als Ladenpreis.
 function renderNeupreis(schritt, index, lens) {
@@ -446,9 +498,9 @@ function renderNeupreis(schritt, index, lens) {
       h('li', {}, 'Bei den Treffern unter „Shopping“ ein passendes, neues Teil suchen.'),
       h('li', {}, 'Den Neupreis hier eintragen.')),
     h('div', { class: 'aktionen aktionen-links' },
-      h('a', { class: 'knopf knopf-haupt', href: 'https://lens.google.com/', target: '_blank', rel: 'noopener' }, '📷 Google Lens öffnen'),
+      lensKnopf(),
       shopping),
-    h('p', { class: 'erklaerung' }, 'Auf dem Handy geht es am schnellsten mit der Google-App: Kamera-Symbol in der Suchleiste antippen. Danach zurück in den Preisfinder wechseln.'),
+    lensHilfe(),
     formular];
 }
 
