@@ -16,6 +16,9 @@ let teilSuche = '';
 let bereich = 'teile';
 // Gewählte Oberkategorie in „Kategorie A–Z“: null = Übersicht, 'alle' = ganze Liste A–Z, sonst die id.
 let ober = null;
+// Schalter „Oberkategorien“: an = erst Warengruppe, dann Kleidungsstück; aus = lange Liste A–Z. Das Gerät merkt es sich.
+const OBER_SCHLUESSEL = 'zms:ordner-ober';
+let mitOber = (() => { try { return localStorage.getItem(OBER_SCHLUESSEL) !== 'aus'; } catch { return true; } })();
 let markenSuche = '';
 
 export async function ladeOrdner(filialeId) {
@@ -181,7 +184,7 @@ function renderTeil(schritt) {
           : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Bei besonderen Teilen den Preis bitte nach fachkundiger Beurteilung festlegen.'));
       return;
     }
-    const oberliste = bereich === 'teile' ? (daten.oberkategorien ?? []) : [];
+    const oberliste = bereich === 'teile' && mitOber ? (daten.oberkategorien ?? []) : [];
     const zurUebersicht = () => h('button', { type: 'button', class: 'knopf knopf-leise ober-zurueck', onclick: () => waehleOber(null) }, '‹ Alle Kategorien');
     if (oberliste.length && !ober) {
       // Stufe 1: Oberkategorien. Ein Kleidungsstück darf in mehreren stecken.
@@ -235,8 +238,19 @@ function renderTeil(schritt) {
       u.kachel({ titel: 'Teil unbekannt', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
     // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
     reiter,
+    bereich === 'teile' && daten.oberkategorien?.length > 0 && h('label', { class: 'schalter ordner-ober-schalter' },
+      h('span', { class: 'schalter-text' },
+        h('span', { class: 'schalter-titel' }, 'Oberkategorien'),
+        h('span', { class: 'schalter-unter' }, mitOber ? 'Erst Warengruppe wählen, dann das Kleidungsstück' : 'Aus: alle Kleidungsstücke in einer Liste A–Z')),
+      h('input', { type: 'checkbox', role: 'switch', checked: mitOber, onchange: (e) => {
+        mitOber = e.target.checked;
+        try { localStorage.setItem(OBER_SCHLUESSEL, mitOber ? 'an' : 'aus'); } catch { /* ohne Speicher gilt es bis zum Neuladen */ }
+        ober = null; teilSuche = '';
+        u.sprich(mitOber ? 'Oberkategorien an' : 'Oberkategorien aus');
+        u.render();
+      } })),
     bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
-    buchstaben.length > 1 && (bereich !== 'teile' || ober === 'alle' || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
+    buchstaben.length > 1 && (bereich !== 'teile' || ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
       buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
     mitX(suche, () => { teilSuche = ''; zeichne(); suche.focus(); }),
     ergebnis];
@@ -371,8 +385,7 @@ function renderErgebnis(schritt) {
     h('div', { class: 'ergebnis' },
       h('div', { class: 'preis-karte', role: 'status' },
         h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : 'ohne Marke'}`),
-        h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText),
-        h('span', { class: 'badge stufe-lens' }, 'Bewährte Methode')),
+        h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText)),
       h('div', { class: 'rechenweg' },
         h('h3', {}, 'So kommt der Preis zustande'),
         h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),

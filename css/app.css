@@ -726,3 +726,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .ordner-schnellanteil .knopf-klein.aktiv { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
 .ordner-tabelle { margin-top: var(--abstand); }
 .ordner-tabelle .tabelle { max-width: 360px; }
+
+/* Schalter „Oberkategorien“ in der Bewährten Methode */
+.ordner-ober-schalter { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); }
+.ordner-ober-schalter .schalter-titel { font-weight: 600; }

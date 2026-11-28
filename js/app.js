@@ -7,9 +7,12 @@ import { zeigeOrdnerAdmin } from './ordner-admin.js';
 import { begruesse, feiereFund } from './freude.js';
 import { ladeOrdner, ordnerDaten, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
 
-// Zwei Reiter: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
+// Zwei Methoden: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
+// Carsten 28.11.2026: Die neue Methode ist ausgeblendet, aber nicht gelöscht. Wieder einschalten: NEUE_METHODE_AN = true.
+const NEUE_METHODE_AN = false;
 const METHODE_KEY = 'zms:methode';
-let methode = (() => { try { return localStorage.getItem(METHODE_KEY) === 'ordner' ? 'ordner' : 'neu'; } catch { return 'neu'; } })();
+let methode = !NEUE_METHODE_AN ? 'ordner'
+  : (() => { try { return localStorage.getItem(METHODE_KEY) === 'ordner' ? 'ordner' : 'neu'; } catch { return 'neu'; } })();
 function setzeMethode(m) {
   methode = m;
   try { localStorage.setItem(METHODE_KEY, m); } catch { /* egal */ }
@@ -17,6 +20,8 @@ function setzeMethode(m) {
   window.scrollTo({ top: 0 });
 }
 function methodenReiter() {
+  // Nur eine Methode: kein Umschalter.
+  if (!NEUE_METHODE_AN) return null;
   const reiter = [['ordner', 'Bewährte Methode'], ['neu', 'Neue Methode']];
   return h('div', { class: 'methoden-reiter', role: 'tablist', 'aria-label': 'Preismethode' }, reiter.map(([id, name]) => h('button', {
     type: 'button', role: 'tab', class: `methode-tab${methode === id ? ' aktiv' : ''}`, 'aria-selected': String(methode === id),

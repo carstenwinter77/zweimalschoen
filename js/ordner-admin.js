@@ -104,7 +104,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
 
   leere(app, h('div', { class: 'admin' },
     h('div', { class: 'admin-kopf' },
-      h('h2', {}, `Preisliste · Bewährte Methode · ${filialeName ?? ''}`),
+      h('h2', {}, `Preisliste · ${filialeName ?? ''}`),
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: fertig }, 'Fertig')),
     status,
     h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, name]) =>
