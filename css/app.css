@@ -292,7 +292,15 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .schalter input:checked { background: var(--akzent); }
 .schalter input:checked::after { transform: translateX(26px); }
 .schalter input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.hilfe summary { cursor: pointer; font-weight: 400; color: var(--pflaume); min-height: 44px; display: flex; align-items: center; }
+.hilfe { border: 2px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); }
+.hilfe summary { cursor: pointer; font-weight: 600; color: var(--pflaume); min-height: 52px; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 8px 14px; list-style: none; }
+.hilfe summary::-webkit-details-marker { display: none; }
+.hilfe summary::before { content: '?'; flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--akzent); color: var(--auf-dunkel); font-weight: 700; }
+/* Rechts ein deutlicher Hinweis, dass hier mehr kommt. */
+.hilfe summary::after { content: 'Anzeigen ▾'; margin-left: auto; flex-shrink: 0; font-size: 14px; font-weight: 400; padding: 4px 10px; border-radius: 999px; background: var(--beere-hell); color: var(--pflaume); }
+.hilfe[open] summary::after { content: 'Ausblenden ▴'; }
+.hilfe[open] summary { border-bottom: 1px solid var(--beere-rand); }
+.hilfe ol { padding: 12px 16px 14px 38px !important; }
 .hilfe ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 16px; }
 .ansicht-inhalt .aktionen { margin-top: 0; }
 
@@ -761,3 +769,6 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .admin-zahnrad { margin-left: 4px; }
 }
 @media (max-width: 379px) { :root[data-schrift='gross'] .logo-bild { height: 32px; } }
+/* Schalter in den Einstellungen: bei sehr großer Schrift rutscht der Schalter unter den Text statt aus dem Bild. */
+.schalter { flex-wrap: wrap; }
+.schalter-text { flex: 1 1 9em; min-width: 0; }
