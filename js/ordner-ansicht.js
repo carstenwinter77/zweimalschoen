@@ -384,7 +384,10 @@ function oeffneSuche({ sprechen = false } = {}) {
   const mikro = h('button', { type: 'button', class: 'mikro-knopf', 'aria-label': 'Sprechen', onclick: () => hoere() }, symbol('sprechen'));
   const preisVon = (teil, marke) => { const r = berechneOrdnerPreis(daten, { teil, marke, materialien: {} }); return spanne(r.von, r.bis, r.ab); };
 
-  const kachelTeil = (t) => u.kachel({ titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`, unter: spanne(t.von, t.bis, t.ab), klasse: 'kachel-ordner', onclick: () => uebernimm({ teil: t }) });
+  // Ist eine Marke erkannt („Jack Wolfskin …“), nimmt jedes angetippte Kleidungsstück sie mit.
+  const kachelTeil = (t, mit = null) => u.kachel({ titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`,
+    unter: mit?.marke ? preisVon(t, mit.marke) : spanne(t.von, t.bis, t.ab), klasse: 'kachel-ordner',
+    onclick: () => uebernimm(mit && (mit.marke || mit.fremdeMarke) ? { teil: t, marke: mit.marke, fremdeMarke: mit.fremdeMarke } : { teil: t }) });
   const kachelMarke = (m) => u.kachel({ titel: umbruch(m.name), unter: m.absprache ? 'A = Absprache' : `Aufschlag ${markenBadge(m)}`, klasse: m.absprache ? 'kachel-absprache' : '', onclick: () => uebernimm({ marke: m }) });
 
   function zeichne() {
@@ -433,7 +436,7 @@ function oeffneSuche({ sprechen = false } = {}) {
           h('strong', {}, erkannt.marke.absprache ? 'A' : markenBadge(erkannt.marke)),
           h('span', { class: 'such-erkannt-ok' }, 'Übernehmen'))),
       teile.some((x) => !auswahlIds.has(x.x.id)) && [h('h3', { class: 'zwischentitel' }, sicher ? 'Weitere Kleidungsstücke' : 'Kleidungsstücke'),
-        h('div', { class: 'kacheln kacheln-kompakt' }, teile.filter((x) => !auswahlIds.has(x.x.id)).map((x) => kachelTeil(x.x)))],
+        h('div', { class: 'kacheln kacheln-kompakt' }, teile.filter((x) => !auswahlIds.has(x.x.id)).map((x) => kachelTeil(x.x, erkannt)))],
       marken.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Marken'), h('div', { class: 'kacheln kacheln-kompakt' }, marken.map((x) => kachelMarke(x.x)))],
       !erkannt && !teile.length && !marken.length && h('p', { class: 'erklaerung' }, `Zu „${text}“ passt nichts. Anders sagen oder tippen, oder über die Liste wählen. Marken, die nicht im Ordner stehen, haben keinen Aufschlag.`));
   }
