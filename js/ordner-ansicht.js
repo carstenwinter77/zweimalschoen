@@ -15,7 +15,6 @@ function neu() {
 let teilSuche = '';
 let bereich = 'teile';
 let markenSuche = '';
-let markenBuchstabe = null;
 
 export async function ladeOrdner(filialeId) {
   try {
@@ -38,7 +37,6 @@ export function setzeOrdnerZurueck() {
   s = neu();
   teilSuche = '';
   markenSuche = '';
-  markenBuchstabe = null;
 }
 
 const euro = (z) => `${z.toFixed(2).replace('.', ',')} €`;
@@ -60,7 +58,7 @@ function schritte() {
 
 function gehe(id) {
   s.schritt = id;
-  if (id === 'marke') { markenSuche = ''; markenBuchstabe = null; }
+  if (id === 'marke') { markenSuche = ''; }
   u.render();
   window.scrollTo({ top: 0 });
   document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
@@ -195,40 +193,54 @@ function renderMarke(schritt) {
       aktiv: s.markeGesetzt && !s.marke, onclick: () => waehle(null) }),
     u.kachel({ titel: 'Mit Google Lens suchen', unter: 'Neupreis nachsehen', icon: '📷', klasse: 'kachel-neutral',
       onclick: () => { s.neupreis = null; gehe('lens'); } }));
-  const vorhanden = new Set(daten.marken.map((m) => buchstabe(m.name)));
-  const leiste = h('div', { class: 'abc', role: 'group', 'aria-label': 'Marken nach Anfangsbuchstabe' });
-  const zeichneLeiste = () => leere(leiste, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map((b) => h('button', {
-    type: 'button', class: `abc-knopf${markenBuchstabe === b ? ' aktiv' : ''}`, disabled: !vorhanden.has(b),
-    'aria-pressed': String(markenBuchstabe === b), 'aria-label': b === '#' ? 'Marken mit Ziffer' : `Marken mit ${b}`,
-    onclick: () => {
-      markenBuchstabe = markenBuchstabe === b ? null : b;
-      markenSuche = ''; suche.value = '';
-      zeichneLeiste(); zeichne();
-      if (ergebnisse.getBoundingClientRect().top > window.innerHeight * 0.6) ergebnisse.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    },
-  }, b)));
+  // Ganze Liste A–Z mit klebenden Buchstaben-Zeilen. Die Leiste oben springt zum Buchstaben.
+  const gruppen = new Map();
+  for (const m of [...daten.marken].sort((x, y) => x.name.localeCompare(y.name, 'de'))) {
+    const b = buchstabe(m.name);
+    if (!gruppen.has(b)) gruppen.set(b, []);
+    gruppen.get(b).push(m);
+  }
+  const reihenfolge = [...gruppen.keys()].sort((x, y) => (x === '#') - (y === '#') || x.localeCompare(y, 'de'));
+  const kachelFuer = (m) => u.kachel({
+    titel: m.name, unter: m.absprache ? 'A = Absprache' : `Aufschlag ${markenBadge(m)}`, aktiv: s.marke?.id === m.id,
+    klasse: m.absprache ? 'kachel-absprache' : '', onclick: () => waehle(m) });
+  const springe = (b) => {
+    if (markenSuche) { markenSuche = ''; suche.value = ''; zeichne(); }
+    document.getElementById(`marken-${b === '#' ? 'ziffer' : b}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    u.sprich(b === '#' ? 'Marken mit Ziffer' : `Marken mit ${b}`);
+  };
+  const leiste = h('div', { class: 'abc', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
+    [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map((b) => h('button', {
+      type: 'button', class: 'abc-knopf', disabled: !gruppen.has(b),
+      'aria-label': b === '#' ? 'Zu Marken mit Ziffer' : `Zu Marken mit ${b}`, onclick: () => springe(b),
+    }, b)));
   const zeichne = () => {
-    let titel = null;
-    let treffer = [];
-    if (markenSuche) { titel = `Treffer für „${markenSuche}“`; treffer = sucheOrdner(daten.marken, markenSuche).slice(0, 40); }
-    else if (markenBuchstabe) {
-      titel = markenBuchstabe === '#' ? 'Marken mit Ziffer' : `Marken mit ${markenBuchstabe}`;
-      treffer = daten.marken.filter((m) => buchstabe(m.name) === markenBuchstabe).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    if (markenSuche) {
+      const treffer = sucheOrdner(daten.marken, markenSuche).slice(0, 40);
+      leere(ergebnisse,
+        h('h3', { class: 'zwischentitel' }, `Treffer für „${markenSuche}“`, treffer.length > 0 && h('span', { class: 'anzahl' }, ` (${treffer.length})`)),
+        treffer.length
+          ? h('div', { class: 'kacheln kacheln-kompakt' }, treffer.map(kachelFuer))
+          : h('p', { class: 'erklaerung' }, 'Diese Marke steht nicht im Ordner. Dann „Ohne Marke“ nehmen oder mit Google Lens den Neupreis prüfen.'),
+        h('div', { class: 'marken-schnell marken-schnell-unten' }, schnell()));
+      return;
     }
     leere(ergebnisse,
-      titel && h('h3', { class: 'zwischentitel' }, titel, treffer.length > 0 && h('span', { class: 'anzahl' }, ` (${treffer.length})`)),
-      !titel && h('p', { class: 'erklaerung' }, 'Marke suchen oder Anfangsbuchstaben antippen. „A“ heißt Absprache: Preis mit Google Lens prüfen.'),
-      titel && (treffer.length
-        ? h('div', { class: 'kacheln kacheln-kompakt' }, treffer.map((m) => u.kachel({
-          titel: m.name, unter: m.absprache ? 'A = Absprache' : `Aufschlag ${markenBadge(m)}`, aktiv: s.marke?.id === m.id,
-          klasse: m.absprache ? 'kachel-absprache' : '', onclick: () => waehle(m) })))
-        : h('p', { class: 'erklaerung' }, 'Diese Marke steht nicht im Ordner. Dann „Ohne Marke“ nehmen oder mit Google Lens den Neupreis prüfen.')),
+      h('p', { class: 'erklaerung' }, 'Marke suchen, Buchstaben antippen oder durchscrollen. „A“ heißt Absprache: Preis mit Google Lens prüfen.'),
+      reihenfolge.map((b) => {
+        const liste = gruppen.get(b);
+        return h('section', { class: 'ordner-gruppe', 'aria-label': b === '#' ? 'Marken mit Ziffer' : `Marken mit ${b}` },
+          h('h3', { class: 'ordner-buchstabe', id: `marken-${b === '#' ? 'ziffer' : b}` }, b === '#' ? '0–9' : b,
+            h('span', { class: 'anzahl' }, ` ${liste.length} ${liste.length === 1 ? 'Marke' : 'Marken'}`)),
+          h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(kachelFuer)));
+      }),
       h('div', { class: 'marken-schnell marken-schnell-unten' }, schnell()));
+    requestAnimationFrame(klebeOben);
   };
   const suche = h('input', {
     type: 'search', class: 'suchfeld', placeholder: 'Marke suchen', value: markenSuche, 'aria-label': 'Marke suchen',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterkeyhint: 'search',
-    oninput: (e) => { markenSuche = e.target.value; if (markenBuchstabe) { markenBuchstabe = null; zeichneLeiste(); } zeichne(); },
+    oninput: (e) => { markenSuche = e.target.value; zeichne(); },
     onkeydown: (e) => {
       if (e.key !== 'Enter') return;
       const t = sucheOrdner(daten.marken, markenSuche);
@@ -236,7 +248,6 @@ function renderMarke(schritt) {
       e.target.blur();
     },
   });
-  zeichneLeiste();
   zeichne();
   return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()), suche, leiste, ergebnisse];
 }
