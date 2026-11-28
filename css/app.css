@@ -594,7 +594,9 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
    ====================================================================== */
 .freude {
   position: fixed; z-index: 50; left: 50%; top: calc(var(--kopf-hoehe, 72px) + 12px);
-  width: min(440px, calc(100vw - 32px)); transform: translateX(-50%);
+  /* body hat bei großer Schrift zoom, daher die Bildschirmbreite zurückrechnen. */
+  width: min(440px, calc((100vw - 32px) / var(--zoom, 1))); transform: translateX(-50%);
+  max-height: calc((100dvh - 120px) / var(--zoom, 1)); overflow: hidden;
   display: flex; gap: 14px; align-items: center; padding: 16px 18px;
   background: var(--flaeche); color: var(--text); border: 2px solid var(--gold);
   border-radius: 18px; box-shadow: 0 12px 32px rgb(54 1 37 / .22); cursor: pointer;
@@ -628,3 +630,8 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .freude-konfetti { display: none; }
 }
 .rueckfrage { flex: 1 1 100%; margin: 0 0 4px; font-weight: 500; color: var(--pflaume); }
+@media (max-width: 420px) {
+  .freude { gap: 10px; padding: 14px; }
+  .freude-symbol { font-size: 26px; }
+}
+:root[data-schrift='sehr-gross'] .freude-symbol { display: none; }
