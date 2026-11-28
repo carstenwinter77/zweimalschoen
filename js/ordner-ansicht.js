@@ -3,7 +3,7 @@
 import { h, leere } from './dom.js';
 import { berechneOrdnerPreis, neuwarePreis, spanne, sucheOrdner } from './ordner.js';
 import { buchstabe } from './pricing.js';
-import { oberkategorienAn } from './ansicht.js';
+import { oberkategorienAn, vorlesenAn } from './ansicht.js';
 
 let daten = null;
 let fehler = null;
@@ -37,6 +37,56 @@ export async function ladeOrdner(filialeId) {
 }
 
 export const ordnerMittenDrin = () => s.schritt !== 'teil' || !!s.teil;
+
+// ---------- Zurückblättern ----------
+// Jeder Wechsel (Schritt, Oberkategorie, Liste) wird ein Eintrag im Browser-Verlauf.
+// So führt „Zurück“ (Wischen vom linken Rand in Safari, Zurück-Taste bei Android oder am Computer)
+// eine Seite zurück statt aus der App heraus.
+let tiefe = 0;
+const zustand = () => ({ s: structuredClone(s), ober, bereich, tiefe });
+function merke() {
+  tiefe += 1;
+  try { history.pushState({ ordner: zustand() }, ''); } catch { /* ohne Verlauf geht es auch */ }
+}
+window.addEventListener('popstate', (e) => {
+  const z = e.state?.ordner;
+  if (!z || !u || !daten || location.hash === '#admin') return;
+  s = structuredClone(z.s); ober = z.ober; bereich = z.bereich; tiefe = z.tiefe;
+  teilSuche = ''; markenSuche = '';
+  u.render();
+  window.scrollTo({ top: 0 });
+});
+
+// Als App auf dem Home-Bildschirm (und in der Vorschau) gibt es kein Wischen des Browsers:
+// dort selbst erkennen, ob vom linken Rand nach rechts gewischt wird.
+const eigenesWischen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || window.self !== window.top;
+let wisch = null;
+const buehne = () => document.querySelector('.ordner .buehne');
+const wischEnde = () => { const b = buehne(); if (b) { b.style.transform = ''; b.style.transition = ''; } wisch = null; };
+if (eigenesWischen) {
+  document.addEventListener('touchstart', (e) => {
+    const p = e.touches[0];
+    if (e.touches.length !== 1 || p.clientX > 40 || !(tiefe > 0) || location.hash === '#admin') return;
+    if (e.target.closest?.('input, textarea, select, dialog')) return;
+    wisch = { x: p.clientX, y: p.clientY, dx: 0 };
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!wisch) return;
+    const p = e.touches[0];
+    const dx = p.clientX - wisch.x; const dy = p.clientY - wisch.y;
+    if (Math.abs(dy) > 12 && Math.abs(dy) > dx) { wischEnde(); return; }
+    wisch.dx = dx;
+    const b = buehne();
+    if (b && dx > 0 && !document.documentElement.classList.contains('ruhig')) { b.style.transition = 'none'; b.style.transform = `translateX(${Math.min(dx, 160) * 0.6}px)`; }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!wisch) return;
+    const weit = wisch.dx > 70;
+    wischEnde();
+    if (weit) history.back();
+  });
+  document.addEventListener('touchcancel', () => wischEnde());
+}
 
 export function setzeOrdnerZurueck() {
   s = neu();
@@ -80,6 +130,7 @@ function schritte() {
 function gehe(id) {
   s.schritt = id;
   if (id === 'marke') { markenSuche = ''; }
+  merke();
   u.render();
   window.scrollTo({ top: 0 });
   document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
@@ -89,6 +140,7 @@ function gehe(id) {
 
 function naechstesTeil() {
   setzeOrdnerZurueck();
+  merke();
   u.render();
   window.scrollTo({ top: 0 });
 }
@@ -97,6 +149,8 @@ export function renderOrdner(umgebung) {
   u = umgebung;
   if (fehler) return h('div', { class: 'fehler' }, h('h2', {}, 'Die Ordner-Preisliste konnte nicht geladen werden.'), h('p', {}, fehler));
   if (!daten) return h('p', { class: 'laden' }, 'Ordner-Preisliste wird geladen …');
+  // Startpunkt im Verlauf festhalten, damit „Zurück“ bis hierher führt.
+  if (!history.state?.ordner) { try { history.replaceState({ ordner: zustand() }, ''); } catch { /* egal */ } }
   const liste = schritte();
   const index = Math.max(0, liste.findIndex((x) => x.id === s.schritt));
   const schritt = liste[index];
@@ -221,6 +275,7 @@ function renderTeil(schritt) {
   };
   const waehleOber = (id) => {
     ober = id;
+    merke();
     // Vorlesen: sagen, wo man jetzt ist.
     u.sprich(id === 'alle' ? 'Alle Kleidungsstücke von A bis Z' : id ? (daten.oberkategorien ?? []).find((o) => o.id === id)?.name?.replace('&', 'und') : 'Alle Kategorien');
     u.render();
@@ -235,7 +290,7 @@ function renderTeil(schritt) {
   const reiter = h('div', { class: 'segmente ordner-bereiche', role: 'group', 'aria-label': 'Liste' },
     daten.bereiche.map((b) => h('button', {
       type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
-      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; u.sprich(b.name.replace('A–Z', 'A bis Z')); u.render(); },
+      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; merke(); u.sprich(b.name.replace('A–Z', 'A bis Z')); u.render(); },
     }, bereichsName(b.name))));
   zeichne();
   return [kopf(schritt),
@@ -397,9 +452,10 @@ function renderErgebnis(schritt) {
 // Preis zum Vorlesen: nur der Betrag, ohne „Preis“ und ohne „,00“ (also „20 €“, „12,50 €“).
 const ansage = (text) => text.replace(/,00(?=\D|$)/g, '').replace('–', 'bis');
 
-// Preis-Karte antippen: der Preis wird einmal vorgelesen, auch wenn „Vorlesen“ aus ist.
+// Preis-Karte antippen: der Preis wird einmal vorgelesen. Nur wenn „Vorlesen“ an ist (Carsten), sonst bleibt die Karte wie sie ist.
 function vorlesbar(karte, text) {
-  const sag = () => { const t = text(); if (t) u.sprich(t, true); };
+  if (!vorlesenAn()) return karte;
+  const sag = () => { const t = text(); if (t) u.sprich(t); };
   karte.classList.add('preis-vorlesbar');
   karte.setAttribute('tabindex', '0');
   karte.setAttribute('aria-describedby', 'preis-vorlesen-hinweis');

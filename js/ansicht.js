@@ -53,6 +53,7 @@ export function sprich(text, erzwingen = false) {
 
 /** Begrüßung und Nachrichten bei schönen Funden. */
 export const freudeAn = () => einstellungen.freude;
+export const vorlesenAn = () => !!einstellungen.vorlesen;
 export const oberkategorienAn = () => einstellungen.oberkategorien !== false;
 
 // ---------- Haptik ----------
