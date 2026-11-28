@@ -125,7 +125,9 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
   width: 48px; height: 48px; border-radius: 50%;
   color: var(--pflaume); text-decoration: none;
 }
-.admin-link:hover, .admin-link:focus-visible { background: var(--beere-hell); }
+.admin-link:focus-visible { background: var(--beere-hell); }
+/* Hover nur bei echter Maus: auf Touch-Geräten bleibt :hover sonst nach dem Tippen hängen. */
+@media (hover: hover) { .admin-link:hover { background: var(--beere-hell); } }
 body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--auf-dunkel); }
 .admin-zahnrad { margin-left: 0; }
 .ansicht-knopf { border: 0; background: none; font-size: 22px; font-weight: 600; cursor: pointer; }
@@ -200,7 +202,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   background: var(--flaeche); border: var(--rand-breite) solid var(--beere-rand); border-radius: var(--radius);
   text-align: center; transition: transform .08s, border-color .15s, background .15s;
 }
-.kachel:hover { border-color: var(--beere); }
+@media (hover: hover) { .kachel:hover { border-color: var(--beere); } }
 .kachel:active { transform: scale(.97); }
 .kachel:focus-visible, .knopf:focus-visible, .zurueck:focus-visible, .schritt-chip button:focus-visible, .tab:focus-visible {
   outline: 3px solid var(--gold); outline-offset: 2px;
@@ -327,9 +329,9 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   border: 2px solid var(--beere); font-weight: 400; font-size: 18px;
 }
 .knopf-haupt { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
-.knopf-haupt:hover { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
+@media (hover: hover) { .knopf-haupt:hover { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); } }
 .knopf-leise { background: var(--flaeche); color: var(--beere); }
-.knopf-leise:hover { background: var(--beere-hell); }
+@media (hover: hover) { .knopf-leise:hover { background: var(--beere-hell); } }
 .aktionen .knopf { flex: 1 1 220px; }
 
 /* ---------- Admin ---------- */
@@ -359,7 +361,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .mitte { text-align: center !important; }
 .tabelle input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--beere); }
 .loeschen { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: var(--rot); font-size: 18px; }
-.loeschen:hover { background: var(--beere-hell); }
+@media (hover: hover) { .loeschen:hover { background: var(--beere-hell); } }
 .zeile-neu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .zeile-neu > input[type='text']:not(.zahl) { flex: 2 1 180px; width: auto; }
 .zeile-neu > select { flex: 1 1 140px; width: auto; }

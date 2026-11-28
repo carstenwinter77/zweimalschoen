@@ -22,7 +22,7 @@ let stufenAuswahlOffen = false;
 let aktiverBuchstabe = null;
 
 function neueAuswahl() {
-  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null, lens: false, neupreis: null, lensMarke: '', preisschild: false, angepasst: null };
+  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null, lens: false, neupreis: null, lensMarke: '', preisschild: false, lensStart: false, angepasst: null };
 }
 
 const byId = (list, id) => list.find((x) => x.id === id);
@@ -33,6 +33,14 @@ function schritte() {
     // Eigener, kurzer Weg: Neupreis vom Preisschild, davon der Gebrauchtpreis.
     return [
       { id: 'preisschild', titel: 'Wie hoch war der Neupreis?', kurz: 'Neupreis', fertig: sel.neupreis > 0, wert: sel.neupreis > 0 ? formatEuro(sel.neupreis) : null },
+      { id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false },
+    ];
+  }
+  if (sel.lensStart) {
+    // Google Lens direkt von der Startseite: Neupreis suchen, dann Zustand.
+    return [
+      { id: 'neupreis', titel: 'Neupreis mit Google Lens finden', kurz: 'Neupreis', fertig: sel.neupreis > 0, wert: sel.neupreis > 0 ? formatEuro(sel.neupreis) : null },
+      { id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name },
       { id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false },
     ];
   }
@@ -158,6 +166,9 @@ function renderSchritt(schritt, index) {
         h('div', { class: 'kacheln kacheln-breit schnellweg' }, kachel({
           titel: 'Neupreis bekannt?', unter: 'Zum Beispiel vom Preisschild. Direkt eintragen, ohne Marke und Material.', icon: '🏷️', klasse: 'kachel-neutral',
           onclick: () => { sel = neueAuswahl(); sel.preisschild = true; gehe('preisschild'); },
+        }), kachel({
+          titel: 'Teil unbekannt?', unter: 'Mit Google Lens fotografieren und den Neupreis eintragen.', icon: '📷', klasse: 'kachel-neutral',
+          onclick: () => { sel = neueAuswahl(); Object.assign(sel, { lensStart: true, lens: true }); gehe('neupreis'); },
         })),
         h('div', { class: 'kacheln' }, d.kategorien.map((k) => kachel({
           titel: k.name, icon: k.icon, aktiv: sel.kategorie === k.id,
@@ -377,7 +388,7 @@ function renderNeupreis(schritt, index, lens) {
     leere(vorschau, ok
       ? [`${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)} = `, h('strong', {}, formatEuro(sel.neupreis * neupreisFaktor(anteil))), danach]
       : `Der Gebrauchtpreis ist ${formatAnteil(anteil)} vom Neupreis${danach}`);
-    const begriff = [sel.lensMarke.trim(), artObjekt()?.name ?? byId(d.kategorien, sel.kategorie)?.name].filter(Boolean).join(' ');
+    const begriff = [sel.lensMarke.trim(), artObjekt()?.name ?? byId(d.kategorien, sel.kategorie)?.name].filter(Boolean).join(' ') || 'Kleidung';
     shopping.href = `https://www.google.com/search?tbm=shop&q=${encodeURIComponent(begriff)}`;
   };
   const preisFeld = h('input', {
@@ -424,7 +435,7 @@ function renderErgebnis(schritt, index) {
     : { ...sel, neupreis: null });
   const kat = byId(d.kategorien, sel.kategorie);
   const endpreis = sel.angepasst ?? r.preis;
-  const label = sel.preisschild ? 'Neupreis bekannt' : `${iconText(kat.icon)}${r.art?.name ?? kat.name} · ${markenText()}`;
+  const label = sel.preisschild ? 'Neupreis bekannt' : !kat ? `Google Lens${sel.lensMarke.trim() ? ` · ${sel.lensMarke.trim()}` : ''}` : `${iconText(kat.icon)}${r.art?.name ?? kat.name} · ${markenText()}`;
   const badge = sel.preisschild ? h('span', { class: 'badge stufe-lens' }, `${formatAnteil(d.einstellungen.neupreisAnteil ?? 100 / 3)} vom Neupreis`)
     : sel.lens ? h('span', { class: 'badge stufe-lens' }, 'Über Google Lens')
       : h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`);
