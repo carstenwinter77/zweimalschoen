@@ -1,5 +1,5 @@
 import { h, leere } from './dom.js';
-import { anteilSumme, berechnePreis, buchstabe, formatAufschlag, formatEuro, formatFaktor, materialAufschlag, materialienFuer, produkteFuer, sucheMarken } from './pricing.js';
+import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, neupreisFaktor, roundPrice, formatEuro, formatFaktor, materialAufschlag, materialienFuer, produkteFuer, sucheMarken } from './pricing.js';
 import { initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen } from './store.js';
 import { zeigeAdmin } from './admin.js';
@@ -22,22 +22,31 @@ let stufenAuswahlOffen = false;
 let aktiverBuchstabe = null;
 
 function neueAuswahl() {
-  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null };
+  return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null, lens: false, neupreis: null, lensMarke: '', preisschild: false, angepasst: null };
 }
 
 const byId = (list, id) => list.find((x) => x.id === id);
 
 function schritte() {
   const d = ctx.daten;
+  if (sel.preisschild) {
+    // Eigener, kurzer Weg: Neupreis vom Preisschild, davon der Gebrauchtpreis.
+    return [
+      { id: 'preisschild', titel: 'Wie hoch war der Neupreis?', kurz: 'Neupreis', fertig: sel.neupreis > 0, wert: sel.neupreis > 0 ? formatEuro(sel.neupreis) : null },
+      { id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false },
+    ];
+  }
   const liste = [
     { id: 'kategorie', titel: 'Was ist es?', kurz: 'Kategorie', fertig: !!sel.kategorie, wert: byId(d.kategorien, sel.kategorie)?.name },
     { id: 'art', titel: 'Welche Art genau?', kurz: 'Art', fertig: !!sel.art, wert: artObjekt()?.name },
     { id: 'marke', titel: 'Welche Marke?', kurz: 'Marke', fertig: sel.markeGesetzt, wert: markenText() },
   ];
-  if (sel.markeGesetzt && produkteFuer(d, sel.marke, sel.kategorie).length) {
+  if (sel.lens) {
+    liste.push({ id: 'neupreis', titel: 'Neupreis mit Google Lens finden', kurz: 'Neupreis', fertig: sel.neupreis > 0, wert: sel.neupreis > 0 ? formatEuro(sel.neupreis) : null });
+  } else if (sel.markeGesetzt && produkteFuer(d, sel.marke, sel.kategorie).length) {
     liste.push({ id: 'produkt', titel: 'Welches Modell?', kurz: 'Modell', fertig: sel.produktGesetzt, wert: sel.produkt ? byId(d.produkte, sel.produkt)?.name : 'Anderes Modell' });
   }
-  if (!sel.produkt && (!sel.art || materialienFuer(d, sel.kategorie, sel.art).length)) {
+  if (!sel.lens && !sel.produkt && (!sel.art || materialienFuer(d, sel.kategorie, sel.art).length)) {
     liste.push({ id: 'material', titel: 'Welches Material?', kurz: 'Material', fertig: sel.materialGesetzt, wert: materialText() });
   }
   liste.push({ id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name });
@@ -59,6 +68,7 @@ function materialText() {
 function markenText() {
   if (!sel.markeGesetzt) return null;
   const d = ctx.daten;
+  if (sel.lens) return sel.lensMarke.trim() || 'Google Lens';
   if (sel.marke) return byId(d.marken, sel.marke)?.name;
   if (sel.stufe) return `Stufe ${byId(d.stufen, sel.stufe)?.name}`;
   return 'Unbekannt / No-Name';
@@ -71,6 +81,7 @@ function weiter() {
 
 function gehe(schritt) {
   aktuell = schritt;
+  if (schritt !== 'ergebnis') sel.angepasst = null;
   if (schritt === 'marke') { suchtext = ''; stufenAuswahlOffen = false; aktiverBuchstabe = null; }
   render();
   document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
@@ -126,9 +137,14 @@ function kopfzeile(schritt, index, ...extra) {
     ...extra);
 }
 
+// Ein Icon ist entweder ein Emoji oder ein Bildpfad (z. B. icons/rock.svg).
+const istBildIcon = (icon) => typeof icon === 'string' && /\.(svg|png|webp)$/i.test(icon);
+const iconText = (icon) => (icon && !istBildIcon(icon) ? `${icon} ` : '');
+
 function kachel({ titel, unter, icon, badge, aktiv, klasse = '', onclick }) {
   return h('button', { type: 'button', class: `kachel ${klasse}${aktiv ? ' gewaehlt' : ''}`, onclick, 'aria-pressed': aktiv ? 'true' : null },
-    icon && h('span', { class: 'kachel-icon', 'aria-hidden': 'true' }, icon),
+    icon && h('span', { class: 'kachel-icon', 'aria-hidden': 'true' },
+      istBildIcon(icon) ? h('img', { src: icon, alt: '', class: 'kachel-bild', width: 32, height: 32 }) : icon),
     h('span', { class: 'kachel-titel' }, titel),
     unter && h('span', { class: 'kachel-unter' }, unter),
     badge && h('span', { class: `badge stufe-${badge.id}` }, badge.name));
@@ -139,6 +155,10 @@ function renderSchritt(schritt, index) {
   switch (schritt.id) {
     case 'kategorie':
       return [kopfzeile(schritt, index),
+        h('div', { class: 'kacheln kacheln-breit schnellweg' }, kachel({
+          titel: 'Neupreis bekannt?', unter: 'Zum Beispiel vom Preisschild. Direkt eintragen, ohne Marke und Material.', icon: '🏷️', klasse: 'kachel-neutral',
+          onclick: () => { sel = neueAuswahl(); sel.preisschild = true; gehe('preisschild'); },
+        })),
         h('div', { class: 'kacheln' }, d.kategorien.map((k) => kachel({
           titel: k.name, icon: k.icon, aktiv: sel.kategorie === k.id,
           onclick: () => {
@@ -171,6 +191,10 @@ function renderSchritt(schritt, index) {
     }
     case 'material':
       return renderMaterial(schritt, index);
+    case 'neupreis':
+      return renderNeupreis(schritt, index, true);
+    case 'preisschild':
+      return renderNeupreis(schritt, index, false);
     case 'zustand':
       return [kopfzeile(schritt, index),
         h('div', { class: 'kacheln kacheln-breit' }, d.zustaende.map((z) => kachel({
@@ -190,13 +214,16 @@ function renderMarke(schritt, index) {
   const stufeName = (id) => byId(d.stufen, id);
   const waehleMarke = (m) => {
     if (sel.marke !== m.id) { sel.produkt = null; sel.produktGesetzt = false; }
-    Object.assign(sel, { marke: m.id, stufe: null, markeGesetzt: true }); weiter();
+    Object.assign(sel, { marke: m.id, stufe: null, markeGesetzt: true, lens: false, neupreis: null }); weiter();
   };
   const waehleStufe = (s) => {
-    Object.assign(sel, { marke: null, stufe: s.id, markeGesetzt: true, produkt: null, produktGesetzt: false }); weiter();
+    Object.assign(sel, { marke: null, stufe: s.id, markeGesetzt: true, produkt: null, produktGesetzt: false, lens: false, neupreis: null }); weiter();
   };
   const unbekannt = () => {
-    Object.assign(sel, { marke: null, stufe: null, markeGesetzt: true, produkt: null, produktGesetzt: false }); weiter();
+    Object.assign(sel, { marke: null, stufe: null, markeGesetzt: true, produkt: null, produktGesetzt: false, lens: false, neupreis: null }); weiter();
+  };
+  const perLens = () => {
+    Object.assign(sel, { marke: null, stufe: null, markeGesetzt: true, produkt: null, produktGesetzt: false, lens: true }); weiter();
   };
 
   const ergebnisse = h('div', { class: 'marken-ergebnisse' });
@@ -237,7 +264,9 @@ function renderMarke(schritt, index) {
         : h('p', { class: 'erklaerung' }, 'Diese Marke steht noch nicht in der Liste. Wie hochwertig ist sie ungefähr?'),
       h('div', { class: 'kacheln' },
         kachel({ titel: 'Unbekannt / No-Name', unter: 'ohne Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
-          aktiv: sel.markeGesetzt && !sel.marke && !sel.stufe, onclick: unbekannt }),
+          aktiv: sel.markeGesetzt && !sel.marke && !sel.stufe && !sel.lens, onclick: unbekannt }),
+        kachel({ titel: 'Mit Google Lens suchen', unter: 'Foto machen, Neupreis eintragen', icon: '📷', klasse: 'kachel-neutral',
+          aktiv: sel.lens, onclick: perLens }),
         !(suchtext && !treffer.length) && !stufenAuswahlOffen && kachel({ titel: 'Marke nicht dabei', unter: 'Preisstufe selbst wählen', icon: '🏷️', klasse: 'kachel-neutral',
           onclick: () => { stufenAuswahlOffen = true; zeichneErgebnisse(); } })),
       (stufenAuswahlOffen || (suchtext && !treffer.length)) && [h('h3', { class: 'zwischentitel' }, 'Preisstufe wählen'), stufenKacheln]);
@@ -329,25 +358,112 @@ function renderMaterial(schritt, index) {
     bereich];
 }
 
+// Google Lens als externer Dienst: Die App öffnet Lens, liest aber nichts automatisch aus.
+// Den Neupreis tippt man selbst ab, daraus wird ein fester Anteil als Ladenpreis.
+function renderNeupreis(schritt, index, lens) {
+  const d = ctx.daten;
+  const anteil = d.einstellungen.neupreisAnteil ?? 100 / 3;
+  const danach = lens ? ', danach kommt der Zustand dazu.' : '.';
+  const lesen = (text) => {
+    const z = Number(String(text).replace(/[^0-9,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    return Number.isFinite(z) && z > 0 ? Math.round(z * 100) / 100 : null;
+  };
+  const vorschau = h('p', { class: 'neupreis-vorschau', 'aria-live': 'polite' });
+  const shopping = h('a', { class: 'knopf knopf-leise', target: '_blank', rel: 'noopener' }, 'Neupreis bei Google Shopping suchen');
+  const weiterKnopf = h('button', { type: 'submit', class: 'knopf knopf-haupt' }, lens ? 'Weiter zum Zustand' : 'Preis berechnen');
+  const aktualisiere = () => {
+    const ok = sel.neupreis > 0;
+    weiterKnopf.disabled = !ok;
+    leere(vorschau, ok
+      ? [`${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)} = `, h('strong', {}, formatEuro(sel.neupreis * neupreisFaktor(anteil))), danach]
+      : `Der Gebrauchtpreis ist ${formatAnteil(anteil)} vom Neupreis${danach}`);
+    const begriff = [sel.lensMarke.trim(), artObjekt()?.name ?? byId(d.kategorien, sel.kategorie)?.name].filter(Boolean).join(' ');
+    shopping.href = `https://www.google.com/search?tbm=shop&q=${encodeURIComponent(begriff)}`;
+  };
+  const preisFeld = h('input', {
+    type: 'text', inputmode: 'decimal', class: 'neupreis-feld', id: 'neupreis-feld', autocomplete: 'off', size: 6,
+    placeholder: 'z. B. 79,95', value: sel.neupreis ? String(sel.neupreis).replace('.', ',') : '',
+    oninput: (e) => { sel.neupreis = lesen(e.target.value); aktualisiere(); },
+  });
+  const markeFeld = h('input', {
+    type: 'text', class: 'suchfeld', id: 'lens-marke', autocomplete: 'off', placeholder: 'z. B. Hessnatur', value: sel.lensMarke,
+    oninput: (e) => { sel.lensMarke = e.target.value; aktualisiere(); },
+  });
+  aktualisiere();
+  const formular = h('form', { class: 'neupreis-form', onsubmit: (e) => { e.preventDefault(); if (sel.neupreis > 0) weiter(); } },
+    h('label', { class: 'neupreis-label', for: 'neupreis-feld' }, 'Neupreis in Euro'),
+    h('div', { class: 'neupreis-zeile' }, preisFeld, h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
+    vorschau,
+    lens && [h('label', { class: 'neupreis-label', for: 'lens-marke' }, 'Marke, falls erkannt (freiwillig)'), markeFeld],
+    h('div', { class: 'aktionen' }, weiterKnopf));
+  if (!lens) {
+    setTimeout(() => preisFeld.focus({ preventScroll: true }));
+    return [kopfzeile(schritt, index),
+      h('p', { class: 'erklaerung' }, 'Für Teile mit Preisschild oder bekanntem Neupreis. Marke, Material und Zustand sind dann nicht nötig.'),
+      formular];
+  }
+  return [kopfzeile(schritt, index),
+    h('ol', { class: 'lens-schritte' },
+      h('li', {}, 'Google Lens öffnen und das Teil fotografieren, am besten mit Etikett.'),
+      h('li', {}, 'Bei den Treffern unter „Shopping“ ein passendes, neues Teil suchen.'),
+      h('li', {}, 'Den Neupreis hier eintragen.')),
+    h('div', { class: 'aktionen aktionen-links' },
+      h('a', { class: 'knopf knopf-haupt', href: 'https://lens.google.com/', target: '_blank', rel: 'noopener' }, '📷 Google Lens öffnen'),
+      shopping),
+    h('p', { class: 'erklaerung' }, 'Auf dem Handy geht es am schnellsten mit der Google-App: Kamera-Symbol in der Suchleiste antippen. Danach zurück in den Preisfinder wechseln.'),
+    formular];
+}
+
 function renderErgebnis(schritt, index) {
   const d = ctx.daten;
   const offen = schritte().filter((s) => s.id !== 'ergebnis' && !s.fertig);
   if (offen.length) { setTimeout(() => gehe(offen[0].id)); return null; }
-  const r = berechnePreis(d, sel);
+  const mitNeupreis = sel.lens || sel.preisschild;
+  const r = berechnePreis(d, mitNeupreis
+    ? { ...sel, neupreisQuelle: sel.lens ? 'lens' : 'preisschild', zustand: sel.preisschild ? null : sel.zustand }
+    : { ...sel, neupreis: null });
   const kat = byId(d.kategorien, sel.kategorie);
-  sprich(`Preis: ${formatEuro(r.preis).replace(/\u00a0/g, ' ')}. ${r.hinweise.join(' ')}`);
+  const endpreis = sel.angepasst ?? r.preis;
+  const label = sel.preisschild ? 'Neupreis bekannt' : `${iconText(kat.icon)}${r.art?.name ?? kat.name} · ${markenText()}`;
+  const badge = sel.preisschild ? h('span', { class: 'badge stufe-lens' }, `${formatAnteil(d.einstellungen.neupreisAnteil ?? 100 / 3)} vom Neupreis`)
+    : sel.lens ? h('span', { class: 'badge stufe-lens' }, 'Über Google Lens')
+      : h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`);
+  sprich(`Preis: ${formatEuro(endpreis).replace(/\u00a0/g, ' ')}. ${r.hinweise.join(' ')}`);
+
+  // Preis von Hand anpassen, z. B. wenn das Teil besonders gut oder schlecht ist.
+  const anpassen = h('form', { class: 'anpassen', hidden: sel.angepasst == null, onsubmit: (e) => {
+    e.preventDefault();
+    const z = Number(String(feld.value).replace(/[^0-9,.]/g, '').replace(',', '.'));
+    if (!(z > 0)) { feld.classList.add('ungueltig'); return; }
+    sel.angepasst = roundPrice(z, [{ bis: null, schritt: 0.5 }], 0.5);
+    render();
+  } });
+  const feld = h('input', { type: 'text', inputmode: 'decimal', class: 'neupreis-feld', id: 'anpassen-feld', autocomplete: 'off', size: 6,
+    value: String(endpreis).replace('.', ',') });
+  leere(anpassen,
+    h('label', { class: 'neupreis-label', for: 'anpassen-feld' }, 'Eigener Preis in Euro'),
+    h('div', { class: 'neupreis-zeile' }, feld, h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
+    h('div', { class: 'aktionen' },
+      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Übernehmen'),
+      sel.angepasst != null && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { sel.angepasst = null; render(); } }, 'Berechneten Preis nehmen')));
+
   return [kopfzeile(schritt, index),
     h('div', { class: 'ergebnis' },
       h('div', { class: 'preis-karte', role: 'status' },
-        h('p', { class: 'preis-label' }, `${kat.icon} ${r.art?.name ?? kat.name} · ${markenText()}`),
-        h('p', { class: 'preis' }, formatEuro(r.preis)),
-        h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`)),
+        h('p', { class: 'preis-label' }, label),
+        h('p', { class: 'preis' }, formatEuro(endpreis)),
+        sel.angepasst != null ? h('span', { class: 'badge stufe-lens' }, `Von Hand angepasst, berechnet ${formatEuro(r.preis)}`) : badge),
       h('div', { class: 'rechenweg' },
         h('h3', {}, 'So kommt der Preis zustande'),
-        h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),
+        h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)]),
+          sel.angepasst != null && [h('dt', {}, 'Von Hand angepasst'), h('dd', {}, formatEuro(sel.angepasst))]),
         r.hinweise.map((t) => h('p', { class: 'warnung' }, t)))),
+    anpassen,
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'))];
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: neuesTeil }, 'Nächstes Teil'),
+      anpassen.hidden && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: (e) => {
+        anpassen.hidden = false; e.currentTarget.remove(); feld.focus(); feld.select();
+      } }, 'Preis anpassen'))];
 }
 
 // ---------- Start ----------

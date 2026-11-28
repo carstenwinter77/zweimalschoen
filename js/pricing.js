@@ -30,6 +30,17 @@ const byId = (list, id) => list.find((x) => x.id === id);
  * Ermittelt die Preisstufe für eine Auswahl.
  * Reihenfolge: gewählte Marke → manuell gewählte Stufe → Standardstufe für unbekannte Marken.
  */
+/** Anteil vom Neupreis als Faktor. 33,33 % gilt als genau ein Drittel. */
+export function neupreisFaktor(anteil) {
+  return Math.abs(anteil - 100 / 3) < 0.05 ? 1 / 3 : anteil / 100;
+}
+
+/** "1/3" für ein Drittel, sonst "25 %". */
+export function formatAnteil(anteil) {
+  if (Math.abs(anteil - 100 / 3) < 0.05) return '1/3';
+  return `${String(Math.round(anteil * 100) / 100).replace('.', ',')} %`;
+}
+
 export function stufeFuer(data, auswahl) {
   const marke = auswahl.marke ? byId(data.marken, auswahl.marke) : null;
   const stufeId = marke?.stufe ?? auswahl.stufe ?? data.einstellungen.unbekannteMarkeStufe;
@@ -74,8 +85,8 @@ export function materialAufschlag(data, anteile = {}) {
  */
 export function berechnePreis(data, auswahl) {
   const kategorie = byId(data.kategorien, auswahl.kategorie);
-  if (!kategorie) throw new Error(`Unbekannte Kategorie: ${auswahl.kategorie}`);
-  const art = byId(kategorie.arten ?? [], auswahl.art);
+  if (!kategorie && !(Number(auswahl.neupreis) > 0)) throw new Error(`Unbekannte Kategorie: ${auswahl.kategorie}`);
+  const art = byId(kategorie?.arten ?? [], auswahl.art);
   const stufe = stufeFuer(data, auswahl);
   const marke = auswahl.marke ? byId(data.marken, auswahl.marke) : null;
   const produkt = auswahl.produkt ? byId(data.produkte, auswahl.produkt) : null;
@@ -85,7 +96,17 @@ export function berechnePreis(data, auswahl) {
   const hinweise = [];
   let rohwert;
 
-  if (produkt) {
+  const neupreis = Number(auswahl.neupreis) > 0 ? Number(auswahl.neupreis) : null;
+
+  if (neupreis) {
+    // Neupreis bekannt (Preisschild) oder über Google Lens gefunden: Gebrauchtpreis ist ein fester Anteil davon.
+    // Marken- und Materialaufschläge stecken schon im Neupreis.
+    const anteil = data.einstellungen.neupreisAnteil ?? 100 / 3;
+    const quelle = auswahl.neupreisQuelle === 'lens' ? 'Neupreis laut Google Lens' : 'Neupreis';
+    posten.push({ label: quelle, wert: formatEuro(neupreis) });
+    rohwert = neupreis * neupreisFaktor(anteil);
+    posten.push({ label: `Davon ${formatAnteil(anteil)} als Gebrauchtpreis`, wert: formatEuro(rohwert) });
+  } else if (produkt) {
     posten.push({ label: `Fester Listenpreis: ${marke?.name ?? ''} ${produkt.name}`.trim(), wert: formatEuro(produkt.preis) });
     rohwert = produkt.preis;
   } else {
@@ -111,8 +132,9 @@ export function berechnePreis(data, auswahl) {
     posten.push({ label: `Gerundet von ${formatEuro(rohwert)}`, wert: formatEuro(preis) });
   }
 
-  if (stufe.pruefen) hinweise.push('Luxusmarke: Bitte Echtheit prüfen und im Zweifel die Filialleitung fragen.');
-  if (!marke && !auswahl.stufe && !produkt) hinweise.push('Marke unbekannt, daher ohne Markenaufschlag berechnet.');
+  if (neupreis && auswahl.neupreisQuelle === 'lens') hinweise.push('Preis aus dem Neupreis berechnet. Bitte kurz prüfen, ob der Treffer bei Google Lens wirklich dasselbe Teil ist.');
+  if (stufe.pruefen && !neupreis) hinweise.push('Luxusmarke: Bitte Echtheit prüfen und im Zweifel die Filialleitung fragen.');
+  if (!marke && !auswahl.stufe && !produkt && !neupreis) hinweise.push('Marke unbekannt, daher ohne Markenaufschlag berechnet.');
 
   return { preis, rohwert, stufe, art, posten, hinweise };
 }

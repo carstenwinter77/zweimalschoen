@@ -4,7 +4,6 @@
 @font-face { font-family: 'Fira Sans'; font-weight: 300; font-display: swap; src: url('../fonts/fira-sans-latin-300-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url('../fonts/fira-sans-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url('../fonts/fira-sans-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Kaushan Script'; font-weight: 400; font-display: swap; src: url('../fonts/kaushan-script-latin-400-normal.woff2') format('woff2'); }
 
 :root {
   --pflaume: #360125;
@@ -21,6 +20,9 @@
   --hintergrund: #faf6f8;
   --ok: #1d6b3a;
   --warn-bg: #fff6dd;
+  --warn-text: #5b4300;
+  --rot: #a33333;
+  --warn-rand: #f1dc9b;
   --radius: 14px;
   --abstand: clamp(12px, 2.5vw, 24px);
   --kachel-min: 150px;
@@ -31,6 +33,30 @@
   --auf-dunkel-leise: #f0d9e7;
   --rand-breite: 2px;
   --zoom: 1;
+  --akzent: var(--beere);          /* Flächen: Hauptknopf, erledigte Schritte */
+  --akzent-stark: var(--pflaume);  /* Flächen: Preis-Karte, aktiver Schritt */
+}
+
+/* ---------- Dunkler Modus ----------
+   "auto" folgt dem Gerät (bzw. der Claude-Ansicht über data-theme), "dunkel" erzwingt ihn.
+   Die Hochkontrast-Einstellungen haben Vorrang. */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus='hell']):not([data-modus='dunkel']):not([data-theme='light']):not([data-kontrast='hell']):not([data-kontrast='dunkel']) {
+    color-scheme: dark;
+    --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
+    --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --flaeche: #21111b;
+    --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #4e1240;
+    --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
+  }
+}
+:root[data-modus='dunkel']:not([data-kontrast='hell']):not([data-kontrast='dunkel']),
+:root:not([data-modus='hell']):not([data-modus='dunkel'])[data-theme='dark']:not([data-kontrast='hell']):not([data-kontrast='dunkel']) {
+  color-scheme: dark;
+  --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
+  --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --flaeche: #21111b;
+  --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #4e1240;
+  --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
 }
 
 /* ---------- Ansicht: Schriftgröße und Kontrast ---------- */
@@ -42,6 +68,7 @@ body { zoom: var(--zoom); }
   --pflaume: #2a001c; --beere: #5c0a44; --beere-hell: #f1dcea; --beere-rand: #1a1a1a;
   --text: #000000; --text-leise: #1f1f1f; --hintergrund: #ffffff; --flaeche: #ffffff;
   --warn-bg: #fff1c2; --rand-breite: 3px; --gold: #e0a000;
+  --akzent: #5c0a44; --akzent-stark: #2a001c;
 }
 :root[data-kontrast='dunkel'] {
   color-scheme: dark;
@@ -49,6 +76,7 @@ body { zoom: var(--zoom); }
   --text: #ffffff; --text-leise: #e8e8e8; --hintergrund: #000000; --flaeche: #0d0d0d;
   --warn-bg: #3d2f00; --rand-breite: 3px; --auf-dunkel: #000000; --auf-dunkel-leise: #2a001c;
   --gold: #ffd34d; --ok: #7dffa8;
+  --akzent: #ffaee0; --akzent-stark: #ffd9f0; --rot: #ff9a9a; --warn-text: #fff1c2; --warn-rand: #ffd34d;
 }
 :root[data-kontrast='dunkel'] .hinweisband, :root[data-kontrast='dunkel'] .warnung { color: #fff1c2; border-color: #ffd34d; }
 :root[data-kontrast='hell'] .kachel-unter, :root[data-kontrast='dunkel'] .kachel-unter { font-weight: 400; }
@@ -86,7 +114,9 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
   border-bottom: 4px solid var(--pflaume);
 }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
-.wortmarke { font-family: 'Kaushan Script', cursive; font-size: 30px; line-height: 1; color: var(--beere); white-space: nowrap; }
+/* Original-Logo auf weißem Grund, damit es auch im Dunkelmodus lesbar bleibt. */
+.logo-bild { display: block; height: 44px; width: auto; background: #fff; border-radius: 10px; padding: 4px 8px; box-sizing: content-box; }
+.kachel-bild { display: block; width: 1.15em; height: 1.15em; }
 .kopf-text { display: flex; flex-direction: column; line-height: 1.15; border-left: 1px solid var(--beere-rand); padding-left: 16px; min-width: 0; }
 .kopf-titel { text-transform: uppercase; letter-spacing: .08em; font-weight: 400; color: var(--pflaume); font-size: 17px; }
 .kopf-filiale { color: var(--text-leise); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -96,7 +126,7 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
   color: var(--pflaume); text-decoration: none;
 }
 .admin-link:hover, .admin-link:focus-visible { background: var(--beere-hell); }
-body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-dunkel); }
+body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--auf-dunkel); }
 .admin-zahnrad { margin-left: 0; }
 .ansicht-knopf { border: 0; background: none; font-size: 22px; font-weight: 600; cursor: pointer; }
 
@@ -105,9 +135,9 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 .laden { color: var(--text-leise); text-align: center; padding: 15vh 0; }
 .hinweisband {
   margin: 0 0 var(--abstand); padding: 10px 16px; border-radius: 10px;
-  background: var(--warn-bg); border: 1px solid #f1dc9b; color: #5b4300; font-size: 15px;
+  background: var(--warn-bg); border: 1px solid var(--warn-rand); color: var(--warn-text); font-size: 15px;
 }
-.fehler { padding: 24px; background: #fff; border-radius: var(--radius); border: 2px solid #d9a3a3; }
+.fehler { padding: 24px; background: var(--flaeche); border-radius: var(--radius); border: 2px solid #d9a3a3; }
 
 .ablauf { display: flex; flex-direction: column; gap: var(--abstand); }
 
@@ -136,9 +166,9 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
   background: var(--beere-hell); color: var(--beere); font-weight: 400; font-size: 15px;
 }
-.schritt-chip.fertig .nr { background: var(--beere); color: var(--auf-dunkel); }
-.schritt-chip.aktiv button { border-color: var(--pflaume); background: var(--pflaume); color: var(--auf-dunkel); }
-.schritt-chip.aktiv .nr { background: var(--auf-dunkel); color: var(--pflaume); }
+.schritt-chip.fertig .nr { background: var(--akzent); color: var(--auf-dunkel); }
+.schritt-chip.aktiv button { border-color: var(--akzent-stark); background: var(--akzent-stark); color: var(--auf-dunkel); }
+.schritt-chip.aktiv .nr { background: var(--auf-dunkel); color: var(--akzent-stark); }
 .chip-text { display: flex; flex-direction: column; line-height: 1.15; }
 .chip-label { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
 .chip-wert { font-size: 14px; font-weight: 400; color: var(--beere); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
@@ -212,7 +242,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
   background: var(--flaeche); color: var(--pflaume); font-size: 20px; font-weight: 400; padding: 0;
 }
 .abc-knopf:disabled { opacity: .3; cursor: default; }
-.abc-knopf.aktiv { background: var(--pflaume); border-color: var(--pflaume); color: var(--auf-dunkel); }
+.abc-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
 .abc-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .marken-ergebnisse { scroll-margin-top: calc(var(--kopf-hoehe) + 80px); }
 .kacheln-kompakt { --kachel-hoehe: 72px; }
@@ -241,7 +271,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
   display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 12px;
   border: var(--rand-breite) solid var(--beere-rand); border-radius: 12px; background: var(--flaeche); cursor: pointer;
 }
-.segment input:checked + span { background: var(--pflaume); border-color: var(--pflaume); color: var(--auf-dunkel); font-weight: 400; }
+.segment input:checked + span { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); font-weight: 400; }
 .segment input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
 .schalter { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
 .schalter-text { display: flex; flex-direction: column; }
@@ -249,7 +279,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 .schalter-unter { font-size: 15px; color: var(--text-leise); }
 .schalter input { appearance: none; width: 60px; height: 34px; border-radius: 999px; background: var(--beere-rand); position: relative; flex-shrink: 0; cursor: pointer; transition: background .15s; }
 .schalter input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--flaeche); transition: transform .15s; }
-.schalter input:checked { background: var(--beere); }
+.schalter input:checked { background: var(--akzent); }
 .schalter input:checked::after { transform: translateX(26px); }
 .schalter input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .hilfe summary { cursor: pointer; font-weight: 400; color: var(--pflaume); min-height: 44px; display: flex; align-items: center; }
@@ -277,7 +307,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 /* ---------- Ergebnis ---------- */
 .ergebnis { display: grid; gap: var(--abstand); }
 .preis-karte {
-  background: var(--pflaume); color: var(--auf-dunkel); border-radius: calc(var(--radius) + 6px);
+  background: var(--akzent-stark); color: var(--auf-dunkel); border-radius: calc(var(--radius) + 6px);
   padding: clamp(20px, 4vw, 40px); text-align: center;
   container-type: inline-size;
 }
@@ -288,7 +318,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 .rechenweg dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; }
 .rechenweg dt { margin: 0; }
 .rechenweg dd { margin: 0; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
-.warnung { background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; margin: 12px 0 0; color: #5b4300; font-size: 16px; }
+.warnung { background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; margin: 12px 0 0; color: var(--warn-text); font-size: 16px; }
 .ok { color: var(--ok); font-weight: 400; }
 
 .aktionen { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--abstand); }
@@ -296,8 +326,8 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
   min-height: 52px; padding: 10px 22px; border-radius: 999px;
   border: 2px solid var(--beere); font-weight: 400; font-size: 18px;
 }
-.knopf-haupt { background: var(--beere); color: var(--auf-dunkel); }
-.knopf-haupt:hover { background: var(--pflaume); border-color: var(--pflaume); color: var(--auf-dunkel); }
+.knopf-haupt { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
+.knopf-haupt:hover { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
 .knopf-leise { background: var(--flaeche); color: var(--beere); }
 .knopf-leise:hover { background: var(--beere-hell); }
 .aktionen .knopf { flex: 1 1 220px; }
@@ -322,14 +352,14 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 .tabelle tr:last-child > * { border-bottom: 0; }
 .tabelle input[type='text'], .tabelle select, .zeile-neu input, .zeile-neu select {
   min-height: 44px; width: 100%; min-width: 7ch; padding: 6px 10px;
-  border: 1px solid var(--beere-rand); border-radius: 8px; background: #fff;
+  border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text);
 }
 .tabelle input.zahl, .zeile-neu input.zahl { width: 8ch; text-align: right; }
 .ungueltig { border-color: #c0392b !important; background: #fdeeee !important; }
 .mitte { text-align: center !important; }
 .tabelle input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--beere); }
-.loeschen { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: #a33; font-size: 18px; }
-.loeschen:hover { background: #fdeeee; }
+.loeschen { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: var(--rot); font-size: 18px; }
+.loeschen:hover { background: var(--beere-hell); }
 .zeile-neu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .zeile-neu > input[type='text']:not(.zahl) { flex: 2 1 180px; width: auto; }
 .zeile-neu > select { flex: 1 1 140px; width: auto; }
@@ -339,7 +369,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 .mat-zelle input { font-size: 15px; }
 .arten-gitter .zeile-neu { margin-top: 8px; }
 .faktor-block h3 { margin-top: 0 !important; margin-bottom: 8px; }
-.faktor-block .tabelle { background: #fff; border: 1px solid var(--beere-rand); border-radius: var(--radius); overflow: hidden; }
+.faktor-block .tabelle { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); overflow: hidden; }
 .import-meldung p { margin: 4px 0; font-size: 15px; }
 .pin-maske { max-width: 420px; margin: 8vh auto; background: var(--flaeche); padding: 28px; border-radius: var(--radius); border: 1px solid var(--beere-rand); }
 .pin-maske h2 { color: var(--pflaume); margin-bottom: 8px; }
@@ -353,7 +383,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 @media (max-width: 479px) {
   :root { --kachel-min: 130px; --kachel-hoehe: 92px; --kopf-hoehe: 60px; }
   body { font-size: 17px; }
-  .wortmarke { font-size: 24px; }
+  .logo-bild { height: 34px; padding: 3px 6px; }
   .kopf { gap: 10px; }
   .kopf-text { padding-left: 10px; }
   .kopf-titel { font-size: 14px; }
@@ -395,7 +425,7 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 @media (orientation: landscape) and (max-height: 520px) {
   :root { --kopf-hoehe: 52px; --kachel-hoehe: 76px; --kachel-min: 140px; --abstand: 12px; }
   .kopf { position: static; padding-top: 4px; padding-bottom: 4px; }
-  .wortmarke { font-size: 22px; }
+  .logo-bild { height: 32px; }
   .uebersicht { top: var(--abstand); }
   .uebersicht ol { gap: 6px; }
   .schritt-chip button { min-height: 44px; padding: 4px 10px 4px 4px; }
@@ -410,3 +440,24 @@ body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-d
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Neupreis bekannt / Google Lens */
+.schnellweg { margin-bottom: var(--abstand); }
+.badge.stufe-lens { background: var(--flaeche); color: var(--pflaume); border: var(--rand-breite, 1px) solid var(--beere-rand); }
+.lens-schritte { margin: 0 0 8px; padding-left: 1.4em; display: grid; gap: 6px; font-size: 1.05em; }
+.aktionen-links { margin-top: 8px; }
+.aktionen a.knopf { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.neupreis-form, .anpassen { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; max-width: 560px; margin-top: var(--abstand); }
+.anpassen[hidden] { display: none; }
+.neupreis-label { font-weight: 600; font-size: 1.05em; }
+.neupreis-zeile { display: flex; align-items: center; gap: 10px; }
+.neupreis-feld {
+  flex: 1; min-width: 0; width: 100%; font: inherit; font-size: 40px; font-weight: 600; line-height: 1.1;
+  padding: 10px 16px; border-radius: 14px; color: var(--text); background: var(--flaeche);
+  border: 2px solid var(--beere-rand);
+}
+.neupreis-feld:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; border-color: var(--akzent); }
+.neupreis-feld.ungueltig { border-color: var(--rot); }
+.neupreis-euro { font-size: 36px; font-weight: 600; color: var(--text-leise); }
+.neupreis-vorschau { margin: 0; font-size: 1.1em; }
+.neupreis-vorschau strong { font-size: 1.25em; color: var(--pflaume); }

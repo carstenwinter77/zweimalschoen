@@ -3,8 +3,9 @@
 import { h, leere } from './dom.js';
 
 const SCHLUESSEL = 'zms:ansicht';
-const STANDARD = { schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false };
+const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false };
 
+const MODUS = [['auto', 'Automatisch (wie Gerät)'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
 const SCHRIFT = [['normal', 'Normal'], ['gross', 'Groß'], ['sehr-gross', 'Sehr groß']];
 const KONTRAST = [['normal', 'Normal'], ['hell', 'Hoher Kontrast hell'], ['dunkel', 'Hoher Kontrast dunkel']];
 
@@ -19,11 +20,13 @@ function speichere() {
 
 function anwenden() {
   const root = document.documentElement;
+  root.dataset.modus = einstellungen.modus;
   root.dataset.schrift = einstellungen.schrift;
   root.dataset.kontrast = einstellungen.kontrast;
   root.classList.toggle('ruhig', einstellungen.ruhig);
-  const farbe = einstellungen.kontrast === 'dunkel' ? '#000000' : einstellungen.kontrast === 'hell' ? '#ffffff' : '#360125';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe);
+  // Statusleisten-Farbe an den tatsächlich sichtbaren Hintergrund anpassen.
+  const farbe = getComputedStyle(root).getPropertyValue('--hintergrund').trim() || '#faf6f8';
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', farbe); m.removeAttribute('media'); });
 }
 
 /** Liest einen Text vor, wenn "Vorlesen" eingeschaltet ist. */
@@ -56,6 +59,8 @@ function schalter(titel, beschreibung, wert, onchange) {
 
 export function initAnsicht(knopf) {
   anwenden();
+  // Wechselt das Gerät zwischen hell und dunkel, die Statusleiste mitziehen.
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', anwenden);
   const dialog = h('dialog', { class: 'ansicht-dialog', 'aria-labelledby': 'ansicht-titel' });
   document.body.append(dialog);
 
@@ -66,8 +71,10 @@ export function initAnsicht(knopf) {
         h('div', { class: 'ansicht-kopf' },
           h('h2', { id: 'ansicht-titel' }, 'Ansicht und Hilfe'),
           h('button', { type: 'submit', class: 'loeschen', 'aria-label': 'Schließen' }, '✕')),
+        auswahlGruppe('Farbschema', 'modus', MODUS, einstellungen.modus, (v) => setze('modus', v)),
         auswahlGruppe('Schriftgröße', 'schrift', SCHRIFT, einstellungen.schrift, (v) => setze('schrift', v)),
         auswahlGruppe('Kontrast', 'kontrast', KONTRAST, einstellungen.kontrast, (v) => setze('kontrast', v)),
+        h('p', { class: 'erklaerung ansicht-notiz' }, 'Hoher Kontrast hat Vorrang vor dem Farbschema.'),
         schalter('Vorlesen', 'Liest jede Frage und den Preis laut vor.', einstellungen.vorlesen, (v) => {
           setze('vorlesen', v);
           if (v) sprich('Vorlesen ist eingeschaltet.');

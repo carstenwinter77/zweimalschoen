@@ -17,6 +17,9 @@ Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Z
 - **Zustand** ist ein Faktor (1,1 = 10 % mehr, 0,5 = halber Preis).
 - **Feste Preise** aus dem Ordner (z. B. „Levi's 501 Jeans = 15 €“) ersetzen Grundpreis und Aufschläge. Der Zustand wird trotzdem eingerechnet.
 - **Unbekannte Marken** laufen ohne Markenaufschlag. Wer die Marke einschätzen kann, wählt die Stufe direkt.
+- **Neupreis bekannt** (z. B. Preisschild): Eigener kurzer Weg gleich auf der Startseite. Neupreis eintragen, der Gebrauchtpreis ist **1/3** davon (in der Preispflege einstellbar, 33,33 % zählt als genau ein Drittel). Marke, Material und Zustand entfallen.
+- **Google Lens** für unbekannte Teile: Im Marken-Schritt „Mit Google Lens suchen“ öffnet Google Lens (bzw. eine Google-Shopping-Suche). Den dort gefundenen Neupreis tippt man ab, die Marke optional dazu. Der Preis ist derselbe Anteil vom Neupreis, danach wird der Zustand eingerechnet. In der App selbst steckt keine KI, und es wird nichts automatisch von Google ausgelesen (dafür gibt es keine offizielle Schnittstelle).
+- **Preis anpassen**: Jeder berechnete Preis lässt sich von Hand überschreiben. Der Rechenweg zeigt dann beide Werte.
 - **Rundung**: bis 10 € auf 0,50 €, bis 50 € auf 1 €, darüber auf 5 €. Mindestpreis 1 €. Alles einstellbar.
 - Bei **Luxusmarken** erscheint ein Hinweis, die Echtheit zu prüfen.
 
@@ -25,13 +28,14 @@ Preis = Grundpreis der Art × (1 + Markenaufschlag % + Materialaufschlag %) × Z
 - Läuft auf **Handy, iPad und Desktop**, jeweils im Hoch- und Querformat. Auf breiten Bildschirmen steht die Auswahl links in einer Seitenleiste, auf dem Handy als Leiste oben.
 - Jeder bereits gewählte Schritt lässt sich antippen, um ihn zu ändern.
 - **Marken** findet man per Suche oder über die Buchstabenleiste A–Z (zwei Tipps bis zur Marke).
+- **Hell oder dunkel**: Die App folgt automatisch der Einstellung des Geräts. Unter „Aa“ lässt sich das Farbschema auch fest auf Hell oder Dunkel stellen.
 - **Ansicht und Hilfe** („Aa“ oben rechts): Schrift größer oder sehr groß, hoher Kontrast hell oder dunkel, Vorlesen der Fragen und des Preises, weniger Bewegung und eine kurze Anleitung. Die Einstellung merkt sich jedes Gerät.
 - **Auf den Home-Bildschirm legen** (iPad/iPhone: Teilen → „Zum Home-Bildschirm“). Danach funktioniert die App auch **offline**.
 - **Zahnrad oben rechts** öffnet die Preispflege (PIN im Entwurf: `1234`, nur Schutz vor versehentlichen Änderungen).
 
 ## Preisliste pflegen
 
-Im Admin-Bereich lassen sich Marken, Arten mit Grundpreisen, Aufschläge für Preisstufen und Materialien, Zustandsfaktoren sowie feste Preise ändern. Jede Tabelle kann als **CSV für Excel** heruntergeladen und wieder importiert werden (Semikolon, Dezimalkomma). Vorlagen mit den Platzhalterdaten liegen in [`vorlagen/`](vorlagen/).
+Im Admin-Bereich lassen sich Marken, Arten mit Grundpreisen, Aufschläge für Preisstufen und Materialien, Zustandsfaktoren, den Anteil vom Neupreis sowie feste Preise ändern. Jede Tabelle kann als **CSV für Excel** heruntergeladen und wieder importiert werden (Semikolon, Dezimalkomma). Vorlagen mit den Platzhalterdaten liegen in [`vorlagen/`](vorlagen/).
 
 Änderungen im Admin-Bereich werden **nur auf dem jeweiligen Gerät** gespeichert. Damit alle Geräte dieselben Preise haben: im Admin-Bereich „JSON herunterladen“ und die Datei im Repository unter `data/filialen/hildesheim.json` ersetzen.
 
@@ -49,7 +53,7 @@ Jede Filiale hat eine eigene Datei `data/filialen/<id>.json` mit eigenen Preisen
 
 - Reines HTML, CSS und JavaScript (ES-Module), kein Build-Schritt, keine Abhängigkeiten.
 - PWA mit Service Worker (`sw.js`) für den Offline-Betrieb. Bei Änderungen an App-Dateien `VERSION` in `sw.js` erhöhen.
-- Design nach zweimalschoen.de: Pflaume `#360125`, Beere `#852767`, Schrift Fira Sans. Die Wortmarke ist vorläufig in Kaushan Script gesetzt, bis das Original-Logo eingebunden wird.
+- Design nach zweimalschoen.de: Pflaume `#360125`, Beere `#852767`, Schrift Fira Sans. Im Kopf steht das Original-Logo von zweimalschoen.de (`icons/logo.png`, mit Freigabe von Zweimalschön).
 
 ```bash
 npm start   # lokaler Server auf http://localhost:8080

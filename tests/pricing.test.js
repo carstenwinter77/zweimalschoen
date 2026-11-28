@@ -140,3 +140,23 @@ test('A–Z-Leiste ordnet Umlaute und Sonderzeichen richtig zu', () => {
   assert.equal(buchstabe("'S Max Mara"), 'S');
   assert.equal(buchstabe('esprit'), 'E');
 });
+
+test('Neupreis bekannt: ein Drittel als Gebrauchtpreis, ohne Kategorie', () => {
+  const r = berechnePreis(daten, { neupreis: 30, neupreisQuelle: 'preisschild' });
+  assert.equal(r.preis, 10);
+  assert.equal(r.hinweise.length, 0);
+  assert.equal(berechnePreis(daten, { neupreis: 59.95 }).preis, 20);
+});
+
+test('Neupreis über Google Lens: Drittel mal Zustand, Marke und Material zählen nicht extra', () => {
+  const zustand = daten.zustaende.find((z) => z.faktor !== 1);
+  const r = berechnePreis(daten, { kategorie: 'jacke', art: daten.kategorien.find((k) => k.id === 'jacke').arten[0].id,
+    stufe: 'luxus', materialien: { wolle: 100 }, neupreis: 90, neupreisQuelle: 'lens', zustand: zustand.id });
+  assert.equal(r.rohwert, 30 * zustand.faktor);
+  assert.ok(r.hinweise.some((t) => t.includes('Google Lens')));
+});
+
+test('Anderer Anteil vom Neupreis lässt sich einstellen', () => {
+  const d = { ...daten, einstellungen: { ...daten.einstellungen, neupreisAnteil: 25 } };
+  assert.equal(berechnePreis(d, { neupreis: 80 }).preis, 20);
+});

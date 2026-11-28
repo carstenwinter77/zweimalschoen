@@ -1,6 +1,6 @@
 // Service Worker: macht den Preisfinder offline nutzbar.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `preisfinder-${VERSION}`;
 const DATEIEN = [
   './',
@@ -19,7 +19,8 @@ const DATEIEN = [
   'fonts/fira-sans-latin-300-normal.woff2',
   'fonts/fira-sans-latin-400-normal.woff2',
   'fonts/fira-sans-latin-600-normal.woff2',
-  'fonts/kaushan-script-latin-400-normal.woff2',
+  'icons/logo.png',
+  'icons/rock.svg',
   'icons/icon-192.png',
   'icons/apple-touch-icon.png',
 ];

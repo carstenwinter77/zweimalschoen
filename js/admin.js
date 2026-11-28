@@ -137,7 +137,7 @@ function grundpreiseTab(ctx, speichern, neuZeichnen) {
       const neu = h('input', { type: 'text', placeholder: 'Neue Art', 'aria-label': `Neue Art für ${k.name}` });
       const neuPreis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Grundpreis' });
       return h('div', { class: 'faktor-block' },
-        h('h3', {}, `${k.icon ?? ''} ${k.name}`),
+        h('h3', {}, `${k.icon && !/\.(svg|png|webp)$/i.test(k.icon) ? `${k.icon} ` : ''}${k.name}`),
         h('table', { class: 'tabelle' },
           h('tbody', {}, (k.arten ?? []).map((a) => h('tr', {},
             h('td', {}, h('input', { type: 'text', value: a.name, 'aria-label': 'Art', onchange: (e) => { a.name = e.target.value.trim() || a.name; speichern(); } })),
@@ -218,7 +218,12 @@ function faktorenTab(ctx, speichern, neuZeichnen) {
           h('tbody', {}, d.zustaende.map((x) => h('tr', {},
             h('td', {}, x.name),
             h('td', {}, zahlFeld(x.faktor, (v) => { x.faktor = v; speichern(); }, { 'aria-label': `Faktor ${x.name}` })))))),
-        h('p', { class: 'erklaerung' }, 'Faktor 1 = unverändert, 1,2 = 20 % mehr, 0,8 = 20 % weniger.'))),
+        h('p', { class: 'erklaerung' }, 'Faktor 1 = unverändert, 1,2 = 20 % mehr, 0,8 = 20 % weniger.')),
+      h('div', { class: 'faktor-block' },
+        h('h3', {}, 'Neupreis bekannt / Google Lens'),
+        h('label', { class: 'feld-zeile' }, 'Gebrauchtpreis in % vom Neupreis ',
+          zahlFeld(d.einstellungen.neupreisAnteil ?? 33.33, (v) => { d.einstellungen.neupreisAnteil = v; speichern(); }, { 'aria-label': 'Gebrauchtpreis in Prozent vom Neupreis' })),
+        h('p', { class: 'erklaerung' }, 'Gilt, wenn der Neupreis bekannt ist (Preisschild) oder über Google Lens gefunden wird. 33,33 zählt als genau ein Drittel: 30 € Neupreis ergeben 10 €. Beim Weg über Google Lens wird danach der Zustand eingerechnet.'))),
   ];
 }
 

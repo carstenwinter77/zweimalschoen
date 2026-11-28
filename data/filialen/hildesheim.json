@@ -9,6 +9,7 @@
   "einstellungen": {
     "waehrung": "EUR",
     "mindestpreis": 1,
+    "neupreisAnteil": 33.33,
     "rundung": [
       {
         "bis": 10,
@@ -238,7 +239,7 @@
     {
       "id": "rock",
       "name": "Rock",
-      "icon": "🎀",
+      "icon": "icons/rock.svg",
       "arten": [
         {
           "id": "minirock",
