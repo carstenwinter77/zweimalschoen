@@ -51,7 +51,7 @@ function schritte() {
   const matText = Object.entries(s.materialien).filter(([, a]) => a > 0)
     .map(([id, a]) => `${a} % ${daten.materialien.find((m) => m.id === id)?.name}`).join(', ');
   return [
-    { id: 'teil', titel: 'Welche Kategorie?', kurz: 'Kategorie', fertig: !!s.teil, wert: s.teil?.name },
+    { id: 'teil', titel: 'Welches Kleidungsstück?', kurz: 'Kategorie', fertig: !!s.teil, wert: s.teil?.name },
     { id: 'marke', titel: 'Welche Marke?', kurz: 'Marke', fertig: s.markeGesetzt, wert: s.marke ? s.marke.name : 'ohne Marke' },
     { id: 'material', titel: 'Besonderes Material?', kurz: 'Material', fertig: s.materialGesetzt, wert: matText || 'keins' },
     { id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false },
