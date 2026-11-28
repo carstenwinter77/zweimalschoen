@@ -577,6 +577,20 @@
           "materialien": []
         },
         {
+          "id": "fussballschuhe",
+          "name": "Fußballschuhe",
+          "grundpreis": 5,
+          "materialien": [
+            "leder"
+          ]
+        },
+        {
+          "id": "hallen-tennisschuhe",
+          "name": "Hallen- / Tennisschuhe",
+          "grundpreis": 4,
+          "materialien": []
+        },
+        {
           "id": "halbschuhe",
           "name": "Halbschuhe / Schnürschuhe",
           "grundpreis": 5,
