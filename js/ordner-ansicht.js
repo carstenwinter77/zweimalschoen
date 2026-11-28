@@ -330,6 +330,17 @@ addEventListener('resize', () => requestAnimationFrame(klebeOben));
 // ---------- Eine Suche für alles, auch per Sprache ----------
 const Erkenner = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const spracheMoeglich = () => !!Erkenner;
+// Eine einzige Spracherkennung für die ganze App: Safari auf dem iPhone liefert bei jeder neuen oft nichts mehr.
+let erkennerInstanz = null;
+function erkenner(neu = false) {
+  if (!erkennerInstanz || neu) {
+    try { erkennerInstanz?.abort(); } catch { /* egal */ }
+    erkennerInstanz = new Erkenner();
+  }
+  const r = erkennerInstanz;
+  r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  return r;
+}
 
 // Treffer für jede Wortgruppe zusammenführen: „esprit bluse“ findet Blusen und Marken mit Esprit.
 function trefferListe(liste, texte, mindestens, abdeckung) {
@@ -418,9 +429,13 @@ function oeffneSuche({ sprechen = false } = {}) {
 
   // Spracheingabe: Das Gerät wandelt Sprache in Text (wie die Diktierfunktion der Tastatur).
   // Die App vergleicht dann alle Hör-Varianten fehlertolerant mit Ordner, Marken und Klang.
+  // Das iPhone verträgt nur eine Spracherkennung: eine einzige wiederverwenden (siehe oben, erkenner()),
+  // nach dem Ergebnis sofort beenden und bei Hängern nach 10 Sekunden hart zurücksetzen.
   let hoerer = null;
+  let wachhund = 0;
+  const aufhoeren = () => { clearTimeout(wachhund); hoerer = null; d.classList.remove('hoert'); };
   function hoere() {
-    if (hoerer) { hoerer.stop(); return; }
+    if (hoerer) { try { hoerer.stop(); } catch { /* egal */ } aufhoeren(); return; }
     const tastatur = 'Sprich stattdessen über die Tastatur: Das Suchfeld ist offen, tippe unten auf der Tastatur auf das Mikrofon 🎤.';
     // In einer eingebetteten Vorschau (z. B. der Claude-App) gibt der Browser das Mikrofon nicht frei.
     let eingebettet = false; try { eingebettet = window.top !== window; } catch { eingebettet = true; }
@@ -431,61 +446,79 @@ function oeffneSuche({ sprechen = false } = {}) {
       feld.focus();
       return;
     }
-    const r = new Erkenner();
-    r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    let r = erkenner();
     hoerer = r;
     d.classList.add('hoert');
     status.textContent = 'Ich höre zu … zum Beispiel „Esprit Bluse“';
+    let gestartet = false;
+    let fertig = false;
+    r.onstart = () => { gestartet = true; };
+    r.onaudiostart = () => { gestartet = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
     r.onresult = (e) => {
+      if (hoerer !== r) return;
       const res = e.results[e.results.length - 1];
       feld.value = res[0].transcript;
       if (res.isFinal) {
         alternativen = Array.from({ length: res.length }, (_, i) => res[i].transcript);
         status.textContent = `Verstanden: „${res[0].transcript}“`;
+        fertig = true;
+        try { r.stop(); } catch { /* egal */ }
       }
       zeichne();
     };
     r.onerror = (e) => {
+      if (hoerer !== r) return;
       status.textContent = e.error === 'service-not-allowed'
         ? `Die Spracherkennung des iPhones ist aus. Einschalten unter Einstellungen › Allgemein › Tastatur › „Diktierfunktion“. ${tastatur}`
         : e.error === 'not-allowed'
           ? `Das Mikrofon ist für diese Seite nicht erlaubt. Auf dem iPhone unter Einstellungen › Apps › Safari › Mikrofon erlauben. ${tastatur}`
           : e.error === 'no-speech' ? 'Nichts gehört. Noch einmal auf das Mikrofon tippen und deutlich sprechen.'
-            : `Das hat nicht geklappt (${e.error}). ${tastatur}`;
-      if (e.error !== 'no-speech') feld.focus();
+            : e.error === 'aborted' ? status.textContent
+              : `Das hat nicht geklappt (${e.error}). Noch einmal auf das Mikrofon tippen. ${tastatur}`;
+      if (e.error !== 'no-speech' && e.error !== 'aborted') feld.focus();
     };
     r.onend = () => {
-      hoerer = null; d.classList.remove('hoert');
+      if (hoerer !== r) return;
+      aufhoeren();
       if (!feld.value && status.textContent.startsWith('Ich höre')) status.textContent = 'Nichts verstanden. Noch einmal auf das Mikrofon tippen und deutlich sprechen.';
+      if (feld.value) { alternativen = alternativen.length ? alternativen : [feld.value]; zeichne(); }
       const erkannt = feld.value && erkenne(daten, feld.value);
-      if (erkannt?.teil) u.sprich(`${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?`);
+      // Erst kurz warten, damit das iPhone das Mikrofon freigibt, bevor es spricht.
+      if (erkannt?.teil) setTimeout(() => u.sprich(`${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?`), 300);
     };
+    // Wachhund: Safari meldet manchmal kein Ende. Dann hart zurücksetzen, damit der nächste Tipp wieder startet.
+    wachhund = setTimeout(() => {
+      if (hoerer !== r) return;
+      try { r.abort(); } catch { /* egal */ }
+      aufhoeren();
+      if (!fertig) {
+        status.textContent = gestartet ? 'Nichts verstanden. Noch einmal auf das Mikrofon tippen.' : `Die Spracherkennung startet hier nicht. ${tastatur}`;
+        if (!gestartet) feld.focus();
+      }
+    }, 10000);
     // iPhone: Läuft gerade eine Ansage, bekommt die Spracherkennung kein Mikrofon.
-    try { speechSynthesis.cancel(); } catch { /* egal */ }
-    let gestartet = false;
-    r.onstart = () => { gestartet = true; };
-    r.onaudiostart = () => { gestartet = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
-    setTimeout(() => {
-      if (hoerer === r && !gestartet) {
-        try { r.abort(); } catch { /* egal */ }
-        status.textContent = `Die Spracherkennung startet hier nicht. ${tastatur}`;
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch { /* egal */ }
+    try { r.start(); } catch (e) {
+      // Läuft die alte Erkennung noch (InvalidStateError), einmal abbrechen und neu starten.
+      // Mit einer frischen Erkennung und denselben Rückmeldungen.
+      try {
+        const neu = erkenner(true);
+        for (const k of ['onstart', 'onaudiostart', 'onresult', 'onerror', 'onend']) neu[k] = r[k];
+        r = neu; hoerer = neu; neu.start();
+      } catch {
+        aufhoeren();
+        status.textContent = `Die Spracherkennung startet hier nicht (${e?.name ?? 'Fehler'}). Bitte die Seite neu laden. ${tastatur}`;
         feld.focus();
       }
-    }, 4000);
-    try { r.start(); } catch (e) {
-      hoerer = null; d.classList.remove('hoert');
-      status.textContent = `Die Spracherkennung startet hier nicht (${e?.name ?? 'Fehler'}). ${tastatur}`;
-      feld.focus();
     }
   }
-
   leere(d,
     h('div', { class: 'blatt-kopf' }, h('span', { class: 'blatt-griff', 'aria-hidden': 'true' }), h('h2', {}, 'Suchen'),
       h('button', { type: 'button', class: 'loeschen', 'aria-label': 'Schließen', onclick: () => d.close() }, '✕')),
     h('div', { class: 'such-zeile-oben' }, mitX(feld, () => { alternativen = []; zeichne(); feld.focus(); }), mikro),
     status,
     h('div', { class: 'blatt-inhalt' }, ergebnis));
-  d.addEventListener('close', () => hoerer?.abort());
+  d.addEventListener('close', () => { try { hoerer?.abort(); } catch { /* egal */ } aufhoeren(); });
   zeichne();
   d.showModal();
   if (sprechen) hoere(); else feld.focus();
