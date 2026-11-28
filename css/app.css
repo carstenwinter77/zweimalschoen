@@ -45,7 +45,7 @@
   :root:not([data-modus='hell']):not([data-modus='dunkel']):not([data-theme='light']):not([data-kontrast='hell']):not([data-kontrast='dunkel']) {
     color-scheme: dark;
     --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
-    --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --flaeche: #21111b;
+    --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #21111b;
     --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #4e1240;
     --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
   }
@@ -54,7 +54,7 @@
 :root:not([data-modus='hell']):not([data-modus='dunkel'])[data-theme='dark']:not([data-kontrast='hell']):not([data-kontrast='dunkel']) {
   color-scheme: dark;
   --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
-  --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --flaeche: #21111b;
+  --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #21111b;
   --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #4e1240;
   --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
 }
@@ -66,14 +66,14 @@ body { zoom: var(--zoom); }
 
 :root[data-kontrast='hell'] {
   --pflaume: #2a001c; --beere: #5c0a44; --beere-hell: #f1dcea; --beere-rand: #1a1a1a;
-  --text: #000000; --text-leise: #1f1f1f; --hintergrund: #ffffff; --flaeche: #ffffff;
+  --text: #000000; --text-leise: #1f1f1f; --hintergrund: #ffffff; --logo-hell-anzeige: block; --logo-dunkel-anzeige: none; --flaeche: #ffffff;
   --warn-bg: #fff1c2; --rand-breite: 3px; --gold: #e0a000;
   --akzent: #5c0a44; --akzent-stark: #2a001c;
 }
 :root[data-kontrast='dunkel'] {
   color-scheme: dark;
   --pflaume: #ffd9f0; --beere: #ffaee0; --beere-hell: #3a1030; --beere-rand: #f5f5f5;
-  --text: #ffffff; --text-leise: #e8e8e8; --hintergrund: #000000; --flaeche: #0d0d0d;
+  --text: #ffffff; --text-leise: #e8e8e8; --hintergrund: #000000; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #0d0d0d;
   --warn-bg: #3d2f00; --rand-breite: 3px; --auf-dunkel: #000000; --auf-dunkel-leise: #2a001c;
   --gold: #ffd34d; --ok: #7dffa8;
   --akzent: #ffaee0; --akzent-stark: #ffd9f0; --rot: #ff9a9a; --warn-text: #fff1c2; --warn-rand: #ffd34d;
@@ -576,3 +576,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 }
 .abc-admin { margin: 10px 0 12px; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
 .abc-admin .abc-knopf { min-height: 44px; font-size: 18px; }
+
+/* Logo: hell auf Weiß, im Dunkelmodus helle Variante ohne weißen Kasten */
+.logo-fuer-hell { display: var(--logo-hell-anzeige, block); }
+.logo-fuer-dunkel { display: var(--logo-dunkel-anzeige, none); background: transparent; }

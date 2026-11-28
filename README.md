@@ -53,7 +53,7 @@ Jede Filiale hat eine eigene Datei `data/filialen/<id>.json` mit eigenen Preisen
 
 - Reines HTML, CSS und JavaScript (ES-Module), kein Build-Schritt, keine Abhängigkeiten.
 - PWA mit Service Worker (`sw.js`) für den Offline-Betrieb. Bei Änderungen an App-Dateien `VERSION` in `sw.js` erhöhen.
-- Design nach zweimalschoen.de: Pflaume `#360125`, Beere `#852767`, Schrift Fira Sans. Im Kopf steht das Original-Logo von zweimalschoen.de (`icons/logo.png`, mit Freigabe von Zweimalschön).
+- Design nach zweimalschoen.de: Pflaume `#360125`, Beere `#852767`, Schrift Fira Sans. Im Kopf steht das Original-Logo von zweimalschoen.de (`icons/logo.png`, im Dunkelmodus die helle Variante `icons/logo-hell.png`, mit Freigabe von Zweimalschön).
 
 ```bash
 npm start   # lokaler Server auf http://localhost:8080
