@@ -3,6 +3,7 @@ import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, n
 import { haptik, initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen, raeumeAlteLokaleDatenAuf } from './store.js';
 import { zeigeAdmin } from './admin.js';
+import { begruesse, feiereFund } from './freude.js';
 
 const app = document.getElementById('app');
 const filialName = document.getElementById('filiale-name');
@@ -527,6 +528,9 @@ function renderErgebnis(schritt, index) {
     : sel.lens ? h('span', { class: 'badge stufe-lens' }, 'Über Google Lens')
       : h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`);
   haptik('ergebnis');
+  // Nur einmal pro Teil feiern, nicht bei jedem Neuzeichnen.
+  const fundKey = `${sel.marke ?? sel.stufe}|${sel.art}`;
+  if (!mitNeupreis && sel.gefeiert !== fundKey) { sel.gefeiert = fundKey; feiereFund(r.stufe.id, sel.marke ? byId(d.marken, sel.marke)?.name : null); }
   sprich(`Preis: ${formatEuro(endpreis).replace(/\u00a0/g, ' ')}. ${r.hinweise.join(' ')}`);
 
   return [kopfzeile(schritt, index),
@@ -582,6 +586,7 @@ async function start() {
     ctx.daten = await ladeDaten(ctx.filiale.id);
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
+    begruesse();
   } catch (e) {
     leere(app, h('div', { class: 'fehler' }, h('h2', {}, 'Die Preisliste konnte nicht geladen werden.'), h('p', {}, String(e.message ?? e))));
   }

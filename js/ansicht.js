@@ -3,7 +3,7 @@
 import { h, leere } from './dom.js';
 
 const SCHLUESSEL = 'zms:ansicht';
-const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true };
+const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true };
 
 const MODUS = [['auto', 'Automatisch (wie Gerät)'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
 const SCHRIFT = [['normal', 'Normal'], ['gross', 'Groß'], ['sehr-gross', 'Sehr groß']];
@@ -42,6 +42,9 @@ export function sprich(text, erzwingen = false) {
     window.speechSynthesis.speak(u);
   } catch { /* Vorlesen nicht verfügbar */ }
 }
+
+/** Begrüßung und Nachrichten bei schönen Funden. */
+export const freudeAn = () => einstellungen.freude;
 
 // ---------- Haptik ----------
 // Android: Vibrations-Schnittstelle des Browsers.
@@ -119,7 +122,8 @@ export function initAnsicht(knopf) {
           setze('vorlesen', v);
           if (v) sprich('Vorlesen ist eingeschaltet.');
         }),
-        schalter('Weniger Bewegung', 'Schaltet Animationen ab.', einstellungen.ruhig, (v) => setze('ruhig', v)),
+        schalter('Begrüßung und schöne Funde', 'Ein kurzes Hallo beim ersten Start am Tag und eine Nachricht bei Premium- und Luxusmarken.', einstellungen.freude, (v) => setze('freude', v)),
+        schalter('Weniger Bewegung', 'Schaltet Animationen ab, auch das Konfetti.', einstellungen.ruhig, (v) => setze('ruhig', v)),
         schalter('Haptik', haptikVerfuegbar
           ? 'Sanftes Antippen-Gefühl bei jedem Knopf und wenn der Preis erscheint.'
           : 'Auf diesem Gerät nicht verfügbar (nur Handy und Tablet).', einstellungen.haptik, (v) => setze('haptik', v)),
