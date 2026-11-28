@@ -375,12 +375,12 @@ function renderErgebnis(schritt) {
     s.gefeiert = key;
     u.feiereFund(s.marke.absprache ? 'luxus' : 'premium', s.marke.name);
   }
-  u.sprich(`Preis: ${preisText.replace('–', 'bis')}. ${r.hinweise.join(' ')}`);
+  u.sprich(`${ansage(preisText)}. ${r.hinweise.join(' ')}`);
   return [kopf(schritt, () => gehe('material')),
     h('div', { class: 'ergebnis' },
       vorlesbar(h('div', { class: 'preis-karte', role: 'status' },
         h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : 'ohne Marke'}`),
-        h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText)), () => `Preis: ${preisText.replace('–', 'bis')}`),
+        h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText)), () => ansage(preisText)),
       h('div', { class: 'rechenweg' },
         h('h3', {}, 'So kommt der Preis zustande'),
         h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),
@@ -389,6 +389,9 @@ function renderErgebnis(schritt) {
         s.marke?.absprache && u.lensHilfe())),
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
+
+// Preis zum Vorlesen: nur der Betrag, ohne „Preis“ und ohne „,00“ (also „20 €“, „12,50 €“).
+const ansage = (text) => text.replace(/,00(?=\D|$)/g, '').replace('–', 'bis');
 
 // Preis-Karte antippen: der Preis wird einmal vorgelesen, auch wenn „Vorlesen“ aus ist.
 function vorlesbar(karte, text) {
@@ -438,7 +441,7 @@ function renderNeuware(schritt, lens) {
       h('label', { class: 'neupreis-label', for: 'ordner-neupreis' }, 'Neupreis in Euro'),
       h('div', { class: 'neupreis-zeile' }, h('div', { class: 'feld-mit-x' }, feld, leeren), h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
       vorlesbar(h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'preis-label' }, 'Preis'), preis, weg),
-        () => (s.neupreis > 0 ? `Preis: ${euro(neuwarePreis(daten, s.neupreis).preis)}` : 'Bitte zuerst den Neupreis eintragen.'))),
+        () => (s.neupreis > 0 ? ansage(euro(neuwarePreis(daten, s.neupreis).preis)) : 'Bitte zuerst den Neupreis eintragen.'))),
     h('details', { class: 'hilfe ordner-tabelle' },
       h('summary', {}, 'Tabelle aus dem Ordner (Neuware, 1/3 vom Neupreis)'),
       h('table', { class: 'tabelle' }, h('tbody', {}, daten.neuware.map(([np, p]) => h('tr', {}, h('td', {}, euro(np)), h('td', {}, euro(p))))))),
