@@ -744,3 +744,12 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .preis-vorlesbar { cursor: pointer; }
 .preis-vorlesbar:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .preis-vorlesen { margin: 8px 0 0; font-size: 14px; color: var(--auf-dunkel-leise); }
+
+/* Handy (hoch und quer): Kopf und Schrittleiste scrollen mit weg, damit mehr Platz für die Liste bleibt.
+   Ganz oben sind sie wieder da. Die Buchstaben-Zeilen kleben dann direkt am oberen Rand. */
+@media (max-width: 699px), (max-height: 520px) {
+  .kopf, .uebersicht { position: static; }
+  .marken-ergebnisse { scroll-margin-top: 8px; }
+  /* Als App auf dem Home-Bildschirm nicht unter die Statusleiste rutschen. */
+  .ordner-buchstabe { top: calc(var(--klebe-oben, 0px) + env(safe-area-inset-top, 0px)); }
+}

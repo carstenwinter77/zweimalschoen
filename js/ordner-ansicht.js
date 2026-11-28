@@ -188,7 +188,8 @@ function klebeOben() {
   const leiste = document.querySelector('.ordner .uebersicht');
   const buehne = document.querySelector('.ordner .buehne');
   if (!kopf || !buehne) return;
-  let oben = kopf.offsetHeight;
+  // Auf dem Handy scrollt der Kopf mit weg: dann kleben die Buchstaben ganz oben.
+  let oben = getComputedStyle(kopf).position === 'sticky' ? kopf.offsetHeight : 0;
   if (leiste && getComputedStyle(leiste).position === 'sticky' && leiste.offsetWidth >= buehne.offsetWidth * 0.8) {
     oben = Math.max(oben, (parseFloat(getComputedStyle(leiste).top) || 0) + leiste.offsetHeight);
   }
