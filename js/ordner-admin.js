@@ -5,6 +5,7 @@ import { h, leere } from './dom.js';
 import { slug, zahl } from './csv.js';
 import { buchstabe } from './pricing.js';
 import { download } from './store.js';
+import { bereichsName } from './ordner-ansicht.js';
 
 let tab = 'teile';
 let bereich = 'teile';
@@ -141,7 +142,7 @@ function teileTab(d, speichern, neuZeichnen) {
     h('div', { class: 'segmente ordner-bereiche', role: 'group', 'aria-label': 'Liste' }, d.bereiche.map((b) => h('button', {
       type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
       onclick: () => { bereich = b.id; neuZeichnen(); },
-    }, b.name))),
+    }, bereichsName(b.name)))),
     h('form', { class: 'zeile-neu', onsubmit: (e) => {
       e.preventDefault();
       const name = neuName.value.trim();

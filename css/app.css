@@ -672,6 +672,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   flex: 1 1 110px; min-height: 46px; padding: 6px 12px; border-radius: 12px;
   border: var(--rand-breite) solid var(--beere-rand); background: var(--flaeche); color: var(--text);
 }
+.segment-zeile { display: block; white-space: nowrap; }
 .segment-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
 /* Buchstaben-Zeilen wie in der Markenliste der Preispflege: kleben beim Scrollen oben */
 .ordner-gruppe { margin-top: 14px; }

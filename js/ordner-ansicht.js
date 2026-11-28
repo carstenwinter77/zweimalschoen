@@ -41,6 +41,11 @@ export function setzeOrdnerZurueck() {
 
 // Nach „/“ darf die Zeile umbrechen, sonst ragen lange Namen wie „Damenkostüm/Jackenkleid“ aus dem Kasten.
 const umbruch = (text) => text.replace(/\//g, '/\u200B');
+// „Kategorie A–Z“ zweizeilig, damit „A–Z“ nie auseinandergerissen wird.
+export const bereichsName = (name) => {
+  const m = name.match(/^(.*\S)\s+(A–Z)$/);
+  return m ? [h('span', { class: 'segment-zeile' }, m[1]), h('span', { class: 'segment-zeile' }, m[2])] : name;
+};
 const euro = (z) => `${z.toFixed(2).replace('.', ',')} €`;
 const markenBadge = (m) => (m.absprache ? 'A' : `+${spanne(m.aufschlag.von, m.aufschlag.bis, m.aufschlag.ab).replace(' €', '')} €`);
 
@@ -182,7 +187,7 @@ function renderTeil(schritt) {
     daten.bereiche.map((b) => h('button', {
       type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
       onclick: () => { bereich = b.id; teilSuche = ''; u.render(); },
-    }, b.name)));
+    }, bereichsName(b.name))));
   zeichne();
   return [kopf(schritt),
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
