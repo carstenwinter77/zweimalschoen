@@ -26,6 +26,223 @@
    "name": "Textil"
   }
  ],
+ "oberkategorien": [
+  {
+   "id": "jacken",
+   "name": "Jacken & Mäntel",
+   "teile": [
+    "jacke-dunn-sommer",
+    "jacke-fruhjahr-herbst-ubergang",
+    "jacke-winter-dick",
+    "jacke-fleece",
+    "jacke-softshell-dunn",
+    "jacke-softshell-mit-fleece",
+    "jeansjacke",
+    "regenjacke-dunn",
+    "jacke-outdoor-funktion",
+    "lederjacke-echt",
+    "lederjacke-kunst",
+    "ledermantel-jacke-lang-echt",
+    "ledermantel-jacke-kunst",
+    "mantel-dunn-fruhjahr-sommer",
+    "mantel-dick-winter-ubergang",
+    "sportjacke-trainingsjacke",
+    "weste-dick-daune",
+    "strickjacke-pullover-dunn",
+    "strickjacke-pullover-dick",
+    "sweatshirt-jacke",
+    "sweatshirt-jacke-m-kapuze",
+    "blazer-jackett"
+   ]
+  },
+  {
+   "id": "oberteile",
+   "name": "Blusen, Hemden & Shirts",
+   "teile": [
+    "bluse-kurzarm",
+    "bluse-langarm",
+    "bluse-tunika-langform",
+    "hemd-kurzarm",
+    "hemd-langarm",
+    "t-shirt-basic",
+    "t-shirt-bunt-print-pailletten",
+    "t-shirt-langarm-polohemd",
+    "top-basic",
+    "top-bunt-print-pailletten",
+    "corsage",
+    "sportshirt-baumwolle",
+    "sportshirt-funktion"
+   ]
+  },
+  {
+   "id": "strick",
+   "name": "Pullover, Strick & Sweat",
+   "teile": [
+    "strickjacke-pullover-dunn",
+    "strickjacke-pullover-dick",
+    "strickweste-pullunder",
+    "strick-langform",
+    "sweatshirt-jacke",
+    "sweatshirt-jacke-m-kapuze",
+    "blazer-jersey-strick",
+    "kleid-strick-jersey"
+   ]
+  },
+  {
+   "id": "hosen",
+   "name": "Hosen",
+   "teile": [
+    "hose-shorts",
+    "hose-bermuda",
+    "hose-3-4",
+    "hose-jeans-lang-und-7-8",
+    "hose-ski",
+    "hose-outdoor",
+    "lederhose-echt",
+    "lederhose-kunst",
+    "leggins-unterzieh",
+    "leggins-sport",
+    "sporthose-kurz",
+    "sporthose-3-4-oder-7-8",
+    "sporthose-lang",
+    "umstandshose",
+    "jumpsuit-overall"
+   ]
+  },
+  {
+   "id": "kleider",
+   "name": "Kleider & Röcke",
+   "teile": [
+    "kleid-schlicht-einfach",
+    "kleid-ungefuttert",
+    "kleid-gefuttert",
+    "kleid-festlich",
+    "kleid-strick-jersey",
+    "rock-kurz",
+    "rock-mittel-oder-lang",
+    "lederrock",
+    "dirndl-zweiteilig",
+    "dirndl-dreiteilig",
+    "jumpsuit-overall",
+    "damenkostum-jackenkleid-2-teile",
+    "kostum-zweiteilig"
+   ]
+  },
+  {
+   "id": "anzuege",
+   "name": "Anzüge, Kostüme & Blazer",
+   "teile": [
+    "anzug-hosenanzug-2-teile",
+    "anzug-hosenanzug-3-teile",
+    "damenkostum-jackenkleid-2-teile",
+    "kostum-zweiteilig",
+    "blazer-jackett",
+    "blazer-jersey-strick",
+    "weste-dunn",
+    "weste-leder",
+    "krawatte"
+   ]
+  },
+  {
+   "id": "leder",
+   "name": "Leder",
+   "teile": [
+    "lederjacke-echt",
+    "lederjacke-kunst",
+    "ledermantel-jacke-lang-echt",
+    "ledermantel-jacke-kunst",
+    "lederhose-echt",
+    "lederhose-kunst",
+    "lederrock",
+    "weste-leder",
+    "handschuhe-leder",
+    "gurtel-marke-leder"
+   ]
+  },
+  {
+   "id": "sport",
+   "name": "Sport & Outdoor",
+   "teile": [
+    "sporthose-kurz",
+    "sporthose-3-4-oder-7-8",
+    "sporthose-lang",
+    "sportjacke-trainingsjacke",
+    "sportshirt-baumwolle",
+    "sportshirt-funktion",
+    "leggins-sport",
+    "hose-ski",
+    "hose-outdoor",
+    "jacke-outdoor-funktion",
+    "jacke-softshell-dunn",
+    "jacke-softshell-mit-fleece",
+    "jacke-fleece",
+    "regenjacke-dunn"
+   ]
+  },
+  {
+   "id": "waesche",
+   "name": "Wäsche & Nachtwäsche",
+   "teile": [
+    "bh-einfach",
+    "bh-spitze",
+    "unterhemd-einfach",
+    "unterhemd-seide-spitze",
+    "unterhose-slip",
+    "corsage",
+    "nachthemd-kurz",
+    "nachthemd-lang",
+    "neglige",
+    "schlafanzug-kurz",
+    "schlafanzug-lang",
+    "bademantel-lang",
+    "bademantel-kurz",
+    "leggins-unterzieh",
+    "strumpfhose-dunn-neuwertig",
+    "strumpfhose-dick-neuwertig",
+    "kniestrumpfe-paar",
+    "socken-strumpfe-paar"
+   ]
+  },
+  {
+   "id": "bademode",
+   "name": "Bademode",
+   "teile": [
+    "badeanzug-tankini",
+    "badehose",
+    "bikini",
+    "bikinihose-oberteil-einzeln",
+    "bademantel-lang",
+    "bademantel-kurz"
+   ]
+  },
+  {
+   "id": "accessoires",
+   "name": "Accessoires",
+   "teile": [
+    "gurtel-marke-leder",
+    "gurtel-schmal",
+    "gurtel-breit",
+    "handschuhe-wolle-etc",
+    "handschuhe-leder",
+    "mutze-woll-u-a",
+    "krawatte",
+    "tuch-schal-dunn",
+    "tuch-schal-dick",
+    "tuch-schal-seide-cashmere"
+   ]
+  },
+  {
+   "id": "struempfe",
+   "name": "Socken & Strümpfe",
+   "teile": [
+    "socken-strumpfe-paar",
+    "kniestrumpfe-paar",
+    "strumpfhose-dunn-neuwertig",
+    "strumpfhose-dick-neuwertig",
+    "leggins-unterzieh"
+   ]
+  }
+ ],
  "teile": [
   {
    "id": "anzug-hosenanzug-2-teile",

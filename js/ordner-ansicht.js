@@ -14,6 +14,8 @@ function neu() {
 }
 let teilSuche = '';
 let bereich = 'teile';
+// Gewählte Oberkategorie in „Kategorie A–Z“: null = Übersicht, 'alle' = ganze Liste A–Z, sonst die id.
+let ober = null;
 let markenSuche = '';
 
 export async function ladeOrdner(filialeId) {
@@ -37,6 +39,7 @@ export function setzeOrdnerZurueck() {
   s = neu();
   teilSuche = '';
   markenSuche = '';
+  ober = null;
 }
 
 // Nach „/“ darf die Zeile umbrechen, sonst ragen lange Namen wie „Damenkostüm/Jackenkleid“ aus dem Kasten.
@@ -178,11 +181,42 @@ function renderTeil(schritt) {
           : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Bei besonderen Teilen den Preis bitte nach fachkundiger Beurteilung festlegen.'));
       return;
     }
+    const oberliste = bereich === 'teile' ? (daten.oberkategorien ?? []) : [];
+    const zurUebersicht = () => h('button', { type: 'button', class: 'knopf knopf-leise ober-zurueck', onclick: () => waehleOber(null) }, '‹ Alle Kategorien');
+    if (oberliste.length && !ober) {
+      // Stufe 1: Oberkategorien. Ein Kleidungsstück darf in mehreren stecken.
+      leere(ergebnis,
+        h('div', { class: 'kacheln ordner-ober' }, [...oberliste].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((o) => u.kachel({
+          titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, unter: `${o.teile.length} Kleidungsstücke`, onclick: () => waehleOber(o.id) }))),
+        h('div', { class: 'kacheln kacheln-schnell ordner-alle' },
+          u.kachel({ titel: 'Alle Kleidungsstücke A–Z', unter: `${teile.length} Stück, ganze Liste`, icon: '🔤', klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
+      return;
+    }
+    const gewaehlt = oberliste.find((o) => o.id === ober);
+    if (gewaehlt) {
+      // Stufe 2: die Kleidungsstücke dieser Oberkategorie, alphabetisch.
+      const liste = gewaehlt.teile.map((id) => daten.teile.find((t) => t.id === id)).filter(Boolean)
+        .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      leere(ergebnis,
+        zurUebersicht(),
+        h('section', { class: 'ordner-gruppe', 'aria-label': gewaehlt.name },
+          h('h3', { class: 'ordner-buchstabe' }, gewaehlt.name),
+          h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile))));
+      requestAnimationFrame(klebeOben);
+      return;
+    }
     leere(ergebnis,
+      oberliste.length > 0 && zurUebersicht(),
       sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Teile mit ${b}` : null },
         b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b),
         h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))));
     requestAnimationFrame(klebeOben);
+  };
+  const waehleOber = (id) => {
+    ober = id;
+    u.render();
+    // Nach dem Wechsel die Liste oben zeigen, nicht irgendwo mitten drin.
+    requestAnimationFrame(() => document.querySelector('.ordner-teile')?.scrollIntoView({ block: 'start' }));
   };
   const suche = h('input', {
     type: 'search', class: 'suchfeld', placeholder: 'Kategorie suchen, z. B. Bluse', value: teilSuche, 'aria-label': 'Kategorie suchen',
@@ -192,7 +226,7 @@ function renderTeil(schritt) {
   const reiter = h('div', { class: 'segmente ordner-bereiche', role: 'group', 'aria-label': 'Liste' },
     daten.bereiche.map((b) => h('button', {
       type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
-      onclick: () => { bereich = b.id; teilSuche = ''; u.render(); },
+      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; u.render(); },
     }, bereichsName(b.name))));
   zeichne();
   return [kopf(schritt),
@@ -202,7 +236,7 @@ function renderTeil(schritt) {
     // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
     reiter,
     bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
-    buchstaben.length > 1 && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
+    buchstaben.length > 1 && (bereich !== 'teile' || ober === 'alle' || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
       buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
     mitX(suche, () => { teilSuche = ''; zeichne(); suche.focus(); }),
     ergebnis];

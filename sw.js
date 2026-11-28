@@ -1,6 +1,6 @@
 // Service Worker: macht den Preisfinder offline nutzbar.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'v43';
+const VERSION = 'v44';
 const CACHE = `preisfinder-${VERSION}`;
 const DATEIEN = [
   './',
@@ -27,6 +27,18 @@ const DATEIEN = [
   'icons/logo.png',
   'icons/logo-hell.png',
   'icons/rock.svg',
+  'icons/ordner/ober-jacken.svg',
+  'icons/ordner/ober-oberteile.svg',
+  'icons/ordner/ober-strick.svg',
+  'icons/ordner/ober-hosen.svg',
+  'icons/ordner/ober-kleider.svg',
+  'icons/ordner/ober-anzuege.svg',
+  'icons/ordner/ober-leder.svg',
+  'icons/ordner/ober-sport.svg',
+  'icons/ordner/ober-waesche.svg',
+  'icons/ordner/ober-bademode.svg',
+  'icons/ordner/ober-accessoires.svg',
+  'icons/ordner/ober-struempfe.svg',
   'icons/ordner/anzug-hosenanzug-2-teile.svg',
   'icons/ordner/anzug-hosenanzug-3-teile.svg',
   'icons/ordner/damenkostum-jackenkleid-2-teile.svg',

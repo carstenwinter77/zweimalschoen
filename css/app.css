@@ -673,6 +673,16 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 /* Bewährte Methode */
 .ordner-schnell { margin-bottom: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ordner-bereiche { margin: 12px 0 4px; }
+/* Oberkategorien: größere Kacheln mit Bild, darunter „Alle A–Z“ */
+.ordner-ober { --kachel-hoehe: 132px; }
+.ordner-ober .kachel-bild { width: 2.1em; height: 2.1em; }
+.ordner-alle { grid-template-columns: 1fr; margin-top: 12px; }
+.ordner-alle .kachel-unter { display: block; }
+.ordner-teile { scroll-margin-top: calc(var(--klebe-oben, 80px) + 8px); }
+.ober-zurueck { margin: 4px 0 12px; }
+.such-mit-x + .ordner-teile, .such-mit-x + .marken-ergebnisse { margin-top: 12px; }
+/* Namen der Oberkategorien nicht mitten im Wort trennen („Kos-tüme“) */
+.ordner-ober .kachel-titel { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; }
 .ordner-kein-material {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin: 0 0 10px; padding: 12px 18px;
   border: 0; border-radius: var(--radius); background: var(--akzent); color: var(--auf-dunkel); text-align: left; cursor: pointer;

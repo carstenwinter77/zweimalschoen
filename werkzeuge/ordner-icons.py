@@ -412,6 +412,7 @@ def svg(titel, inhalt, zeichen=None, vintage=False):
         zeichen = zeichen or 'uhr'
     if zeichen:
         inhalt += abzeichen(zeichen)
+    titel = titel.replace('&', '&amp;').replace('<', '&lt;')
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>{titel}</title>{inhalt}</svg>\n'
 
 
@@ -553,6 +554,31 @@ VINTAGE = {
 }
 
 
+# Oberkategorien: zwei typische Kleidungsstücke versetzt übereinander, damit sich kein Bild wiederholt.
+OBER = {
+    'jacken': ('mantel-dunn-fruhjahr-sommer', 'jacke-winter-dick'),
+    'oberteile': ('bluse-langarm', 't-shirt-basic'),
+    'strick': ('sweatshirt-jacke-m-kapuze', 'strickjacke-pullover-dick'),
+    'hosen': ('hose-jeans-lang-und-7-8', 'hose-shorts'),
+    'kleider': ('kleid-festlich', 'rock-kurz'),
+    'anzuege': ('blazer-jackett', 'anzug-hosenanzug-2-teile'),
+    'leder': ('lederrock', 'lederjacke-echt'),
+    'sport': ('sporthose-kurz', 'sportshirt-funktion'),
+    'waesche': ('schlafanzug-lang', 'bh-spitze'),
+    'bademode': ('badehose', 'bikini'),
+    'accessoires': ('gurtel-breit', 'mutze-woll-u-a'),
+    'struempfe': ('strumpfhose-dick-neuwertig', 'socken-strumpfe-paar'),
+}
+
+
+def ober_svg(name, hinten, vorne):
+    a = BILDER[hinten][0]
+    b = BILDER[vorne][0]
+    inhalt = (f'<svg x="0" y="0" width="42" height="42" viewBox="0 0 64 64">{a}</svg>'
+              f'<svg x="22" y="22" width="42" height="42" viewBox="0 0 64 64">{b}</svg>')
+    return svg(name, inhalt)
+
+
 def main():
     daten = json.loads((WURZEL / 'data' / 'ordner' / 'hildesheim.json').read_text())
     ZIEL.mkdir(parents=True, exist_ok=True)
@@ -576,6 +602,15 @@ def main():
         (ZIEL / f'{tid}.svg').write_text(text)
     if fehlend:
         raise SystemExit(f'Ohne Bild: {fehlend}')
+    for o in daten.get('oberkategorien', []):
+        if o['id'] not in OBER:
+            raise SystemExit(f'Oberkategorie ohne Bild: {o["id"]}')
+        text = ober_svg(o['name'], *OBER[o['id']])
+        schluessel = hashlib.sha1(re.sub(r'<title>.*?</title>', '', text).encode()).hexdigest()
+        if schluessel in gesehen:
+            raise SystemExit(f'Doppeltes Bild: ober-{o["id"]} und {gesehen[schluessel]}')
+        gesehen[schluessel] = 'ober-' + o['id']
+        (ZIEL / f'ober-{o["id"]}.svg').write_text(text)
     print(f'{len(gesehen)} Bilder geschrieben, keins doppelt.')
 
 
