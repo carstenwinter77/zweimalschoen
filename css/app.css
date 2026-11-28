@@ -27,7 +27,33 @@
   --kachel-hoehe: 104px;
   --kopf-hoehe: 72px;
   --schrift: 'Fira Sans', 'Helvetica Neue', Arial, sans-serif;
+  --auf-dunkel: #ffffff;       /* Text auf Pflaume/Beere */
+  --auf-dunkel-leise: #f0d9e7;
+  --rand-breite: 2px;
+  --zoom: 1;
 }
+
+/* ---------- Ansicht: Schriftgröße und Kontrast ---------- */
+:root[data-schrift='gross'] { --zoom: 1.2; }
+:root[data-schrift='sehr-gross'] { --zoom: 1.45; }
+body { zoom: var(--zoom); }
+
+:root[data-kontrast='hell'] {
+  --pflaume: #2a001c; --beere: #5c0a44; --beere-hell: #f1dcea; --beere-rand: #1a1a1a;
+  --text: #000000; --text-leise: #1f1f1f; --hintergrund: #ffffff; --flaeche: #ffffff;
+  --warn-bg: #fff1c2; --rand-breite: 3px; --gold: #e0a000;
+}
+:root[data-kontrast='dunkel'] {
+  color-scheme: dark;
+  --pflaume: #ffd9f0; --beere: #ffaee0; --beere-hell: #3a1030; --beere-rand: #f5f5f5;
+  --text: #ffffff; --text-leise: #e8e8e8; --hintergrund: #000000; --flaeche: #0d0d0d;
+  --warn-bg: #3d2f00; --rand-breite: 3px; --auf-dunkel: #000000; --auf-dunkel-leise: #2a001c;
+  --gold: #ffd34d; --ok: #7dffa8;
+}
+:root[data-kontrast='dunkel'] .hinweisband, :root[data-kontrast='dunkel'] .warnung { color: #fff1c2; border-color: #ffd34d; }
+:root[data-kontrast='hell'] .kachel-unter, :root[data-kontrast='dunkel'] .kachel-unter { font-weight: 400; }
+:root[data-kontrast] :focus-visible { outline-width: 4px !important; }
+.ruhig * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -41,7 +67,7 @@ body {
   color: var(--text);
   background: var(--hintergrund);
   -webkit-tap-highlight-color: transparent;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--zoom));
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 button, input, select { font: inherit; color: inherit; }
@@ -56,6 +82,7 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
   min-height: var(--kopf-hoehe);
   padding: 8px var(--abstand);
   background: var(--flaeche);
+  color: var(--text);
   border-bottom: 4px solid var(--pflaume);
 }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
@@ -69,7 +96,9 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
   color: var(--pflaume); text-decoration: none;
 }
 .admin-link:hover, .admin-link:focus-visible { background: var(--beere-hell); }
-body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
+body.admin-modus .admin-zahnrad { background: var(--pflaume); color: var(--auf-dunkel); }
+.admin-zahnrad { margin-left: 0; }
+.ansicht-knopf { border: 0; background: none; font-size: 22px; font-weight: 600; cursor: pointer; }
 
 /* ---------- Grundgerüst ---------- */
 .inhalt { max-width: 1320px; margin: 0 auto; padding: var(--abstand); }
@@ -107,13 +136,13 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
   background: var(--beere-hell); color: var(--beere); font-weight: 400; font-size: 15px;
 }
-.schritt-chip.fertig .nr { background: var(--beere); color: #fff; }
-.schritt-chip.aktiv button { border-color: var(--pflaume); background: var(--pflaume); color: #fff; }
-.schritt-chip.aktiv .nr { background: #fff; color: var(--pflaume); }
+.schritt-chip.fertig .nr { background: var(--beere); color: var(--auf-dunkel); }
+.schritt-chip.aktiv button { border-color: var(--pflaume); background: var(--pflaume); color: var(--auf-dunkel); }
+.schritt-chip.aktiv .nr { background: var(--auf-dunkel); color: var(--pflaume); }
 .chip-text { display: flex; flex-direction: column; line-height: 1.15; }
 .chip-label { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
 .chip-wert { font-size: 14px; font-weight: 400; color: var(--beere); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
-.schritt-chip.aktiv .chip-wert { color: #f3d6e7; }
+.schritt-chip.aktiv .chip-wert { color: var(--auf-dunkel-leise); }
 .neu-knopf { flex-shrink: 0; }
 
 /* ---------- Schritt-Bühne ---------- */
@@ -138,7 +167,7 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-height: var(--kachel-hoehe); padding: 14px 12px;
-  background: var(--flaeche); border: 2px solid var(--beere-rand); border-radius: var(--radius);
+  background: var(--flaeche); border: var(--rand-breite) solid var(--beere-rand); border-radius: var(--radius);
   text-align: center; transition: transform .08s, border-color .15s, background .15s;
 }
 .kachel:hover { border-color: var(--beere); }
@@ -163,7 +192,9 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
 .stufe-gehoben { --stufe: var(--beere); }
 .stufe-premium { --stufe: var(--gold-dunkel); }
 .badge[class*='stufe-'] { background: var(--stufe); color: #fff; }
-.badge.stufe-premium { background: var(--gold); color: var(--pflaume); }
+.stufe-luxus { --stufe: #1a1a1a; }
+.badge.stufe-premium { background: var(--gold); color: #2a001c; }
+.badge.stufe-luxus { background: #1a1a1a; color: #ffd34d; box-shadow: inset 0 0 0 1px #ffd34d; }
 .badge.stufe-faktor { background: var(--beere-hell); color: var(--beere); }
 .kachel-stufe { border-left: 8px solid var(--stufe); }
 
@@ -173,6 +204,57 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
   background: var(--flaeche); font-size: 20px; outline: none;
 }
 .suchfeld:focus { border-color: var(--beere); }
+
+/* ---------- Markenauswahl A–Z ---------- */
+.abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin-top: 12px; }
+.abc-knopf {
+  min-height: 48px; border-radius: 10px; border: var(--rand-breite) solid var(--beere-rand);
+  background: var(--flaeche); color: var(--pflaume); font-size: 20px; font-weight: 400; padding: 0;
+}
+.abc-knopf:disabled { opacity: .3; cursor: default; }
+.abc-knopf.aktiv { background: var(--pflaume); border-color: var(--pflaume); color: var(--auf-dunkel); }
+.abc-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.marken-ergebnisse { scroll-margin-top: calc(var(--kopf-hoehe) + 80px); }
+.kacheln-kompakt { --kachel-hoehe: 72px; }
+.kacheln-kompakt .kachel { padding: 8px 10px; gap: 2px; }
+.kacheln-kompakt .kachel-titel { font-size: 17px; }
+.anzahl { text-transform: none; letter-spacing: 0; }
+
+/* ---------- Ansicht-Dialog ---------- */
+.ansicht-dialog {
+  /* Der Dialog sitzt im gezoomten body: Viewport-Maße durch den Zoom teilen. */
+  width: min(560px, calc((100vw - 24px) / var(--zoom))); max-height: calc((100dvh - 24px) / var(--zoom)); overflow: auto;
+  border: var(--rand-breite) solid var(--pflaume); border-radius: calc(var(--radius) + 4px);
+  padding: 0; background: var(--flaeche); color: var(--text);
+}
+.ansicht-dialog::backdrop { background: rgba(20, 0, 14, .55); }
+.ansicht-inhalt { padding: 20px 22px 22px; display: grid; gap: 18px; }
+.ansicht-kopf { display: flex; align-items: center; justify-content: space-between; }
+.ansicht-kopf h2 { color: var(--pflaume); font-size: 24px; }
+.ansicht-kopf .loeschen { color: var(--text); }
+.ansicht-gruppe { border: 0; margin: 0; padding: 0; }
+.ansicht-gruppe legend { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); margin-bottom: 8px; padding: 0; }
+.segmente { display: flex; flex-wrap: wrap; gap: 8px; }
+.segment { flex: 1 1 120px; position: relative; }
+.segment input { position: absolute; opacity: 0; inset: 0; }
+.segment span {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 12px;
+  border: var(--rand-breite) solid var(--beere-rand); border-radius: 12px; background: var(--flaeche); cursor: pointer;
+}
+.segment input:checked + span { background: var(--pflaume); border-color: var(--pflaume); color: var(--auf-dunkel); font-weight: 400; }
+.segment input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.schalter { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+.schalter-text { display: flex; flex-direction: column; }
+.schalter-titel { font-weight: 400; }
+.schalter-unter { font-size: 15px; color: var(--text-leise); }
+.schalter input { appearance: none; width: 60px; height: 34px; border-radius: 999px; background: var(--beere-rand); position: relative; flex-shrink: 0; cursor: pointer; transition: background .15s; }
+.schalter input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--flaeche); transition: transform .15s; }
+.schalter input:checked { background: var(--beere); }
+.schalter input:checked::after { transform: translateX(26px); }
+.schalter input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.hilfe summary { cursor: pointer; font-weight: 400; color: var(--pflaume); min-height: 44px; display: flex; align-items: center; }
+.hilfe ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 16px; }
+.ansicht-inhalt .aktionen { margin-top: 0; }
 
 /* ---------- Materialanteile ---------- */
 .anteile { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
@@ -195,11 +277,11 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
 /* ---------- Ergebnis ---------- */
 .ergebnis { display: grid; gap: var(--abstand); }
 .preis-karte {
-  background: var(--pflaume); color: #fff; border-radius: calc(var(--radius) + 6px);
+  background: var(--pflaume); color: var(--auf-dunkel); border-radius: calc(var(--radius) + 6px);
   padding: clamp(20px, 4vw, 40px); text-align: center;
   container-type: inline-size;
 }
-.preis-label { margin: 0; font-size: 18px; color: #f0d9e7; }
+.preis-label { margin: 0; font-size: 18px; color: var(--auf-dunkel-leise); }
 .preis { margin: 4px 0 12px; font-size: clamp(48px, 22cqi, 120px); font-weight: 400; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .rechenweg { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 20px; }
 .rechenweg h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); margin-bottom: 10px; }
@@ -214,8 +296,8 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
   min-height: 52px; padding: 10px 22px; border-radius: 999px;
   border: 2px solid var(--beere); font-weight: 400; font-size: 18px;
 }
-.knopf-haupt { background: var(--beere); color: #fff; }
-.knopf-haupt:hover { background: var(--pflaume); border-color: var(--pflaume); }
+.knopf-haupt { background: var(--beere); color: var(--auf-dunkel); }
+.knopf-haupt:hover { background: var(--pflaume); border-color: var(--pflaume); color: var(--auf-dunkel); }
 .knopf-leise { background: var(--flaeche); color: var(--beere); }
 .knopf-leise:hover { background: var(--beere-hell); }
 .aktionen .knopf { flex: 1 1 220px; }
@@ -253,7 +335,8 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
 .zeile-neu > select { flex: 1 1 140px; width: auto; }
 .zeile-neu > .knopf { flex: 0 0 auto; }
 .faktoren { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.arten-gitter { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.arten-gitter { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+.mat-zelle input { font-size: 15px; }
 .arten-gitter .zeile-neu { margin-top: 8px; }
 .faktor-block h3 { margin-top: 0 !important; margin-bottom: 8px; }
 .faktor-block .tabelle { background: #fff; border: 1px solid var(--beere-rand); border-radius: var(--radius); overflow: hidden; }
@@ -283,6 +366,7 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
   .kacheln-breit .kachel .kachel-unter { flex-basis: 100%; order: 3; }
   .kacheln-breit .kachel .badge { margin: 0 0 0 auto; }
   .chip-wert { max-width: 11ch; }
+  :root[data-schrift='gross'] .kopf-filiale, :root[data-schrift='sehr-gross'] .kopf-text { display: none; }
   .neu-knopf { display: none; }
   .rechenweg { padding: 16px; font-size: 16px; }
 }
@@ -293,7 +377,7 @@ body.admin-modus .admin-link { background: var(--pflaume); color: #fff; }
   .uebersicht {
     margin: 0; padding: 0; flex-direction: column; align-items: stretch; gap: 12px;
     top: calc(var(--kopf-hoehe) + 4px + var(--abstand));
-    max-height: calc(100dvh - var(--kopf-hoehe) - 2 * var(--abstand)); overflow-y: auto;
+    max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 2 * var(--abstand)); overflow-y: auto;
     background: none;
   }
   .uebersicht ol { flex-direction: column; overflow: visible; }

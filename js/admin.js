@@ -132,7 +132,7 @@ function markenTab(ctx, speichern, neuZeichnen) {
 function grundpreiseTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
   return [
-    h('p', { class: 'erklaerung' }, 'Grundpreis in Euro je Art, für eine günstige Marke im Zustand „Sehr gut“. Teurere Marken und Materialien kommen als Aufschlag dazu.'),
+    h('p', { class: 'erklaerung' }, 'Grundpreis in Euro je Art, für eine günstige Marke im Zustand „Sehr gut“. Teurere Marken und Materialien kommen als Aufschlag dazu. Rechts stehen die typischen Materialien, die bei dieser Art zur Auswahl angezeigt werden (kommagetrennt, Namen wie im Tab „Aufschläge“).'),
     h('div', { class: 'arten-gitter' }, d.kategorien.map((k) => {
       const neu = h('input', { type: 'text', placeholder: 'Neue Art', 'aria-label': `Neue Art für ${k.name}` });
       const neuPreis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Grundpreis' });
@@ -142,6 +142,7 @@ function grundpreiseTab(ctx, speichern, neuZeichnen) {
           h('tbody', {}, (k.arten ?? []).map((a) => h('tr', {},
             h('td', {}, h('input', { type: 'text', value: a.name, 'aria-label': 'Art', onchange: (e) => { a.name = e.target.value.trim() || a.name; speichern(); } })),
             h('td', {}, zahlFeld(a.grundpreis, (v) => { a.grundpreis = v; speichern(); }, { 'aria-label': `Grundpreis ${a.name}` })),
+            h('td', { class: 'mat-zelle' }, materialFeld(d, a, speichern)),
             h('td', {}, h('button', { type: 'button', class: 'loeschen', 'aria-label': `${a.name} löschen`, disabled: k.arten.length <= 1, onclick: () => {
               k.arten = k.arten.filter((x) => x !== a); speichern(); neuZeichnen();
             } }, '✕')))))),
@@ -157,6 +158,23 @@ function grundpreiseTab(ctx, speichern, neuZeichnen) {
     })),
     rundungsInfo(d),
   ];
+}
+
+/** Kommagetrennte Liste der typischen Materialien einer Art, z. B. "Wolle, Kaschmir". */
+function materialFeld(d, art, speichern) {
+  const text = (art.materialien ?? []).map((id) => d.materialien.find((m) => m.id === id)?.name ?? id).join(', ');
+  return h('input', {
+    type: 'text', value: text, placeholder: 'keine (Schritt entfällt)', 'aria-label': `Typische Materialien ${art.name}`,
+    title: 'Typische Materialien, kommagetrennt. Leer lassen, wenn es keine Aufschlag-Materialien gibt.',
+    onchange: (e) => {
+      const namen = e.target.value.split(',').map((x) => x.trim()).filter(Boolean);
+      const ids = namen.map((n) => d.materialien.find((m) => m.name.toLowerCase() === n.toLowerCase() || m.id === n.toLowerCase())?.id);
+      if (ids.some((x) => !x)) { e.target.classList.add('ungueltig'); return; }
+      e.target.classList.remove('ungueltig');
+      art.materialien = ids;
+      speichern();
+    },
+  });
 }
 
 function rundungsInfo(d) {

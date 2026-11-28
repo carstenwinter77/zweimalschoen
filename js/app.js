@@ -1,5 +1,6 @@
 import { h, leere } from './dom.js';
-import { anteilSumme, berechnePreis, formatAufschlag, formatEuro, formatFaktor, materialAufschlag, produkteFuer, stufeFuer, sucheMarken } from './pricing.js';
+import { anteilSumme, berechnePreis, buchstabe, formatAufschlag, formatEuro, formatFaktor, materialAufschlag, materialienFuer, produkteFuer, sucheMarken } from './pricing.js';
+import { initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen } from './store.js';
 import { zeigeAdmin } from './admin.js';
 
@@ -18,6 +19,7 @@ let sel = neueAuswahl();
 let aktuell = 'kategorie';
 let suchtext = '';
 let stufenAuswahlOffen = false;
+let aktiverBuchstabe = null;
 
 function neueAuswahl() {
   return { kategorie: null, art: null, markeGesetzt: false, marke: null, stufe: null, produktGesetzt: false, produkt: null, materialien: {}, materialGesetzt: false, zustand: null };
@@ -35,7 +37,7 @@ function schritte() {
   if (sel.markeGesetzt && produkteFuer(d, sel.marke, sel.kategorie).length) {
     liste.push({ id: 'produkt', titel: 'Welches Modell?', kurz: 'Modell', fertig: sel.produktGesetzt, wert: sel.produkt ? byId(d.produkte, sel.produkt)?.name : 'Anderes Modell' });
   }
-  if (!sel.produkt) {
+  if (!sel.produkt && (!sel.art || materialienFuer(d, sel.kategorie, sel.art).length)) {
     liste.push({ id: 'material', titel: 'Welches Material?', kurz: 'Material', fertig: sel.materialGesetzt, wert: materialText() });
   }
   liste.push({ id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name });
@@ -69,10 +71,14 @@ function weiter() {
 
 function gehe(schritt) {
   aktuell = schritt;
-  if (schritt === 'marke') { suchtext = ''; stufenAuswahlOffen = false; }
+  if (schritt === 'marke') { suchtext = ''; stufenAuswahlOffen = false; aktiverBuchstabe = null; }
   render();
   document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
   window.scrollTo({ top: 0 });
+  if (schritt !== 'ergebnis') {
+    const s = schritte().find((x) => x.id === schritt);
+    if (s) sprich(schritt === 'art' ? `Welche Art ${byId(ctx.daten.kategorien, sel.kategorie)?.name}?` : s.titel);
+  }
 }
 
 function neuesTeil() {
@@ -136,7 +142,7 @@ function renderSchritt(schritt, index) {
         h('div', { class: 'kacheln' }, d.kategorien.map((k) => kachel({
           titel: k.name, icon: k.icon, aktiv: sel.kategorie === k.id,
           onclick: () => {
-            if (sel.kategorie !== k.id) { sel.art = null; sel.produktGesetzt = false; sel.produkt = null; }
+            if (sel.kategorie !== k.id) { sel.art = null; sel.produktGesetzt = false; sel.produkt = null; sel.materialien = {}; sel.materialGesetzt = false; }
             sel.kategorie = k.id; weiter();
           },
         })))];
@@ -145,7 +151,10 @@ function renderSchritt(schritt, index) {
       return [kopfzeile({ ...schritt, titel: `Welche Art ${kat.name}?` }, index),
         h('div', { class: 'kacheln' }, (kat.arten ?? []).map((a) => kachel({
           titel: a.name, unter: `Grundpreis ${formatEuro(a.grundpreis)}`, aktiv: sel.art === a.id,
-          onclick: () => { sel.art = a.id; weiter(); },
+          onclick: () => {
+            if (sel.art !== a.id) { sel.materialien = {}; sel.materialGesetzt = false; }
+            sel.art = a.id; weiter();
+          },
         })))];
     }
     case 'marke':
@@ -191,21 +200,43 @@ function renderMarke(schritt, index) {
   };
 
   const ergebnisse = h('div', { class: 'marken-ergebnisse' });
+  const vorhanden = new Set(d.marken.map((m) => buchstabe(m.name)));
+  const leiste = h('div', { class: 'abc', role: 'group', 'aria-label': 'Marken nach Anfangsbuchstabe' });
+  const zeichneLeiste = () => leere(leiste, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map((b) => h('button', {
+    type: 'button', class: `abc-knopf${aktiverBuchstabe === b ? ' aktiv' : ''}`, disabled: !vorhanden.has(b),
+    'aria-pressed': String(aktiverBuchstabe === b), 'aria-label': b === '#' ? 'Marken mit Ziffer oder Zeichen' : `Marken mit ${b}`,
+    onclick: () => {
+      aktiverBuchstabe = aktiverBuchstabe === b ? null : b;
+      suchtext = ''; suche.value = '';
+      zeichneLeiste(); zeichneErgebnisse();
+      if (aktiverBuchstabe) sprich(`Marken mit ${b}`);
+      // Nur scrollen, wenn die Liste sonst unterhalb des sichtbaren Bereichs beginnt (z. B. auf dem Handy).
+      if (ergebnisse.getBoundingClientRect().top > window.innerHeight * 0.6) ergebnisse.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    },
+  }, b)));
+
   const zeichneErgebnisse = () => {
-    const treffer = suchtext ? sucheMarken(d.marken, suchtext) : d.marken.filter((m) => m.haeufig);
+    let titel;
+    let treffer;
+    if (suchtext) { titel = `Treffer für „${suchtext}“`; treffer = sucheMarken(d.marken, suchtext); }
+    else if (aktiverBuchstabe) {
+      titel = aktiverBuchstabe === '#' ? 'Marken mit Ziffer oder Zeichen' : `Marken mit ${aktiverBuchstabe}`;
+      treffer = d.marken.filter((m) => buchstabe(m.name) === aktiverBuchstabe).sort((x, y) => x.name.localeCompare(y.name, 'de'));
+    } else { titel = 'Häufige Marken'; treffer = d.marken.filter((m) => m.haeufig).sort((x, y) => x.name.localeCompare(y.name, 'de')); }
+    const kompakt = !!(suchtext || aktiverBuchstabe);
     const stufenKacheln = h('div', { class: 'kacheln kacheln-stufen' }, d.stufen.map((s) => kachel({
       titel: s.name, unter: s.beschreibung, klasse: `kachel-stufe stufe-${s.id}`, aktiv: sel.markeGesetzt && sel.stufe === s.id,
       onclick: () => waehleStufe(s),
     })));
     leere(ergebnisse,
-      h('h3', { class: 'zwischentitel' }, suchtext ? `Treffer für „${suchtext}“` : 'Häufige Marken'),
+      h('h3', { class: 'zwischentitel' }, titel, treffer.length > 0 && kompakt && h('span', { class: 'anzahl' }, ` (${treffer.length})`)),
       treffer.length
-        ? h('div', { class: 'kacheln' }, treffer.slice(0, 24).map((m) => kachel({
+        ? h('div', { class: `kacheln${kompakt ? ' kacheln-kompakt' : ''}` }, treffer.slice(0, suchtext ? 40 : 200).map((m) => kachel({
           titel: m.name, badge: stufeName(m.stufe), aktiv: sel.marke === m.id, onclick: () => waehleMarke(m),
         })))
         : h('p', { class: 'erklaerung' }, 'Diese Marke steht noch nicht in der Liste. Wie hochwertig ist sie ungefähr?'),
       h('div', { class: 'kacheln' },
-        kachel({ titel: 'Unbekannt / No-Name', unter: `wird als „${stufeFuer(d, {}).name}“ berechnet`, icon: '❔', klasse: 'kachel-neutral',
+        kachel({ titel: 'Unbekannt / No-Name', unter: 'ohne Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
           aktiv: sel.markeGesetzt && !sel.marke && !sel.stufe, onclick: unbekannt }),
         !(suchtext && !treffer.length) && !stufenAuswahlOffen && kachel({ titel: 'Marke nicht dabei', unter: 'Preisstufe selbst wählen', icon: '🏷️', klasse: 'kachel-neutral',
           onclick: () => { stufenAuswahlOffen = true; zeichneErgebnisse(); } })),
@@ -213,9 +244,13 @@ function renderMarke(schritt, index) {
   };
 
   const suche = h('input', {
-    type: 'search', class: 'suchfeld', placeholder: 'Marke suchen, z. B. Esprit', value: suchtext,
+    type: 'search', class: 'suchfeld', placeholder: 'Marke suchen oder Buchstaben antippen', value: suchtext,
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterkeyhint: 'search', 'aria-label': 'Marke suchen',
-    oninput: (e) => { suchtext = e.target.value; zeichneErgebnisse(); },
+    oninput: (e) => {
+      suchtext = e.target.value;
+      if (aktiverBuchstabe) { aktiverBuchstabe = null; zeichneLeiste(); }
+      zeichneErgebnisse();
+    },
     onkeydown: (e) => {
       if (e.key !== 'Enter') return;
       const treffer = sucheMarken(d.marken, suchtext);
@@ -223,8 +258,9 @@ function renderMarke(schritt, index) {
       e.target.blur();
     },
   });
+  zeichneLeiste();
   zeichneErgebnisse();
-  return [kopfzeile(schritt, index), suche, ergebnisse];
+  return [kopfzeile(schritt, index), suche, leiste, ergebnisse];
 }
 
 function renderMaterial(schritt, index) {
@@ -263,11 +299,11 @@ function renderMaterial(schritt, index) {
           h('button', { type: 'button', class: 'rund', 'aria-label': 'Mehr', onclick: () => setze(sel.materialien[id] + 5, false) }, '+'),
           wertText));
     });
-    const frei = d.materialien.filter((m) => !(m.id in sel.materialien));
+    const frei = materialienFuer(d, sel.kategorie, sel.art).filter((m) => !(m.id in sel.materialien));
     leere(bereich,
       zeilen.length > 0 && h('div', { class: 'anteile' }, zeilen),
       zeilen.length > 0 && zusammenfassung,
-      h('h3', { class: 'zwischentitel' }, zeilen.length ? 'Weiteres Material hinzufügen' : 'Hochwertige Materialien laut Etikett'),
+      frei.length > 0 && h('h3', { class: 'zwischentitel' }, zeilen.length ? 'Weiteres Material hinzufügen' : `Typisch für ${artObjekt()?.name ?? 'dieses Teil'}`),
       h('div', { class: 'kacheln' }, frei.map((m) => kachel({
         titel: m.name, unter: `${formatAufschlag(m.aufschlag)} bei 100 %`,
         onclick: () => {
@@ -284,7 +320,7 @@ function renderMaterial(schritt, index) {
       }))),
       h('div', { class: 'aktionen' },
         h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => { sel.materialGesetzt = true; weiter(); } },
-          zeilen.length ? 'Weiter' : 'Kein besonderes Material, weiter')));
+          zeilen.length ? 'Weiter' : 'Nichts davon (z. B. Baumwolle, Synthetik), weiter')));
     aktualisiereSumme();
   };
   zeichne();
@@ -299,9 +335,10 @@ function renderErgebnis(schritt, index) {
   if (offen.length) { setTimeout(() => gehe(offen[0].id)); return null; }
   const r = berechnePreis(d, sel);
   const kat = byId(d.kategorien, sel.kategorie);
+  sprich(`Preis: ${formatEuro(r.preis).replace(/\u00a0/g, ' ')}. ${r.hinweise.join(' ')}`);
   return [kopfzeile(schritt, index),
     h('div', { class: 'ergebnis' },
-      h('div', { class: 'preis-karte' },
+      h('div', { class: 'preis-karte', role: 'status' },
         h('p', { class: 'preis-label' }, `${kat.icon} ${r.art?.name ?? kat.name} · ${markenText()}`),
         h('p', { class: 'preis' }, formatEuro(r.preis)),
         h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`)),
@@ -315,6 +352,7 @@ function renderErgebnis(schritt, index) {
 
 // ---------- Start ----------
 async function start() {
+  initAnsicht(document.getElementById('ansicht-knopf'));
   try {
     ctx.filialen = await ladeFilialen();
     ctx.filiale = aktiveFiliale(ctx.filialen);

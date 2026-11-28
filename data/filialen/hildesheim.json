@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "platzhalter": true,
   "filiale": {
     "id": "hildesheim",
@@ -31,13 +31,13 @@
     {
       "id": "guenstig",
       "name": "Günstig",
-      "beschreibung": "Discounter und Fast Fashion, kein Aufschlag",
+      "beschreibung": "Discounter und Fast Fashion",
       "aufschlag": 0
     },
     {
       "id": "mittel",
       "name": "Mittel",
-      "beschreibung": "Bekannte Modemarken",
+      "beschreibung": "Bekannte Mode- und Kaufhausmarken",
       "aufschlag": 50
     },
     {
@@ -48,10 +48,17 @@
     },
     {
       "id": "premium",
-      "name": "Premium & Luxus",
-      "beschreibung": "Designer und Luxusmarken",
-      "pruefen": true,
-      "aufschlag": 400
+      "name": "Premium",
+      "beschreibung": "Premium- und Designer-Diffusion",
+      "aufschlag": 300,
+      "pruefen": true
+    },
+    {
+      "id": "luxus",
+      "name": "Luxus",
+      "beschreibung": "Luxusmarken",
+      "aufschlag": 600,
+      "pruefen": true
     }
   ],
   "kategorien": [
@@ -63,22 +70,38 @@
         {
           "id": "t-shirt",
           "name": "T-Shirt",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "leinen",
+            "merino",
+            "seide"
+          ]
         },
         {
           "id": "top",
           "name": "Top",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "seide",
+            "leinen"
+          ]
         },
         {
           "id": "poloshirt",
           "name": "Poloshirt",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": []
         },
         {
           "id": "langarmshirt",
           "name": "Langarmshirt",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "merino",
+            "wolle",
+            "seide",
+            "leinen"
+          ]
         }
       ]
     },
@@ -90,17 +113,29 @@
         {
           "id": "bluse",
           "name": "Bluse",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "seide",
+            "leinen"
+          ]
         },
         {
           "id": "hemd",
           "name": "Hemd",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "leinen",
+            "seide"
+          ]
         },
         {
           "id": "tunika",
           "name": "Tunika",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "leinen",
+            "seide"
+          ]
         }
       ]
     },
@@ -112,22 +147,43 @@
         {
           "id": "pullover",
           "name": "Pullover",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "wolle",
+            "merino",
+            "kaschmir",
+            "alpaka"
+          ]
         },
         {
           "id": "strickjacke",
           "name": "Strickjacke",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "wolle",
+            "merino",
+            "kaschmir",
+            "alpaka"
+          ]
         },
         {
           "id": "sweatshirt-hoodie",
           "name": "Sweatshirt / Hoodie",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "merino"
+          ]
         },
         {
           "id": "rollkragenpullover",
           "name": "Rollkragenpullover",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "wolle",
+            "merino",
+            "kaschmir",
+            "alpaka"
+          ]
         }
       ]
     },
@@ -139,27 +195,43 @@
         {
           "id": "jeans",
           "name": "Jeans",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": []
         },
         {
           "id": "stoffhose",
           "name": "Stoffhose",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "wolle",
+            "leinen",
+            "seide"
+          ]
         },
         {
           "id": "shorts",
           "name": "Shorts",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "leinen"
+          ]
         },
         {
           "id": "leggings",
           "name": "Leggings",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "leder"
+          ]
         },
         {
           "id": "jumpsuit",
           "name": "Jumpsuit",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "leinen",
+            "seide"
+          ]
         }
       ]
     },
@@ -171,17 +243,35 @@
         {
           "id": "minirock",
           "name": "Minirock",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "wolle",
+            "leder",
+            "wildleder",
+            "seide"
+          ]
         },
         {
           "id": "midirock",
           "name": "Midirock",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "wolle",
+            "seide",
+            "leinen",
+            "leder",
+            "wildleder"
+          ]
         },
         {
           "id": "maxirock",
           "name": "Maxirock",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "seide",
+            "leinen",
+            "wolle"
+          ]
         }
       ]
     },
@@ -193,22 +283,40 @@
         {
           "id": "sommerkleid",
           "name": "Sommerkleid",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "leinen",
+            "seide"
+          ]
         },
         {
           "id": "strickkleid",
           "name": "Strickkleid",
-          "grundpreis": 6
+          "grundpreis": 6,
+          "materialien": [
+            "wolle",
+            "merino",
+            "kaschmir",
+            "alpaka"
+          ]
         },
         {
           "id": "etuikleid",
           "name": "Etuikleid",
-          "grundpreis": 6
+          "grundpreis": 6,
+          "materialien": [
+            "wolle",
+            "seide",
+            "leinen"
+          ]
         },
         {
           "id": "abendkleid",
           "name": "Abendkleid",
-          "grundpreis": 10
+          "grundpreis": 10,
+          "materialien": [
+            "seide"
+          ]
         }
       ]
     },
@@ -220,17 +328,35 @@
         {
           "id": "blazer",
           "name": "Blazer",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "wolle",
+            "leinen",
+            "kaschmir",
+            "seide"
+          ]
         },
         {
           "id": "sakko",
           "name": "Sakko",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "wolle",
+            "leinen",
+            "kaschmir",
+            "seide"
+          ]
         },
         {
           "id": "kostuem-anzug",
           "name": "Kostüm / Anzug",
-          "grundpreis": 10
+          "grundpreis": 10,
+          "materialien": [
+            "wolle",
+            "leinen",
+            "kaschmir",
+            "seide"
+          ]
         }
       ]
     },
@@ -242,42 +368,71 @@
         {
           "id": "uebergangsjacke",
           "name": "Übergangsjacke",
-          "grundpreis": 6
+          "grundpreis": 6,
+          "materialien": [
+            "wolle",
+            "leder",
+            "wildleder",
+            "membran"
+          ]
         },
         {
           "id": "jeansjacke",
           "name": "Jeansjacke",
-          "grundpreis": 6
+          "grundpreis": 6,
+          "materialien": []
         },
         {
           "id": "lederjacke",
           "name": "Lederjacke",
-          "grundpreis": 12
+          "grundpreis": 12,
+          "materialien": [
+            "leder",
+            "wildleder",
+            "lammfell"
+          ]
         },
         {
           "id": "daunenjacke",
           "name": "Daunenjacke",
-          "grundpreis": 10
+          "grundpreis": 10,
+          "materialien": [
+            "daunen",
+            "membran"
+          ]
         },
         {
           "id": "steppjacke",
           "name": "Steppjacke",
-          "grundpreis": 7
+          "grundpreis": 7,
+          "materialien": [
+            "daunen"
+          ]
         },
         {
           "id": "winterjacke",
           "name": "Winterjacke",
-          "grundpreis": 9
+          "grundpreis": 9,
+          "materialien": [
+            "daunen",
+            "wolle",
+            "lammfell",
+            "membran"
+          ]
         },
         {
           "id": "regen-funktionsjacke",
           "name": "Regen- / Funktionsjacke",
-          "grundpreis": 8
+          "grundpreis": 8,
+          "materialien": [
+            "membran"
+          ]
         },
         {
           "id": "fleecejacke",
           "name": "Fleecejacke",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": []
         }
       ]
     },
@@ -289,22 +444,40 @@
         {
           "id": "wollmantel",
           "name": "Wollmantel",
-          "grundpreis": 10
+          "grundpreis": 10,
+          "materialien": [
+            "wolle",
+            "kaschmir",
+            "kamelhaar",
+            "alpaka"
+          ]
         },
         {
           "id": "trenchcoat",
           "name": "Trenchcoat",
-          "grundpreis": 10
+          "grundpreis": 10,
+          "materialien": [
+            "wolle"
+          ]
         },
         {
           "id": "daunenmantel",
           "name": "Daunenmantel",
-          "grundpreis": 12
+          "grundpreis": 12,
+          "materialien": [
+            "daunen",
+            "membran"
+          ]
         },
         {
           "id": "parka",
           "name": "Parka",
-          "grundpreis": 9
+          "grundpreis": 9,
+          "materialien": [
+            "daunen",
+            "lammfell",
+            "membran"
+          ]
         }
       ]
     },
@@ -316,32 +489,57 @@
         {
           "id": "sneaker",
           "name": "Sneaker",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
         },
         {
           "id": "stiefel",
           "name": "Stiefel",
-          "grundpreis": 8
+          "grundpreis": 8,
+          "materialien": [
+            "leder",
+            "wildleder",
+            "lammfell"
+          ]
         },
         {
           "id": "stiefeletten",
           "name": "Stiefeletten",
-          "grundpreis": 6
+          "grundpreis": 6,
+          "materialien": [
+            "leder",
+            "wildleder",
+            "lammfell"
+          ]
         },
         {
           "id": "pumps",
           "name": "Pumps",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
         },
         {
           "id": "halbschuhe",
           "name": "Halbschuhe",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
         },
         {
           "id": "sandalen",
           "name": "Sandalen",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "leder"
+          ]
         }
       ]
     },
@@ -353,27 +551,45 @@
         {
           "id": "handtasche",
           "name": "Handtasche",
-          "grundpreis": 5
+          "grundpreis": 5,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
         },
         {
           "id": "shopper",
           "name": "Shopper",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "leder"
+          ]
         },
         {
           "id": "rucksack",
           "name": "Rucksack",
-          "grundpreis": 4
+          "grundpreis": 4,
+          "materialien": [
+            "leder"
+          ]
         },
         {
           "id": "clutch",
           "name": "Clutch",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "leder",
+            "wildleder",
+            "seide"
+          ]
         },
         {
           "id": "geldboerse",
           "name": "Geldbörse",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": [
+            "leder"
+          ]
         }
       ]
     },
@@ -385,43 +601,365 @@
         {
           "id": "schal-tuch",
           "name": "Schal / Tuch",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "wolle",
+            "kaschmir",
+            "seide",
+            "merino",
+            "alpaka"
+          ]
         },
         {
           "id": "muetze",
           "name": "Mütze",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "wolle",
+            "kaschmir",
+            "merino",
+            "alpaka"
+          ]
         },
         {
           "id": "guertel",
           "name": "Gürtel",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "leder",
+            "wildleder"
+          ]
         },
         {
           "id": "handschuhe",
           "name": "Handschuhe",
-          "grundpreis": 2
+          "grundpreis": 2,
+          "materialien": [
+            "leder",
+            "wolle",
+            "kaschmir",
+            "lammfell"
+          ]
         },
         {
           "id": "sonnenbrille",
           "name": "Sonnenbrille",
-          "grundpreis": 3
+          "grundpreis": 3,
+          "materialien": []
         }
       ]
     }
   ],
   "marken": [
     {
-      "id": "primark",
-      "name": "Primark",
-      "stufe": "guenstig",
-      "haeufig": true
+      "id": "other-stories",
+      "name": "& Other Stories",
+      "stufe": "gehoben"
     },
     {
-      "id": "hm",
-      "name": "H&M",
-      "stufe": "guenstig",
-      "haeufig": true
+      "id": "s-max-mara",
+      "name": "'S Max Mara",
+      "stufe": "premium"
+    },
+    {
+      "id": "5th-avenue",
+      "name": "5th Avenue",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "a-p-c",
+      "name": "A.P.C.",
+      "stufe": "premium"
+    },
+    {
+      "id": "abercrombie-fitch",
+      "name": "Abercrombie & Fitch",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "acne-studios",
+      "name": "Acne Studios",
+      "stufe": "premium"
+    },
+    {
+      "id": "adidas",
+      "name": "Adidas",
+      "stufe": "mittel"
+    },
+    {
+      "id": "agnes-b",
+      "name": "Agnès b.",
+      "stufe": "premium"
+    },
+    {
+      "id": "aigle",
+      "name": "Aigle",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "aigner",
+      "name": "Aigner",
+      "stufe": "premium"
+    },
+    {
+      "id": "airfield",
+      "name": "Airfield",
+      "stufe": "premium"
+    },
+    {
+      "id": "akris",
+      "name": "Akris",
+      "stufe": "luxus"
+    },
+    {
+      "id": "ala-a",
+      "name": "Alaïa",
+      "stufe": "luxus"
+    },
+    {
+      "id": "alba-moda",
+      "name": "Alba Moda",
+      "stufe": "mittel"
+    },
+    {
+      "id": "alexander-mcqueen",
+      "name": "Alexander McQueen",
+      "stufe": "luxus"
+    },
+    {
+      "id": "allude",
+      "name": "Allude",
+      "stufe": "premium"
+    },
+    {
+      "id": "ami-paris",
+      "name": "Ami Paris",
+      "stufe": "premium"
+    },
+    {
+      "id": "amisu",
+      "name": "Amisu",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "angelo-litrico",
+      "name": "Angelo Litrico",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "aniston",
+      "name": "Aniston",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "anthropologie",
+      "name": "Anthropologie",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "apart",
+      "name": "Apart",
+      "stufe": "mittel"
+    },
+    {
+      "id": "aquazzura",
+      "name": "Aquazzura",
+      "stufe": "luxus"
+    },
+    {
+      "id": "arket",
+      "name": "Arket",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "armani-exchange",
+      "name": "Armani Exchange",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "armedangels",
+      "name": "Armedangels",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "atmosphere",
+      "name": "Atmosphere",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "b-young",
+      "name": "b.young",
+      "stufe": "mittel"
+    },
+    {
+      "id": "ba-sh",
+      "name": "Ba&sh",
+      "stufe": "premium"
+    },
+    {
+      "id": "baldessarini",
+      "name": "Baldessarini",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "balenciaga",
+      "name": "Balenciaga",
+      "stufe": "luxus"
+    },
+    {
+      "id": "bally",
+      "name": "Bally",
+      "stufe": "luxus"
+    },
+    {
+      "id": "balmain",
+      "name": "Balmain",
+      "stufe": "luxus"
+    },
+    {
+      "id": "barbour",
+      "name": "Barbour",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "basler",
+      "name": "Basler",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "belstaff",
+      "name": "Belstaff",
+      "stufe": "premium"
+    },
+    {
+      "id": "benetton",
+      "name": "Benetton",
+      "stufe": "mittel"
+    },
+    {
+      "id": "berluti",
+      "name": "Berluti",
+      "stufe": "luxus"
+    },
+    {
+      "id": "bershka",
+      "name": "Bershka",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "betty-co",
+      "name": "Betty & Co",
+      "stufe": "mittel"
+    },
+    {
+      "id": "betty-barclay",
+      "name": "Betty Barclay",
+      "stufe": "mittel"
+    },
+    {
+      "id": "bianca",
+      "name": "Bianca",
+      "stufe": "mittel"
+    },
+    {
+      "id": "biba",
+      "name": "Biba",
+      "stufe": "mittel"
+    },
+    {
+      "id": "birkenstock",
+      "name": "Birkenstock",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "blauer",
+      "name": "Blauer",
+      "stufe": "premium"
+    },
+    {
+      "id": "blend",
+      "name": "Blend",
+      "stufe": "mittel"
+    },
+    {
+      "id": "blue-motion",
+      "name": "Blue Motion",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "boden",
+      "name": "Boden",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "bodyflirt",
+      "name": "BODYFLIRT",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "bogner",
+      "name": "Bogner",
+      "stufe": "premium"
+    },
+    {
+      "id": "bonita",
+      "name": "Bonita",
+      "stufe": "mittel"
+    },
+    {
+      "id": "bonprix",
+      "name": "bonprix",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "boohoo",
+      "name": "Boohoo",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "bottega-veneta",
+      "name": "Bottega Veneta",
+      "stufe": "luxus"
+    },
+    {
+      "id": "bpc",
+      "name": "Bpc",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "brax",
+      "name": "Brax",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "bree",
+      "name": "Bree",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "brioni",
+      "name": "Brioni",
+      "stufe": "luxus"
+    },
+    {
+      "id": "brunello-cucinelli",
+      "name": "Brunello Cucinelli",
+      "stufe": "luxus"
+    },
+    {
+      "id": "bugatti",
+      "name": "Bugatti",
+      "stufe": "mittel"
+    },
+    {
+      "id": "burberry",
+      "name": "Burberry",
+      "stufe": "luxus"
+    },
+    {
+      "id": "by-malene-birger",
+      "name": "By Malene Birger",
+      "stufe": "premium"
     },
     {
       "id": "c-und-a",
@@ -430,38 +968,314 @@
       "haeufig": true
     },
     {
-      "id": "kik",
-      "name": "KiK",
+      "id": "c-p-company",
+      "name": "C.P. Company",
+      "stufe": "premium"
+    },
+    {
+      "id": "calvin-klein",
+      "name": "Calvin Klein",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "cambio",
+      "name": "Cambio",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "camel",
+      "name": "Camel",
+      "stufe": "mittel"
+    },
+    {
+      "id": "camel-active",
+      "name": "Camel Active",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "canada-goose",
+      "name": "Canada Goose",
+      "stufe": "premium"
+    },
+    {
+      "id": "canali",
+      "name": "Canali",
+      "stufe": "premium"
+    },
+    {
+      "id": "canda",
+      "name": "Canda",
       "stufe": "guenstig"
     },
     {
-      "id": "takko",
-      "name": "Takko",
+      "id": "caprice",
+      "name": "Caprice",
+      "stufe": "mittel"
+    },
+    {
+      "id": "carolina-herrera",
+      "name": "Carolina Herrera",
+      "stufe": "luxus"
+    },
+    {
+      "id": "cartoon",
+      "name": "Cartoon",
+      "stufe": "mittel"
+    },
+    {
+      "id": "casadei",
+      "name": "Casadei",
+      "stufe": "luxus"
+    },
+    {
+      "id": "cecil",
+      "name": "Cecil",
+      "stufe": "mittel",
+      "haeufig": true
+    },
+    {
+      "id": "celine",
+      "name": "Celine",
+      "stufe": "luxus"
+    },
+    {
+      "id": "champion",
+      "name": "Champion",
+      "stufe": "mittel"
+    },
+    {
+      "id": "chanel",
+      "name": "Chanel",
+      "stufe": "luxus"
+    },
+    {
+      "id": "charles-voegele",
+      "name": "Charles Vögele",
+      "stufe": "mittel"
+    },
+    {
+      "id": "charlotte-olympia",
+      "name": "Charlotte Olympia",
+      "stufe": "luxus"
+    },
+    {
+      "id": "chloe",
+      "name": "Chloé",
+      "stufe": "luxus"
+    },
+    {
+      "id": "christian-berg",
+      "name": "Christian Berg",
+      "stufe": "mittel"
+    },
+    {
+      "id": "christian-louboutin",
+      "name": "Christian Louboutin",
+      "stufe": "luxus"
+    },
+    {
+      "id": "cinque",
+      "name": "Cinque",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "clarks",
+      "name": "Clarks",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "claudie-pierlot",
+      "name": "Claudie Pierlot",
+      "stufe": "premium"
+    },
+    {
+      "id": "clockhouse",
+      "name": "Clockhouse",
       "stufe": "guenstig"
     },
     {
-      "id": "nkd",
-      "name": "NKD",
+      "id": "closed",
+      "name": "Closed",
+      "stufe": "premium"
+    },
+    {
+      "id": "cmp",
+      "name": "CMP",
+      "stufe": "mittel"
+    },
+    {
+      "id": "coach",
+      "name": "Coach",
+      "stufe": "premium"
+    },
+    {
+      "id": "coccinelle",
+      "name": "Coccinelle",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "colloseum",
+      "name": "Colloseum",
       "stufe": "guenstig"
     },
     {
-      "id": "new-yorker",
-      "name": "New Yorker",
+      "id": "comma",
+      "name": "Comma",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "converse",
+      "name": "Converse",
+      "stufe": "mittel"
+    },
+    {
+      "id": "cos",
+      "name": "COS",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "crivit",
+      "name": "Crivit",
       "stufe": "guenstig"
     },
     {
-      "id": "shein",
-      "name": "Shein",
+      "id": "cropp",
+      "name": "Cropp",
       "stufe": "guenstig"
     },
     {
-      "id": "orsay",
-      "name": "Orsay",
+      "id": "cross-jeans",
+      "name": "Cross Jeans",
+      "stufe": "mittel"
+    },
+    {
+      "id": "custommade",
+      "name": "Custommade",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "day-birger-et-mikkelsen",
+      "name": "Day Birger et Mikkelsen",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "delvaux",
+      "name": "Delvaux",
+      "stufe": "luxus"
+    },
+    {
+      "id": "denim-co",
+      "name": "Denim Co.",
       "stufe": "guenstig"
     },
     {
-      "id": "bonprix",
-      "name": "bonprix",
+      "id": "desigual",
+      "name": "Desigual",
+      "stufe": "mittel"
+    },
+    {
+      "id": "diane-von-furstenberg",
+      "name": "Diane von Furstenberg",
+      "stufe": "premium"
+    },
+    {
+      "id": "diesel",
+      "name": "Diesel",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "dior",
+      "name": "Dior",
+      "stufe": "luxus"
+    },
+    {
+      "id": "divided",
+      "name": "Divided",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "dolce-gabbana",
+      "name": "Dolce & Gabbana",
+      "stufe": "luxus"
+    },
+    {
+      "id": "dorothee-schumacher",
+      "name": "Dorothee Schumacher",
+      "stufe": "premium"
+    },
+    {
+      "id": "dr-martens",
+      "name": "Dr. Martens",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "drykorn",
+      "name": "Drykorn",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "dsquared2",
+      "name": "Dsquared2",
+      "stufe": "premium"
+    },
+    {
+      "id": "ecco",
+      "name": "Ecco",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "edc",
+      "name": "edc",
+      "stufe": "mittel"
+    },
+    {
+      "id": "elie-saab",
+      "name": "Elie Saab",
+      "stufe": "luxus"
+    },
+    {
+      "id": "emilio-pucci",
+      "name": "Emilio Pucci",
+      "stufe": "luxus"
+    },
+    {
+      "id": "emporio-armani",
+      "name": "Emporio Armani",
+      "stufe": "premium"
+    },
+    {
+      "id": "envii",
+      "name": "Envii",
+      "stufe": "mittel"
+    },
+    {
+      "id": "ermanno-scervino",
+      "name": "Ermanno Scervino",
+      "stufe": "premium"
+    },
+    {
+      "id": "ermenegildo-zegna",
+      "name": "Ermenegildo Zegna",
+      "stufe": "luxus"
+    },
+    {
+      "id": "ernstings-family",
+      "name": "Ernsting's family",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "escada",
+      "name": "Escada",
+      "stufe": "premium"
+    },
+    {
+      "id": "escada-sport",
+      "name": "Escada Sport",
+      "stufe": "premium"
+    },
+    {
+      "id": "esmara",
+      "name": "Esmara",
       "stufe": "guenstig"
     },
     {
@@ -471,66 +1285,481 @@
       "haeufig": true
     },
     {
-      "id": "s-oliver",
-      "name": "s.Oliver",
-      "stufe": "mittel",
-      "haeufig": true
+      "id": "eterna",
+      "name": "Eterna",
+      "stufe": "gehoben"
     },
     {
-      "id": "zara",
-      "name": "Zara",
-      "stufe": "mittel",
-      "haeufig": true
+      "id": "etro",
+      "name": "Etro",
+      "stufe": "luxus"
     },
     {
-      "id": "mango",
-      "name": "Mango",
-      "stufe": "mittel",
-      "haeufig": true
+      "id": "fabiana-filippi",
+      "name": "Fabiana Filippi",
+      "stufe": "premium"
     },
     {
-      "id": "tom-tailor",
-      "name": "Tom Tailor",
+      "id": "fendi",
+      "name": "Fendi",
+      "stufe": "luxus"
+    },
+    {
+      "id": "fila",
+      "name": "Fila",
       "stufe": "mittel"
     },
     {
-      "id": "only",
-      "name": "Only",
+      "id": "filippa-k",
+      "name": "Filippa K",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "fiorella-rubino",
+      "name": "Fiorella Rubino",
       "stufe": "mittel"
     },
     {
-      "id": "vero-moda",
-      "name": "Vero Moda",
+      "id": "fire-ice",
+      "name": "Fire + Ice",
+      "stufe": "premium"
+    },
+    {
+      "id": "fishbone",
+      "name": "Fishbone",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "fjaellraeven",
+      "name": "Fjällräven",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "forever-21",
+      "name": "Forever 21",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "fossil",
+      "name": "Fossil",
       "stufe": "mittel"
     },
     {
-      "id": "street-one",
-      "name": "Street One",
+      "id": "fransa",
+      "name": "Fransa",
       "stufe": "mittel"
     },
     {
-      "id": "cecil",
-      "name": "Cecil",
+      "id": "fred-perry",
+      "name": "Fred Perry",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "free-people",
+      "name": "Free People",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "ftc-cashmere",
+      "name": "FTC Cashmere",
+      "stufe": "premium"
+    },
+    {
+      "id": "furla",
+      "name": "Furla",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "g-star",
+      "name": "G-Star",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "gabor",
+      "name": "Gabor",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "ganni",
+      "name": "Ganni",
+      "stufe": "premium"
+    },
+    {
+      "id": "gant",
+      "name": "Gant",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "garcia",
+      "name": "Garcia",
       "stufe": "mittel"
+    },
+    {
+      "id": "geox",
+      "name": "Geox",
+      "stufe": "gehoben"
     },
     {
       "id": "gerry-weber",
       "name": "Gerry Weber",
+      "stufe": "mittel",
+      "haeufig": true
+    },
+    {
+      "id": "gianvito-rossi",
+      "name": "Gianvito Rossi",
+      "stufe": "luxus"
+    },
+    {
+      "id": "gina-benotti",
+      "name": "Gina Benotti",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "gina-laura",
+      "name": "Gina Laura",
       "stufe": "mittel"
     },
     {
-      "id": "betty-barclay",
-      "name": "Betty Barclay",
+      "id": "giorgio-armani",
+      "name": "Giorgio Armani",
+      "stufe": "luxus"
+    },
+    {
+      "id": "givenchy",
+      "name": "Givenchy",
+      "stufe": "luxus"
+    },
+    {
+      "id": "golden-goose",
+      "name": "Golden Goose",
+      "stufe": "premium"
+    },
+    {
+      "id": "goyard",
+      "name": "Goyard",
+      "stufe": "luxus"
+    },
+    {
+      "id": "graceland",
+      "name": "Graceland",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "gucci",
+      "name": "Gucci",
+      "stufe": "luxus"
+    },
+    {
+      "id": "guess",
+      "name": "Guess",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "hm",
+      "name": "H&M",
+      "stufe": "guenstig",
+      "haeufig": true
+    },
+    {
+      "id": "hackett",
+      "name": "Hackett",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "hajo",
+      "name": "Hajo",
       "stufe": "mittel"
     },
     {
-      "id": "edc",
-      "name": "edc",
+      "id": "hallhuber",
+      "name": "Hallhuber",
       "stufe": "mittel"
     },
     {
-      "id": "promod",
-      "name": "Promod",
+      "id": "heine",
+      "name": "Heine",
+      "stufe": "mittel"
+    },
+    {
+      "id": "helly-hansen",
+      "name": "Helly Hansen",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "hemisphere",
+      "name": "Hemisphere",
+      "stufe": "premium"
+    },
+    {
+      "id": "hermes",
+      "name": "Hermès",
+      "stufe": "luxus"
+    },
+    {
+      "id": "herno",
+      "name": "Herno",
+      "stufe": "premium"
+    },
+    {
+      "id": "herrlicher",
+      "name": "Herrlicher",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "hessnatur",
+      "name": "Hessnatur",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "hogan",
+      "name": "Hogan",
+      "stufe": "luxus"
+    },
+    {
+      "id": "hollister",
+      "name": "Hollister",
+      "stufe": "mittel"
+    },
+    {
+      "id": "holzweiler",
+      "name": "Holzweiler",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "house",
+      "name": "House",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "hugo",
+      "name": "Hugo",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "boss",
+      "name": "Hugo Boss",
+      "stufe": "gehoben",
+      "haeufig": true
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "hoegl",
+      "name": "Högl",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "ichi",
+      "name": "ICHI",
+      "stufe": "mittel"
+    },
+    {
+      "id": "inwear",
+      "name": "InWear",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "iris-von-arnim",
+      "name": "Iris von Arnim",
+      "stufe": "premium"
+    },
+    {
+      "id": "isabel-marant",
+      "name": "Isabel Marant",
+      "stufe": "premium"
+    },
+    {
+      "id": "isabel-marant-etoile",
+      "name": "Isabel Marant Étoile",
+      "stufe": "premium"
+    },
+    {
+      "id": "jack-jones",
+      "name": "Jack & Jones",
+      "stufe": "mittel"
+    },
+    {
+      "id": "jack-wills",
+      "name": "Jack Wills",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "jack-wolfskin",
+      "name": "Jack Wolfskin",
+      "stufe": "mittel"
+    },
+    {
+      "id": "jacqueline-de-yong",
+      "name": "Jacqueline de Yong",
+      "stufe": "mittel"
+    },
+    {
+      "id": "jana",
+      "name": "Jana",
+      "stufe": "mittel"
+    },
+    {
+      "id": "janina",
+      "name": "Janina",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "jennyfer",
+      "name": "Jennyfer",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "jil-sander",
+      "name": "Jil Sander",
+      "stufe": "luxus"
+    },
+    {
+      "id": "jimmy-choo",
+      "name": "Jimmy Choo",
+      "stufe": "luxus"
+    },
+    {
+      "id": "john-baner",
+      "name": "John Baner",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "joop",
+      "name": "Joop!",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "jott",
+      "name": "Jott",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "joules",
+      "name": "Joules",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "kaffe",
+      "name": "Kaffe",
+      "stufe": "mittel"
+    },
+    {
+      "id": "kappa",
+      "name": "Kappa",
+      "stufe": "mittel"
+    },
+    {
+      "id": "karl-lagerfeld",
+      "name": "Karl Lagerfeld",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "kate-spade",
+      "name": "Kate Spade",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "kennel-schmenger",
+      "name": "Kennel & Schmenger",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "kenny-s",
+      "name": "Kenny S.",
+      "stufe": "mittel"
+    },
+    {
+      "id": "kenzo",
+      "name": "Kenzo",
+      "stufe": "premium"
+    },
+    {
+      "id": "kiabi",
+      "name": "Kiabi",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "kik",
+      "name": "KiK",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "killtec",
+      "name": "Killtec",
+      "stufe": "mittel"
+    },
+    {
+      "id": "kiton",
+      "name": "Kiton",
+      "stufe": "luxus"
+    },
+    {
+      "id": "lacoste",
+      "name": "Lacoste",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "lala-berlin",
+      "name": "Lala Berlin",
+      "stufe": "premium"
+    },
+    {
+      "id": "lands-end",
+      "name": "Lands' End",
+      "stufe": "mittel"
+    },
+    {
+      "id": "lanius",
+      "name": "Lanius",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "lanvin",
+      "name": "Lanvin",
+      "stufe": "luxus"
+    },
+    {
+      "id": "lascana",
+      "name": "Lascana",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "laura-scott",
+      "name": "Laura Scott",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "laura-torelli",
+      "name": "Laura Torelli",
+      "stufe": "mittel"
+    },
+    {
+      "id": "lauren-ralph-lauren",
+      "name": "Lauren Ralph Lauren",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "laurel",
+      "name": "Laurèl",
+      "stufe": "premium"
+    },
+    {
+      "id": "lee",
+      "name": "Lee",
+      "stufe": "mittel"
+    },
+    {
+      "id": "lefties",
+      "name": "Lefties",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "lerros",
+      "name": "Lerros",
       "stufe": "mittel"
     },
     {
@@ -540,9 +1769,873 @@
       "haeufig": true
     },
     {
+      "id": "liebeskind-berlin",
+      "name": "Liebeskind Berlin",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "liu-jo",
+      "name": "Liu Jo",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "livergy",
+      "name": "Livergy",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "lloyd",
+      "name": "Lloyd",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "loewe",
+      "name": "Loewe",
+      "stufe": "luxus"
+    },
+    {
+      "id": "longchamp",
+      "name": "Longchamp",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "loro-piana",
+      "name": "Loro Piana",
+      "stufe": "luxus"
+    },
+    {
+      "id": "louis-vuitton",
+      "name": "Louis Vuitton",
+      "stufe": "luxus"
+    },
+    {
+      "id": "love-moschino",
+      "name": "Love Moschino",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "luisa-cerano",
+      "name": "Luisa Cerano",
+      "stufe": "premium"
+    },
+    {
+      "id": "mac-jeans",
+      "name": "MAC Jeans",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mackage",
+      "name": "Mackage",
+      "stufe": "premium"
+    },
+    {
+      "id": "madeleine",
+      "name": "Madeleine",
+      "stufe": "mittel"
+    },
+    {
+      "id": "maison-margiela",
+      "name": "Maison Margiela",
+      "stufe": "luxus"
+    },
+    {
+      "id": "maje",
+      "name": "Maje",
+      "stufe": "premium"
+    },
+    {
+      "id": "mammut",
+      "name": "Mammut",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mango",
+      "name": "Mango",
+      "stufe": "mittel",
+      "haeufig": true
+    },
+    {
+      "id": "manolo-blahnik",
+      "name": "Manolo Blahnik",
+      "stufe": "luxus"
+    },
+    {
+      "id": "marc-aurel",
+      "name": "Marc Aurel",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "marc-cain",
+      "name": "Marc Cain",
+      "stufe": "premium",
+      "haeufig": true
+    },
+    {
+      "id": "marc-jacobs",
+      "name": "Marc Jacobs",
+      "stufe": "premium"
+    },
+    {
       "id": "marc-o-polo",
       "name": "Marc O'Polo",
       "stufe": "gehoben",
+      "haeufig": true
+    },
+    {
+      "id": "marco-tozzi",
+      "name": "Marco Tozzi",
+      "stufe": "mittel"
+    },
+    {
+      "id": "marella",
+      "name": "Marella",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "marina-rinaldi",
+      "name": "Marina Rinaldi",
+      "stufe": "premium"
+    },
+    {
+      "id": "marni",
+      "name": "Marni",
+      "stufe": "luxus"
+    },
+    {
+      "id": "massimo-dutti",
+      "name": "Massimo Dutti",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mavi",
+      "name": "Mavi",
+      "stufe": "mittel"
+    },
+    {
+      "id": "max-mara",
+      "name": "Max Mara",
+      "stufe": "premium",
+      "haeufig": true
+    },
+    {
+      "id": "max-mara-studio",
+      "name": "Max Mara Studio",
+      "stufe": "premium"
+    },
+    {
+      "id": "max-co",
+      "name": "Max&Co.",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mbym",
+      "name": "Mbym",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mckinley",
+      "name": "McKinley",
+      "stufe": "mittel"
+    },
+    {
+      "id": "mcm",
+      "name": "MCM",
+      "stufe": "premium"
+    },
+    {
+      "id": "mephisto",
+      "name": "Mephisto",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mexx",
+      "name": "Mexx",
+      "stufe": "mittel"
+    },
+    {
+      "id": "michael-kors",
+      "name": "Michael Kors",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "michael-kors-collection",
+      "name": "Michael Kors Collection",
+      "stufe": "premium"
+    },
+    {
+      "id": "mint-mia",
+      "name": "Mint & Mia",
+      "stufe": "mittel"
+    },
+    {
+      "id": "missguided",
+      "name": "Missguided",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "missoni",
+      "name": "Missoni",
+      "stufe": "premium"
+    },
+    {
+      "id": "miu-miu",
+      "name": "Miu Miu",
+      "stufe": "luxus"
+    },
+    {
+      "id": "mohito",
+      "name": "Mohito",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "monari",
+      "name": "Monari",
+      "stufe": "mittel"
+    },
+    {
+      "id": "moncler",
+      "name": "Moncler",
+      "stufe": "luxus"
+    },
+    {
+      "id": "monki",
+      "name": "Monki",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "montego",
+      "name": "Montego",
+      "stufe": "mittel"
+    },
+    {
+      "id": "moose-knuckles",
+      "name": "Moose Knuckles",
+      "stufe": "premium"
+    },
+    {
+      "id": "more-more",
+      "name": "More & More",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mos-mosh",
+      "name": "Mos Mosh",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "moschino",
+      "name": "Moschino",
+      "stufe": "premium"
+    },
+    {
+      "id": "moynat",
+      "name": "Moynat",
+      "stufe": "luxus"
+    },
+    {
+      "id": "mulberry",
+      "name": "Mulberry",
+      "stufe": "luxus"
+    },
+    {
+      "id": "munthe",
+      "name": "Munthe",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "mustang",
+      "name": "Mustang",
+      "stufe": "mittel"
+    },
+    {
+      "id": "nanushka",
+      "name": "Nanushka",
+      "stufe": "premium"
+    },
+    {
+      "id": "napapijri",
+      "name": "Napapijri",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "new-balance",
+      "name": "New Balance",
+      "stufe": "mittel"
+    },
+    {
+      "id": "new-yorker",
+      "name": "New Yorker",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "nike",
+      "name": "Nike",
+      "stufe": "mittel"
+    },
+    {
+      "id": "nkd",
+      "name": "NKD",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "noisy-may",
+      "name": "Noisy May",
+      "stufe": "mittel"
+    },
+    {
+      "id": "object",
+      "name": "Object",
+      "stufe": "mittel"
+    },
+    {
+      "id": "off-white",
+      "name": "Off-White",
+      "stufe": "luxus"
+    },
+    {
+      "id": "officine-generale",
+      "name": "Officine Générale",
+      "stufe": "premium"
+    },
+    {
+      "id": "olsen",
+      "name": "Olsen",
+      "stufe": "mittel"
+    },
+    {
+      "id": "olymp",
+      "name": "Olymp",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "only",
+      "name": "Only",
+      "stufe": "mittel",
+      "haeufig": true
+    },
+    {
+      "id": "opus",
+      "name": "Opus",
+      "stufe": "gehoben",
+      "haeufig": true
+    },
+    {
+      "id": "orsay",
+      "name": "Orsay",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "oscar-de-la-renta",
+      "name": "Oscar de la Renta",
+      "stufe": "luxus"
+    },
+    {
+      "id": "oui",
+      "name": "Oui",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "parajumpers",
+      "name": "Parajumpers",
+      "stufe": "premium"
+    },
+    {
+      "id": "part-two",
+      "name": "Part Two",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "patagonia",
+      "name": "Patagonia",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "patrizia-pepe",
+      "name": "Patrizia Pepe",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "paul-green",
+      "name": "Paul Green",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "paul-smith",
+      "name": "Paul Smith",
+      "stufe": "premium"
+    },
+    {
+      "id": "peak-performance",
+      "name": "Peak Performance",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "pepe-jeans",
+      "name": "Pepe Jeans",
+      "stufe": "mittel"
+    },
+    {
+      "id": "peserico",
+      "name": "Peserico",
+      "stufe": "premium"
+    },
+    {
+      "id": "peter-hahn",
+      "name": "Peter Hahn",
+      "stufe": "mittel"
+    },
+    {
+      "id": "peuterey",
+      "name": "Peuterey",
+      "stufe": "premium"
+    },
+    {
+      "id": "philipp-plein",
+      "name": "Philipp Plein",
+      "stufe": "premium"
+    },
+    {
+      "id": "pieces",
+      "name": "Pieces",
+      "stufe": "mittel"
+    },
+    {
+      "id": "pierre-cardin",
+      "name": "Pierre Cardin",
+      "stufe": "mittel"
+    },
+    {
+      "id": "pimkie",
+      "name": "Pimkie",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "pinko",
+      "name": "Pinko",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "polo-ralph-lauren",
+      "name": "Polo Ralph Lauren",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "prada",
+      "name": "Prada",
+      "stufe": "luxus"
+    },
+    {
+      "id": "prettylittlething",
+      "name": "PrettyLittleThing",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "primark",
+      "name": "Primark",
+      "stufe": "guenstig",
+      "haeufig": true
+    },
+    {
+      "id": "princess-goes-hollywood",
+      "name": "Princess goes Hollywood",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "proenza-schouler",
+      "name": "Proenza Schouler",
+      "stufe": "luxus"
+    },
+    {
+      "id": "promod",
+      "name": "Promod",
+      "stufe": "mittel"
+    },
+    {
+      "id": "pull-bear",
+      "name": "Pull&Bear",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "puma",
+      "name": "Puma",
+      "stufe": "mittel"
+    },
+    {
+      "id": "q-s",
+      "name": "Q/S",
+      "stufe": "mittel"
+    },
+    {
+      "id": "rabe",
+      "name": "Rabe",
+      "stufe": "mittel"
+    },
+    {
+      "id": "rainbow",
+      "name": "RAINBOW",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "ralph-lauren",
+      "name": "Ralph Lauren",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "ralph-lauren-collection",
+      "name": "Ralph Lauren Collection",
+      "stufe": "premium"
+    },
+    {
+      "id": "red-valentino",
+      "name": "Red Valentino",
+      "stufe": "premium"
+    },
+    {
+      "id": "reebok",
+      "name": "Reebok",
+      "stufe": "mittel"
+    },
+    {
+      "id": "reiss",
+      "name": "Reiss",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "remonte",
+      "name": "Remonte",
+      "stufe": "mittel"
+    },
+    {
+      "id": "rena-lange",
+      "name": "Rena Lange",
+      "stufe": "premium"
+    },
+    {
+      "id": "rene-caovilla",
+      "name": "René Caovilla",
+      "stufe": "luxus"
+    },
+    {
+      "id": "repeat-cashmere",
+      "name": "Repeat Cashmere",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "replay",
+      "name": "Replay",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "reserved",
+      "name": "Reserved",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "review",
+      "name": "Review",
+      "stufe": "mittel"
+    },
+    {
+      "id": "riani",
+      "name": "Riani",
+      "stufe": "premium"
+    },
+    {
+      "id": "rich-royal",
+      "name": "Rich & Royal",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "rick-owens",
+      "name": "Rick Owens",
+      "stufe": "luxus"
+    },
+    {
+      "id": "rieker",
+      "name": "Rieker",
+      "stufe": "mittel"
+    },
+    {
+      "id": "roger-vivier",
+      "name": "Roger Vivier",
+      "stufe": "luxus"
+    },
+    {
+      "id": "rosemunde",
+      "name": "Rosemunde",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "rotate",
+      "name": "Rotate",
+      "stufe": "premium"
+    },
+    {
+      "id": "s-oliver",
+      "name": "s.Oliver",
+      "stufe": "mittel",
+      "haeufig": true
+    },
+    {
+      "id": "s-oliver-black-label",
+      "name": "s.Oliver Black Label",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "saint-laurent",
+      "name": "Saint Laurent",
+      "stufe": "luxus"
+    },
+    {
+      "id": "saint-tropez",
+      "name": "Saint Tropez",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "salvatore-ferragamo",
+      "name": "Salvatore Ferragamo",
+      "stufe": "luxus"
+    },
+    {
+      "id": "samoon",
+      "name": "Samoon",
+      "stufe": "mittel"
+    },
+    {
+      "id": "samsoe-samsoe",
+      "name": "Samsøe Samsøe",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "sandro",
+      "name": "Sandro",
+      "stufe": "premium"
+    },
+    {
+      "id": "schiaparelli",
+      "name": "Schiaparelli",
+      "stufe": "luxus"
+    },
+    {
+      "id": "schoeffel",
+      "name": "Schöffel",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "scotch-soda",
+      "name": "Scotch & Soda",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "second-female",
+      "name": "Second Female",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "see-by-chloe",
+      "name": "See by Chloé",
+      "stufe": "premium"
+    },
+    {
+      "id": "seidensticker",
+      "name": "Seidensticker",
+      "stufe": "mittel"
+    },
+    {
+      "id": "selected",
+      "name": "Selected",
+      "stufe": "mittel"
+    },
+    {
+      "id": "self-portrait",
+      "name": "Self-Portrait",
+      "stufe": "premium"
+    },
+    {
+      "id": "sergio-rossi",
+      "name": "Sergio Rossi",
+      "stufe": "luxus"
+    },
+    {
+      "id": "sezane",
+      "name": "Sezane",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "sheego",
+      "name": "Sheego",
+      "stufe": "mittel"
+    },
+    {
+      "id": "shein",
+      "name": "Shein",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "sinsay",
+      "name": "Sinsay",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "skechers",
+      "name": "Skechers",
+      "stufe": "mittel"
+    },
+    {
+      "id": "someday",
+      "name": "Someday",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "soyaconcept",
+      "name": "Soyaconcept",
+      "stufe": "mittel"
+    },
+    {
+      "id": "sportmax",
+      "name": "Sportmax",
+      "stufe": "premium"
+    },
+    {
+      "id": "steffen-schraut",
+      "name": "Steffen Schraut",
+      "stufe": "premium"
+    },
+    {
+      "id": "stella-mccartney",
+      "name": "Stella McCartney",
+      "stufe": "luxus"
+    },
+    {
+      "id": "stone-island",
+      "name": "Stone Island",
+      "stufe": "premium"
+    },
+    {
+      "id": "stradivarius",
+      "name": "Stradivarius",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "street-collection",
+      "name": "Street Collection",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "street-one",
+      "name": "Street One",
+      "stufe": "mittel",
+      "haeufig": true
+    },
+    {
+      "id": "strellson",
+      "name": "Strellson",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "strenesse",
+      "name": "Strenesse",
+      "stufe": "premium"
+    },
+    {
+      "id": "superdry",
+      "name": "Superdry",
+      "stufe": "mittel"
+    },
+    {
+      "id": "superga",
+      "name": "Superga",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "taifun",
+      "name": "Taifun",
+      "stufe": "mittel"
+    },
+    {
+      "id": "takko",
+      "name": "Takko",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "talbot-runhof",
+      "name": "Talbot Runhof",
+      "stufe": "premium"
+    },
+    {
+      "id": "tally-weijl",
+      "name": "Tally Weijl",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "tamaris",
+      "name": "Tamaris",
+      "stufe": "mittel"
+    },
+    {
+      "id": "tchibo",
+      "name": "Tchibo",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "tcm",
+      "name": "TCM",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "ted-baker",
+      "name": "Ted Baker",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "temu",
+      "name": "Temu",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "the-kooples",
+      "name": "The Kooples",
+      "stufe": "premium"
+    },
+    {
+      "id": "the-north-face",
+      "name": "The North Face",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "the-row",
+      "name": "The Row",
+      "stufe": "luxus"
+    },
+    {
+      "id": "tiger-of-sweden",
+      "name": "Tiger of Sweden",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "timberland",
+      "name": "Timberland",
+      "stufe": "gehoben"
+    },
+    {
+      "id": "tods",
+      "name": "Tod's",
+      "stufe": "luxus"
+    },
+    {
+      "id": "tom-ford",
+      "name": "Tom Ford",
+      "stufe": "luxus"
+    },
+    {
+      "id": "tom-joule",
+      "name": "Tom Joule",
+      "stufe": "mittel"
+    },
+    {
+      "id": "tom-tailor",
+      "name": "Tom Tailor",
+      "stufe": "mittel",
       "haeufig": true
     },
     {
@@ -552,110 +2645,195 @@
       "haeufig": true
     },
     {
-      "id": "boss",
-      "name": "Hugo Boss",
+      "id": "tommy-jeans",
+      "name": "Tommy Jeans",
       "stufe": "gehoben"
     },
     {
-      "id": "opus",
-      "name": "Opus",
+      "id": "tory-burch",
+      "name": "Tory Burch",
+      "stufe": "premium"
+    },
+    {
+      "id": "twinset",
+      "name": "Twinset",
       "stufe": "gehoben"
     },
     {
-      "id": "comma",
-      "name": "comma",
+      "id": "ugg",
+      "name": "UGG",
       "stufe": "gehoben"
     },
     {
-      "id": "cos",
-      "name": "COS",
+      "id": "ulla-popken",
+      "name": "Ulla Popken",
+      "stufe": "mittel"
+    },
+    {
+      "id": "uniqlo",
+      "name": "Uniqlo",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "unisa",
+      "name": "Unisa",
       "stufe": "gehoben"
     },
     {
-      "id": "massimo-dutti",
-      "name": "Massimo Dutti",
+      "id": "up2fashion",
+      "name": "Up2Fashion",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "uta-raasch",
+      "name": "Uta Raasch",
       "stufe": "gehoben"
     },
     {
-      "id": "lacoste",
-      "name": "Lacoste",
+      "id": "valentino",
+      "name": "Valentino",
+      "stufe": "luxus"
+    },
+    {
+      "id": "valentino-red",
+      "name": "Valentino Red",
+      "stufe": "premium"
+    },
+    {
+      "id": "valextra",
+      "name": "Valextra",
+      "stufe": "luxus"
+    },
+    {
+      "id": "van-laack",
+      "name": "Van Laack",
+      "stufe": "premium"
+    },
+    {
+      "id": "vans",
+      "name": "Vans",
+      "stufe": "mittel"
+    },
+    {
+      "id": "veja",
+      "name": "Veja",
       "stufe": "gehoben"
     },
     {
-      "id": "ralph-lauren",
-      "name": "Ralph Lauren",
+      "id": "venice-beach",
+      "name": "Venice Beach",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "vera-mont-basic",
+      "name": "Vera Mont Basic",
+      "stufe": "mittel"
+    },
+    {
+      "id": "vero-moda",
+      "name": "Vero Moda",
+      "stufe": "mittel"
+    },
+    {
+      "id": "versace",
+      "name": "Versace",
+      "stufe": "luxus"
+    },
+    {
+      "id": "via-appia-due",
+      "name": "Via Appia Due",
+      "stufe": "mittel"
+    },
+    {
+      "id": "vila",
+      "name": "Vila",
+      "stufe": "mittel"
+    },
+    {
+      "id": "vince-camuto",
+      "name": "Vince Camuto",
       "stufe": "gehoben"
     },
     {
-      "id": "birkenstock",
-      "name": "Birkenstock",
+      "id": "vivance",
+      "name": "Vivance",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "vivienne-westwood",
+      "name": "Vivienne Westwood",
+      "stufe": "premium"
+    },
+    {
+      "id": "walbusch",
+      "name": "Walbusch",
+      "stufe": "mittel"
+    },
+    {
+      "id": "weekday",
+      "name": "Weekday",
+      "stufe": "mittel"
+    },
+    {
+      "id": "weekend-max-mara",
+      "name": "Weekend Max Mara",
       "stufe": "gehoben"
     },
     {
-      "id": "longchamp",
-      "name": "Longchamp",
+      "id": "wellensteyn",
+      "name": "Wellensteyn",
       "stufe": "gehoben"
     },
     {
-      "id": "michael-kors",
-      "name": "Michael Kors",
+      "id": "westbury",
+      "name": "Westbury",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "whistles",
+      "name": "Whistles",
       "stufe": "gehoben"
     },
     {
-      "id": "barbour",
-      "name": "Barbour",
-      "stufe": "gehoben"
+      "id": "windsor",
+      "name": "Windsor",
+      "stufe": "premium"
     },
     {
-      "id": "max-mara",
-      "name": "Max Mara",
-      "stufe": "premium",
+      "id": "woolrich",
+      "name": "Woolrich",
+      "stufe": "premium"
+    },
+    {
+      "id": "wrangler",
+      "name": "Wrangler",
+      "stufe": "mittel"
+    },
+    {
+      "id": "yessica",
+      "name": "Yessica",
+      "stufe": "guenstig"
+    },
+    {
+      "id": "zadig-voltaire",
+      "name": "Zadig & Voltaire",
+      "stufe": "premium"
+    },
+    {
+      "id": "zara",
+      "name": "Zara",
+      "stufe": "mittel",
       "haeufig": true
     },
     {
-      "id": "burberry",
-      "name": "Burberry",
-      "stufe": "premium"
+      "id": "zero",
+      "name": "Zero",
+      "stufe": "mittel"
     },
     {
-      "id": "escada",
-      "name": "Escada",
-      "stufe": "premium"
-    },
-    {
-      "id": "armani",
-      "name": "Armani",
-      "stufe": "premium"
-    },
-    {
-      "id": "moncler",
-      "name": "Moncler",
-      "stufe": "premium"
-    },
-    {
-      "id": "gucci",
-      "name": "Gucci",
-      "stufe": "premium"
-    },
-    {
-      "id": "prada",
-      "name": "Prada",
-      "stufe": "premium"
-    },
-    {
-      "id": "louis-vuitton",
-      "name": "Louis Vuitton",
-      "stufe": "premium"
-    },
-    {
-      "id": "chanel",
-      "name": "Chanel",
-      "stufe": "premium"
-    },
-    {
-      "id": "hermes",
-      "name": "Hermès",
-      "stufe": "premium"
+      "id": "zuhair-murad",
+      "name": "Zuhair Murad",
+      "stufe": "luxus"
     }
   ],
   "materialien": [
@@ -670,16 +2848,6 @@
       "aufschlag": 30
     },
     {
-      "id": "leinen",
-      "name": "Leinen",
-      "aufschlag": 15
-    },
-    {
-      "id": "seide",
-      "name": "Seide",
-      "aufschlag": 30
-    },
-    {
       "id": "kaschmir",
       "name": "Kaschmir",
       "aufschlag": 60
@@ -690,14 +2858,44 @@
       "aufschlag": 40
     },
     {
+      "id": "kamelhaar",
+      "name": "Kamelhaar",
+      "aufschlag": 50
+    },
+    {
+      "id": "seide",
+      "name": "Seide",
+      "aufschlag": 30
+    },
+    {
+      "id": "leinen",
+      "name": "Leinen",
+      "aufschlag": 15
+    },
+    {
       "id": "leder",
       "name": "Leder",
       "aufschlag": 40
     },
     {
+      "id": "wildleder",
+      "name": "Wildleder",
+      "aufschlag": 40
+    },
+    {
+      "id": "lammfell",
+      "name": "Lammfell",
+      "aufschlag": 50
+    },
+    {
       "id": "daunen",
       "name": "Daunen",
       "aufschlag": 30
+    },
+    {
+      "id": "membran",
+      "name": "Funktionsmembran (z. B. Gore-Tex)",
+      "aufschlag": 20
     }
   ],
   "zustaende": [

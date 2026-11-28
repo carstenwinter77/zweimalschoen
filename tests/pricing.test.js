@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { berechnePreis, materialAufschlag, roundPrice, sucheMarken, stufeFuer } from '../js/pricing.js';
+import { berechnePreis, buchstabe, materialAufschlag, materialienFuer, roundPrice, sucheMarken, stufeFuer } from '../js/pricing.js';
 import { importiere, exportiere, parseCSV, zahl } from '../js/csv.js';
 
 const daten = JSON.parse(readFileSync(new URL('../data/filialen/hildesheim.json', import.meta.url)));
@@ -110,4 +110,33 @@ test('Marken-Import meldet unbekannte Stufen', () => {
   const r = importiere(daten, 'marken', 'Marke;Stufe\nNeu GmbH;Super-Luxus\nAnders;Günstig\n');
   assert.equal(r.anzahl, 1);
   assert.equal(r.fehler.length, 1);
+});
+
+test('Nur realistische Materialien je Art', () => {
+  const ids = (k, a) => materialienFuer(daten, k, a).map((m) => m.id);
+  assert.ok(!ids('shirt', 't-shirt').includes('leder'), 'kein Leder beim T-Shirt');
+  assert.ok(ids('jacke', 'lederjacke').includes('leder'));
+  assert.equal(ids('pullover', 'pullover')[0], 'wolle', 'wahrscheinlichstes Material zuerst');
+  assert.deepEqual(ids('hose', 'jeans'), [], 'bei Jeans entfällt der Materialschritt');
+  for (const k of daten.kategorien) for (const a of k.arten) {
+    for (const id of a.materialien) assert.ok(daten.materialien.some((m) => m.id === id), `${a.name}: ${id}`);
+  }
+});
+
+test('Markenliste: viele Marken, alle in gültigen Stufen, keine Doppelten', () => {
+  assert.ok(daten.marken.length >= 300, `nur ${daten.marken.length} Marken`);
+  const namen = daten.marken.map((m) => m.name.toLowerCase());
+  assert.equal(new Set(namen).size, namen.length);
+  const stufen = new Set(daten.stufen.map((s) => s.id));
+  for (const m of daten.marken) assert.ok(stufen.has(m.stufe), m.name);
+  const aufschlaege = daten.stufen.map((s) => s.aufschlag);
+  assert.deepEqual([...aufschlaege].sort((a, b) => a - b), aufschlaege, 'Stufen aufsteigend nach Wertigkeit');
+});
+
+test('A–Z-Leiste ordnet Umlaute und Sonderzeichen richtig zu', () => {
+  assert.equal(buchstabe('Ölschläger'), 'O');
+  assert.equal(buchstabe('& Other Stories'), 'O');
+  assert.equal(buchstabe('5th Avenue'), '#');
+  assert.equal(buchstabe("'S Max Mara"), 'S');
+  assert.equal(buchstabe('esprit'), 'E');
 });

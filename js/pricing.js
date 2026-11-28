@@ -139,3 +139,18 @@ export function sucheMarken(marken, suchtext) {
       return aStart - bStart || a.name.localeCompare(b.name, 'de');
     });
 }
+
+/** Typische Aufschlag-Materialien für eine Art (wahrscheinlichste zuerst). Ohne Angabe: alle. */
+export function materialienFuer(data, kategorieId, artId) {
+  const kat = data.kategorien.find((k) => k.id === kategorieId);
+  const art = kat?.arten?.find((a) => a.id === artId);
+  const ids = art?.materialien ?? kat?.materialien;
+  if (!Array.isArray(ids)) return data.materialien;
+  return ids.map((id) => data.materialien.find((m) => m.id === id)).filter(Boolean);
+}
+
+/** Anfangsbuchstabe für die A–Z-Leiste: Umlaute zählen zum Grundbuchstaben, Sonderzeichen und Ziffern zu "#". */
+export function buchstabe(name) {
+  const c = normalisiere(String(name).replace(/^[^\p{L}\p{N}]+/u, '')).charAt(0).toUpperCase();
+  return /[A-Z]/.test(c) ? c : '#';
+}

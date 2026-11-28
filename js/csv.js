@@ -78,15 +78,16 @@ export const TABELLEN = {
   },
   grundpreise: {
     titel: 'Arten und Grundpreise',
-    kopf: ['Kategorie', 'Art', 'Grundpreis'],
-    export: (d) => d.kategorien.flatMap((k) => (k.arten ?? []).map((a) => [k.name, a.name, a.grundpreis])),
+    kopf: ['Kategorie', 'Art', 'Grundpreis', 'Typische Materialien'],
+    export: (d) => d.kategorien.flatMap((k) => (k.arten ?? []).map((a) => [k.name, a.name, a.grundpreis,
+      (a.materialien ?? []).map((id) => d.materialien.find((m) => m.id === id)?.name ?? id).join(', ')])),
     import(d, zeilen) {
       const fehler = [];
       // Kategorien bleiben erhalten (Icons, Reihenfolge), ihre Arten werden aus der Datei neu aufgebaut.
       const kategorien = d.kategorien.map((k) => ({ ...k, arten: [] }));
       let anzahl = 0;
       zeilen.forEach((z, i) => {
-        const [katText, artName, preisText] = z;
+        const [katText, artName, preisText, matText] = z;
         if (!katText || !artName) return;
         const preis = zahl(preisText);
         if (!Number.isFinite(preis)) { fehler.push(`Zeile ${i + 2}: Grundpreis "${preisText}" ungültig`); return; }
@@ -96,7 +97,13 @@ export const TABELLEN = {
           kategorien.push(kat);
         }
         const alt = d.kategorien.find((k) => k.id === kat.id)?.arten?.find((a) => normalisiere(a.name) === normalisiere(artName));
-        kat.arten.push({ id: alt?.id ?? slug(artName), name: artName, grundpreis: preis });
+        const materialien = [];
+        for (const n of String(matText ?? '').split(',').map((x) => x.trim()).filter(Boolean)) {
+          const id = findeId(d.materialien, n);
+          if (id) materialien.push(id);
+          else fehler.push(`Zeile ${i + 2}: Material "${n}" unbekannt, bitte erst bei den Materialaufschlägen anlegen`);
+        }
+        kat.arten.push({ id: alt?.id ?? slug(artName), name: artName, grundpreis: preis, materialien });
         anzahl++;
       });
       const leer = kategorien.filter((k) => !k.arten.length);
