@@ -221,6 +221,8 @@ function renderTeil(schritt) {
   };
   const waehleOber = (id) => {
     ober = id;
+    // Vorlesen: sagen, wo man jetzt ist.
+    u.sprich(id === 'alle' ? 'Alle Kleidungsstücke von A bis Z' : id ? (daten.oberkategorien ?? []).find((o) => o.id === id)?.name?.replace('&', 'und') : 'Alle Kategorien');
     u.render();
     // Nach dem Wechsel die Liste oben zeigen, nicht irgendwo mitten drin.
     requestAnimationFrame(() => document.querySelector('.ordner-teile')?.scrollIntoView({ block: 'start' }));
@@ -233,7 +235,7 @@ function renderTeil(schritt) {
   const reiter = h('div', { class: 'segmente ordner-bereiche', role: 'group', 'aria-label': 'Liste' },
     daten.bereiche.map((b) => h('button', {
       type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
-      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; u.render(); },
+      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; u.sprich(b.name.replace('A–Z', 'A bis Z')); u.render(); },
     }, bereichsName(b.name))));
   zeichne();
   return [kopf(schritt),
