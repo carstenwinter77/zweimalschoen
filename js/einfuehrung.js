@@ -27,12 +27,28 @@ function karten() {
 }
 
 /** Zeigt die Einführung. erzwingen: auch wenn sie schon gesehen wurde (aus den Einstellungen). */
+// Doppelt merken (localStorage und Cookie), falls ein Speicher vom Gerät geleert wird.
+function gesehen() {
+  try { if (localStorage.getItem(SCHLUESSEL)) return true; } catch { /* weiter */ }
+  return document.cookie.split('; ').some((c) => c.startsWith('zms_einfuehrung='));
+}
+function merke() {
+  const tag = new Date().toISOString().slice(0, 10);
+  try { localStorage.setItem(SCHLUESSEL, tag); } catch { /* egal */ }
+  try { document.cookie = `zms_einfuehrung=${tag}; max-age=${60 * 60 * 24 * 3650}; path=/; SameSite=Lax`; } catch { /* egal */ }
+}
+
 export function zeigeEinfuehrung(erzwingen = false) {
-  try { if (!erzwingen && localStorage.getItem(SCHLUESSEL)) return false; } catch { return false; }
+  if (!erzwingen) {
+    if (gesehen()) return false;
+    // Als Home-Bildschirm-App hat das iPhone einen eigenen Speicher. Wer die App installiert hat,
+    // kennt die Einführung schon aus Safari: dann nicht noch einmal zeigen.
+    if (alsApp()) { merke(); return false; }
+  }
   const liste = karten();
   let i = 0;
   const d = h('dialog', { class: 'einfuehrung', 'aria-labelledby': 'einf-titel' });
-  const fertig = () => { try { localStorage.setItem(SCHLUESSEL, new Date().toISOString().slice(0, 10)); } catch { /* egal */ } d.close(); };
+  const fertig = () => { merke(); d.close(); };
   d.addEventListener('close', () => { fertig(); d.remove(); }, { once: true });
   const zeichne = () => {
     const k = liste[i];
