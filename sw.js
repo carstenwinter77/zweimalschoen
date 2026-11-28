@@ -1,6 +1,6 @@
 // Service Worker: macht den Preisfinder offline nutzbar.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'v32';
+const VERSION = 'v33';
 const CACHE = `preisfinder-${VERSION}`;
 const DATEIEN = [
   './',
