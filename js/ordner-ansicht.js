@@ -321,7 +321,7 @@ function renderErgebnis(schritt) {
         r.hinweise.map((t) => h('p', { class: 'warnung' }, t)),
         s.marke?.absprache && h('div', { class: 'aktionen aktionen-links' }, u.lensKnopf()),
         s.marke?.absprache && u.lensHilfe())),
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Teil'))];
+    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
 
 // ---------- Neuware / Google Lens ----------
@@ -363,7 +363,7 @@ function renderNeuware(schritt, lens) {
     h('details', { class: 'hilfe ordner-tabelle' },
       h('summary', {}, 'Tabelle aus dem Ordner (Neuware, 1/3 vom Neupreis)'),
       h('table', { class: 'tabelle' }, h('tbody', {}, daten.neuware.map(([np, p]) => h('tr', {}, h('td', {}, euro(np)), h('td', {}, euro(p))))))),
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: naechstesTeil }, 'Nächstes Teil'))];
+    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
 
 export const ordnerDaten = () => daten;
