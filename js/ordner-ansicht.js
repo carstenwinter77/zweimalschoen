@@ -456,10 +456,27 @@ function oeffneSuche({ sprechen = false } = {}) {
     };
     r.onend = () => {
       hoerer = null; d.classList.remove('hoert');
+      if (!feld.value && status.textContent.startsWith('Ich höre')) status.textContent = 'Nichts verstanden. Noch einmal auf das Mikrofon tippen und deutlich sprechen.';
       const erkannt = feld.value && erkenne(daten, feld.value);
       if (erkannt?.teil) u.sprich(`${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?`);
     };
-    try { r.start(); } catch { hoerer = null; d.classList.remove('hoert'); }
+    // iPhone: Läuft gerade eine Ansage, bekommt die Spracherkennung kein Mikrofon.
+    try { speechSynthesis.cancel(); } catch { /* egal */ }
+    let gestartet = false;
+    r.onstart = () => { gestartet = true; };
+    r.onaudiostart = () => { gestartet = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
+    setTimeout(() => {
+      if (hoerer === r && !gestartet) {
+        try { r.abort(); } catch { /* egal */ }
+        status.textContent = `Die Spracherkennung startet hier nicht. ${tastatur}`;
+        feld.focus();
+      }
+    }, 4000);
+    try { r.start(); } catch (e) {
+      hoerer = null; d.classList.remove('hoert');
+      status.textContent = `Die Spracherkennung startet hier nicht (${e?.name ?? 'Fehler'}). ${tastatur}`;
+      feld.focus();
+    }
   }
 
   leere(d,
