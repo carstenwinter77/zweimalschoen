@@ -17,7 +17,7 @@ function setzeMethode(m) {
   window.scrollTo({ top: 0 });
 }
 function methodenReiter() {
-  const reiter = [['neu', 'Neue Methode'], ['ordner', 'Bewährte Methode']];
+  const reiter = [['ordner', 'Bewährte Methode'], ['neu', 'Neue Methode']];
   return h('div', { class: 'methoden-reiter', role: 'tablist', 'aria-label': 'Preismethode' }, reiter.map(([id, name]) => h('button', {
     type: 'button', role: 'tab', class: `methode-tab${methode === id ? ' aktiv' : ''}`, 'aria-selected': String(methode === id),
     onclick: () => { if (methode !== id) setzeMethode(id); },
