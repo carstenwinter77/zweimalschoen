@@ -635,3 +635,13 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .freude-symbol { font-size: 26px; }
 }
 :root[data-schrift='sehr-gross'] .freude-symbol { display: none; }
+
+/* Marken-Schritt: Abkürzungen ganz oben, kompakt in einer Reihe */
+.marken-schnell { margin-bottom: 14px; }
+.kacheln-schnell { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kacheln-schnell .kachel { min-height: 0; padding: 10px 8px; gap: 4px; }
+.kacheln-schnell .kachel-titel { font-size: 16px; line-height: 1.2; }
+@media (max-width: 560px) {
+  .kacheln-schnell .kachel-unter { display: none; }
+  .kacheln-schnell .kachel-titel { font-size: 15px; hyphens: auto; }
+}

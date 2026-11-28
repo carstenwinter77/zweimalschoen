@@ -265,6 +265,7 @@ function renderMarke(schritt, index) {
   };
 
   const ergebnisse = h('div', { class: 'marken-ergebnisse' });
+  const oben = h('div', { class: 'marken-schnell' });
   const vorhanden = new Set(d.marken.map((m) => buchstabe(m.name)));
   const leiste = h('div', { class: 'abc', role: 'group', 'aria-label': 'Marken nach Anfangsbuchstabe' });
   const zeichneLeiste = () => leere(leiste, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map((b) => h('button', {
@@ -300,14 +301,18 @@ function renderMarke(schritt, index) {
           titel: m.name, badge: stufeName(m.stufe), aktiv: sel.marke === m.id, onclick: () => waehleMarke(m),
         })))
         : h('p', { class: 'erklaerung' }, 'Diese Marke steht noch nicht in der Liste. Wie hochwertig ist sie ungefähr?'),
-      h('div', { class: 'kacheln' },
+      suchtext && !treffer.length && !stufenAuswahlOffen && stufenKacheln);
+    // Abkürzungen stehen ganz oben, damit niemand erst nach unten scrollen muss.
+    leere(oben,
+      h('div', { class: 'kacheln kacheln-schnell' },
         kachel({ titel: 'Unbekannt / No-Name', unter: 'ohne Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
           aktiv: sel.markeGesetzt && !sel.marke && !sel.stufe && !sel.lens, onclick: unbekannt }),
         kachel({ titel: 'Mit Google Lens suchen', unter: 'Foto machen, Neupreis eintragen', icon: '📷', klasse: 'kachel-neutral',
           aktiv: sel.lens, onclick: perLens }),
-        !(suchtext && !treffer.length) && !stufenAuswahlOffen && kachel({ titel: 'Marke nicht dabei', unter: 'Preisstufe selbst wählen', icon: '🏷️', klasse: 'kachel-neutral',
-          onclick: () => { stufenAuswahlOffen = true; zeichneErgebnisse(); } })),
-      (stufenAuswahlOffen || (suchtext && !treffer.length)) && [h('h3', { class: 'zwischentitel' }, 'Preisstufe wählen'), stufenKacheln]);
+        kachel({ titel: 'Marke nicht dabei', unter: 'Preisstufe selbst wählen', icon: '🏷️', klasse: 'kachel-neutral',
+          aktiv: stufenAuswahlOffen || (sel.markeGesetzt && !!sel.stufe),
+          onclick: () => { stufenAuswahlOffen = !stufenAuswahlOffen; zeichneErgebnisse(); } })),
+      stufenAuswahlOffen && [h('h3', { class: 'zwischentitel' }, 'Preisstufe wählen'), stufenKacheln]);
   };
 
   const suche = h('input', {
@@ -327,7 +332,7 @@ function renderMarke(schritt, index) {
   });
   zeichneLeiste();
   zeichneErgebnisse();
-  return [kopfzeile(schritt, index), suche, leiste, ergebnisse];
+  return [kopfzeile(schritt, index), oben, suche, leiste, ergebnisse];
 }
 
 function renderMaterial(schritt, index) {
