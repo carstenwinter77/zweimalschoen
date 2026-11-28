@@ -79,7 +79,7 @@ export const TABELLEN = {
   grundpreise: {
     titel: 'Arten und Grundpreise',
     kopf: ['Kategorie', 'Art', 'Grundpreis', 'Typische Materialien'],
-    export: (d) => d.kategorien.flatMap((k) => (k.arten ?? []).map((a) => [k.name, a.name, a.grundpreis,
+    export: (d) => d.kategorien.flatMap((k) => (k.arten ?? []).map((a) => [k.name, a.name.replace(/\u00ad/g, ''), a.grundpreis,
       (a.materialien ?? []).map((id) => d.materialien.find((m) => m.id === id)?.name ?? id).join(', ')])),
     import(d, zeilen) {
       const fehler = [];
@@ -103,7 +103,8 @@ export const TABELLEN = {
           if (id) materialien.push(id);
           else fehler.push(`Zeile ${i + 2}: Material "${n}" unbekannt, bitte erst bei den Materialaufschlägen anlegen`);
         }
-        kat.arten.push({ id: alt?.id ?? slug(artName), name: artName, grundpreis: preis, materialien });
+        // Name mit Trennstellen und Bild der bestehenden Art behalten.
+        kat.arten.push({ id: alt?.id ?? slug(artName), name: alt?.name ?? artName, ...(alt?.icon ? { icon: alt.icon } : {}), grundpreis: preis, materialien });
         anzahl++;
       });
       const leer = kategorien.filter((k) => !k.arten.length);

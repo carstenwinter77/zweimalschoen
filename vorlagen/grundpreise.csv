@@ -8,8 +8,10 @@ Bluse / Hemd;Hemd;3;Leinen, Seide
 Bluse / Hemd;Tunika;4;Leinen, Seide
 Pullover / Strick;Pullover;4;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
 Pullover / Strick;Strickjacke;4;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
-Pullover / Strick;Sweatshirt / Hoodie;4;Merinowolle
 Pullover / Strick;Rollkragenpullover;4;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
+Sweatshirt / Hoodie;Sweatshirt;4;
+Sweatshirt / Hoodie;Hoodie;4;
+Sweatshirt / Hoodie;Sweatjacke / Zip-Hoodie;5;
 Hose / Jeans;Jeans;4;
 Hose / Jeans;Stoffhose;4;Wolle, Leinen, Seide
 Hose / Jeans;Shorts;3;Leinen

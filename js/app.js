@@ -174,7 +174,7 @@ function renderSchritt(schritt, index) {
       const kat = byId(d.kategorien, sel.kategorie);
       return [kopfzeile({ ...schritt, titel: `Welche Art ${kat.name}?` }, index),
         h('div', { class: 'kacheln' }, (kat.arten ?? []).map((a) => kachel({
-          titel: a.name, unter: `Grundpreis ${formatEuro(a.grundpreis)}`, aktiv: sel.art === a.id,
+          titel: a.name, icon: a.icon, unter: `Grundpreis ${formatEuro(a.grundpreis)}`, aktiv: sel.art === a.id,
           onclick: () => {
             if (sel.art !== a.id) { sel.materialien = {}; sel.materialGesetzt = false; }
             sel.art = a.id; weiter();
@@ -550,7 +550,7 @@ function renderErgebnis(schritt, index) {
     : { ...sel, neupreis: null });
   const kat = byId(d.kategorien, sel.kategorie);
   const endpreis = sel.angepasst ?? r.preis;
-  const label = sel.preisschild ? 'Neupreis bekannt' : !kat ? `Google Lens${sel.lensMarke.trim() ? ` · ${sel.lensMarke.trim()}` : ''}` : `${iconText(kat.icon)}${r.art?.name ?? kat.name} · ${markenText()}`;
+  const label = sel.preisschild ? 'Neupreis bekannt' : !kat ? `Google Lens${sel.lensMarke.trim() ? ` · ${sel.lensMarke.trim()}` : ''}` : `${iconText(r.art?.icon ?? kat.icon)}${r.art?.name ?? kat.name} · ${markenText()}`;
   const badge = sel.preisschild ? h('span', { class: 'badge stufe-lens' }, `${formatAnteil(d.einstellungen.neupreisAnteil ?? 100 / 3)} vom Neupreis`)
     : sel.lens ? h('span', { class: 'badge stufe-lens' }, 'Über Google Lens')
       : h('span', { class: `badge stufe-${r.stufe.id}` }, `Stufe ${r.stufe.name}`);

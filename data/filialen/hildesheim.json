@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "platzhalter": true,
   "filiale": {
     "id": "hildesheim",
@@ -76,7 +76,8 @@
             "leinen",
             "merino",
             "seide"
-          ]
+          ],
+          "icon": "👕"
         },
         {
           "id": "top",
@@ -85,24 +86,27 @@
           "materialien": [
             "seide",
             "leinen"
-          ]
+          ],
+          "icon": "icons/arten/top.svg"
         },
         {
           "id": "poloshirt",
           "name": "Poloshirt",
           "grundpreis": 3,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/poloshirt.svg"
         },
         {
           "id": "langarmshirt",
-          "name": "Langarmshirt",
+          "name": "Langarm­shirt",
           "grundpreis": 3,
           "materialien": [
             "merino",
             "wolle",
             "seide",
             "leinen"
-          ]
+          ],
+          "icon": "icons/arten/langarmshirt.svg"
         }
       ]
     },
@@ -118,7 +122,8 @@
           "materialien": [
             "seide",
             "leinen"
-          ]
+          ],
+          "icon": "👚"
         },
         {
           "id": "hemd",
@@ -127,7 +132,8 @@
           "materialien": [
             "leinen",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/hemd.svg"
         },
         {
           "id": "tunika",
@@ -136,7 +142,8 @@
           "materialien": [
             "leinen",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/tunika.svg"
         }
       ]
     },
@@ -154,37 +161,60 @@
             "merino",
             "kaschmir",
             "alpaka"
-          ]
+          ],
+          "icon": "icons/arten/pullover.svg"
         },
         {
           "id": "strickjacke",
-          "name": "Strickjacke",
+          "name": "Strick­jacke",
           "grundpreis": 4,
           "materialien": [
             "wolle",
             "merino",
             "kaschmir",
             "alpaka"
-          ]
-        },
-        {
-          "id": "sweatshirt-hoodie",
-          "name": "Sweatshirt / Hoodie",
-          "grundpreis": 4,
-          "materialien": [
-            "merino"
-          ]
+          ],
+          "icon": "icons/arten/strickjacke.svg"
         },
         {
           "id": "rollkragenpullover",
-          "name": "Rollkragenpullover",
+          "name": "Rollkragen­pullover",
           "grundpreis": 4,
           "materialien": [
             "wolle",
             "merino",
             "kaschmir",
             "alpaka"
-          ]
+          ],
+          "icon": "icons/arten/rollkragen.svg"
+        }
+      ]
+    },
+    {
+      "id": "sweat",
+      "name": "Sweatshirt / Hoodie",
+      "icon": "icons/arten/hoodie.svg",
+      "arten": [
+        {
+          "id": "sweatshirt",
+          "name": "Sweatshirt",
+          "grundpreis": 4,
+          "materialien": [],
+          "icon": "icons/arten/sweatshirt.svg"
+        },
+        {
+          "id": "hoodie",
+          "name": "Hoodie",
+          "grundpreis": 4,
+          "materialien": [],
+          "icon": "icons/arten/hoodie.svg"
+        },
+        {
+          "id": "sweatjacke",
+          "name": "Sweat­jacke / Zip-Hoodie",
+          "grundpreis": 5,
+          "materialien": [],
+          "icon": "icons/arten/sweatjacke.svg"
         }
       ]
     },
@@ -197,7 +227,8 @@
           "id": "jeans",
           "name": "Jeans",
           "grundpreis": 4,
-          "materialien": []
+          "materialien": [],
+          "icon": "👖"
         },
         {
           "id": "stoffhose",
@@ -207,7 +238,8 @@
             "wolle",
             "leinen",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/stoffhose.svg"
         },
         {
           "id": "shorts",
@@ -215,7 +247,8 @@
           "grundpreis": 3,
           "materialien": [
             "leinen"
-          ]
+          ],
+          "icon": "🩳"
         },
         {
           "id": "leggings",
@@ -223,7 +256,8 @@
           "grundpreis": 2,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/arten/leggings.svg"
         },
         {
           "id": "jumpsuit",
@@ -232,7 +266,8 @@
           "materialien": [
             "leinen",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/jumpsuit.svg"
         }
       ]
     },
@@ -250,7 +285,8 @@
             "leder",
             "wildleder",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/minirock.svg"
         },
         {
           "id": "midirock",
@@ -262,7 +298,8 @@
             "leinen",
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "icons/rock.svg"
         },
         {
           "id": "maxirock",
@@ -272,7 +309,8 @@
             "seide",
             "leinen",
             "wolle"
-          ]
+          ],
+          "icon": "icons/arten/maxirock.svg"
         }
       ]
     },
@@ -283,23 +321,25 @@
       "arten": [
         {
           "id": "sommerkleid",
-          "name": "Sommerkleid",
+          "name": "Sommer­kleid",
           "grundpreis": 5,
           "materialien": [
             "leinen",
             "seide"
-          ]
+          ],
+          "icon": "👗"
         },
         {
           "id": "strickkleid",
-          "name": "Strickkleid",
+          "name": "Strick­kleid",
           "grundpreis": 6,
           "materialien": [
             "wolle",
             "merino",
             "kaschmir",
             "alpaka"
-          ]
+          ],
+          "icon": "icons/arten/strickkleid.svg"
         },
         {
           "id": "etuikleid",
@@ -309,15 +349,17 @@
             "wolle",
             "seide",
             "leinen"
-          ]
+          ],
+          "icon": "icons/arten/etuikleid.svg"
         },
         {
           "id": "abendkleid",
-          "name": "Abendkleid",
+          "name": "Abend­kleid",
           "grundpreis": 10,
           "materialien": [
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/abendkleid.svg"
         }
       ]
     },
@@ -335,7 +377,8 @@
             "leinen",
             "kaschmir",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/blazer.svg"
         },
         {
           "id": "sakko",
@@ -346,7 +389,8 @@
             "leinen",
             "kaschmir",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/sakko.svg"
         },
         {
           "id": "kostuem-anzug",
@@ -357,7 +401,8 @@
             "leinen",
             "kaschmir",
             "seide"
-          ]
+          ],
+          "icon": "icons/arten/anzug.svg"
         }
       ]
     },
@@ -368,79 +413,87 @@
       "arten": [
         {
           "id": "uebergangsjacke",
-          "name": "Übergangsjacke",
+          "name": "Übergangs­jacke",
           "grundpreis": 6,
           "materialien": [
             "wolle",
             "leder",
             "wildleder",
             "membran"
-          ]
+          ],
+          "icon": "icons/arten/uebergangsjacke.svg"
         },
         {
           "id": "jeansjacke",
           "name": "Jeansjacke",
           "grundpreis": 6,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/jeansjacke.svg"
         },
         {
           "id": "lederjacke",
-          "name": "Lederjacke",
+          "name": "Leder­jacke",
           "grundpreis": 12,
           "materialien": [
             "leder",
             "wildleder",
             "lammfell"
-          ]
+          ],
+          "icon": "icons/arten/lederjacke.svg"
         },
         {
           "id": "daunenjacke",
-          "name": "Daunenjacke",
+          "name": "Daunen­jacke",
           "grundpreis": 10,
           "materialien": [
             "daunen",
             "membran"
-          ]
+          ],
+          "icon": "icons/arten/daunenjacke.svg"
         },
         {
           "id": "steppjacke",
-          "name": "Steppjacke",
+          "name": "Stepp­jacke",
           "grundpreis": 7,
           "materialien": [
             "daunen"
-          ]
+          ],
+          "icon": "icons/arten/steppjacke.svg"
         },
         {
           "id": "winterjacke",
-          "name": "Winterjacke",
+          "name": "Winter­jacke",
           "grundpreis": 9,
           "materialien": [
             "daunen",
             "wolle",
             "lammfell",
             "membran"
-          ]
+          ],
+          "icon": "icons/arten/winterjacke.svg"
         },
         {
           "id": "regen-funktionsjacke",
-          "name": "Regen- / Funktionsjacke",
+          "name": "Regen- / Funktions­jacke",
           "grundpreis": 8,
           "materialien": [
             "membran"
-          ]
+          ],
+          "icon": "icons/arten/regenjacke.svg"
         },
         {
           "id": "fleecejacke",
-          "name": "Fleecejacke",
+          "name": "Fleece­jacke",
           "grundpreis": 5,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/fleecejacke.svg"
         }
       ]
     },
     {
       "id": "mantel",
       "name": "Mantel",
-      "icon": "🧥",
+      "icon": "icons/mantel.svg",
       "arten": [
         {
           "id": "wollmantel",
@@ -451,7 +504,8 @@
             "kaschmir",
             "kamelhaar",
             "alpaka"
-          ]
+          ],
+          "icon": "icons/mantel.svg"
         },
         {
           "id": "trenchcoat",
@@ -459,16 +513,18 @@
           "grundpreis": 10,
           "materialien": [
             "wolle"
-          ]
+          ],
+          "icon": "icons/arten/trenchcoat.svg"
         },
         {
           "id": "daunenmantel",
-          "name": "Daunenmantel",
+          "name": "Daunen­mantel",
           "grundpreis": 12,
           "materialien": [
             "daunen",
             "membran"
-          ]
+          ],
+          "icon": "icons/arten/daunenmantel.svg"
         },
         {
           "id": "parka",
@@ -478,7 +534,8 @@
             "daunen",
             "lammfell",
             "membran"
-          ]
+          ],
+          "icon": "icons/arten/parka.svg"
         }
       ]
     },
@@ -489,70 +546,80 @@
       "arten": [
         {
           "id": "sportshirt",
-          "name": "Sport- / Funktionsshirt",
+          "name": "Sport- / Funktions­shirt",
           "grundpreis": 3,
           "materialien": [
             "merino"
-          ]
+          ],
+          "icon": "icons/arten/sportshirt.svg"
         },
         {
           "id": "trikot",
           "name": "Trikot (Fußball u. a.)",
           "grundpreis": 5,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/trikot.svg"
         },
         {
           "id": "sporthose",
           "name": "Sporthose / Shorts",
           "grundpreis": 3,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/sporthose.svg"
         },
         {
           "id": "tights",
           "name": "Leggings / Tights",
           "grundpreis": 3,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/tights.svg"
         },
         {
           "id": "sport-bh",
           "name": "Sport-BH",
           "grundpreis": 2,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/sport-bh.svg"
         },
         {
           "id": "trainingsjacke",
-          "name": "Trainingsjacke",
+          "name": "Trainings­jacke",
           "grundpreis": 4,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/trainingsjacke.svg"
         },
         {
           "id": "trainingsanzug",
-          "name": "Trainingsanzug",
+          "name": "Trainings­anzug",
           "grundpreis": 6,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/arten/trainingsanzug.svg"
         },
         {
           "id": "laufjacke",
-          "name": "Lauf- / Outdoorjacke",
+          "name": "Lauf- / Outdoor­jacke",
           "grundpreis": 5,
           "materialien": [
             "membran",
             "merino"
-          ]
+          ],
+          "icon": "icons/arten/laufjacke.svg"
         },
         {
           "id": "fussballschuhe",
-          "name": "Fußballschuhe",
+          "name": "Fußball­schuhe",
           "grundpreis": 5,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/schuhe/fussballschuhe.svg"
         },
         {
           "id": "laufschuhe",
-          "name": "Lauf- / Sportschuhe",
+          "name": "Lauf- / Sport­schuhe",
           "grundpreis": 5,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/schuhe/laufschuhe.svg"
         }
       ]
     },
@@ -568,44 +635,50 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "👟"
         },
         {
           "id": "laufschuhe",
-          "name": "Lauf- / Sportschuhe",
+          "name": "Lauf- / Sport­schuhe",
           "grundpreis": 5,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/schuhe/laufschuhe.svg"
         },
         {
           "id": "fussballschuhe",
-          "name": "Fußballschuhe",
+          "name": "Fußball­schuhe",
           "grundpreis": 5,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/schuhe/fussballschuhe.svg"
         },
         {
           "id": "hallen-tennisschuhe",
-          "name": "Hallen- / Tennisschuhe",
+          "name": "Hallen- / Tennis­schuhe",
           "grundpreis": 4,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/schuhe/hallenschuhe.svg"
         },
         {
           "id": "halbschuhe",
-          "name": "Halbschuhe / Schnürschuhe",
+          "name": "Halb­schuhe / Schnür­schuhe",
           "grundpreis": 5,
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "icons/schuhe/halbschuhe.svg"
         },
         {
           "id": "business-schuhe",
-          "name": "Business-Schuhe (Oxford, Derby, Budapester)",
+          "name": "Business-Schuhe (Oxford, Derby, Buda­pester)",
           "grundpreis": 8,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "👞"
         },
         {
           "id": "loafer",
@@ -614,7 +687,8 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "icons/schuhe/loafer.svg"
         },
         {
           "id": "bootsschuhe",
@@ -622,17 +696,19 @@
           "grundpreis": 4,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/schuhe/bootsschuhe.svg"
         },
         {
           "id": "stiefeletten",
-          "name": "Stiefeletten / Chelsea Boots",
+          "name": "Stiefe­letten / Chelsea Boots",
           "grundpreis": 6,
           "materialien": [
             "leder",
             "wildleder",
             "lammfell"
-          ]
+          ],
+          "icon": "icons/schuhe/stiefeletten.svg"
         },
         {
           "id": "stiefel",
@@ -642,34 +718,38 @@
             "leder",
             "wildleder",
             "lammfell"
-          ]
+          ],
+          "icon": "👢"
         },
         {
           "id": "winterstiefel",
-          "name": "Winterstiefel",
+          "name": "Winter­stiefel",
           "grundpreis": 8,
           "materialien": [
             "leder",
             "wildleder",
             "lammfell",
             "membran"
-          ]
+          ],
+          "icon": "icons/schuhe/winterstiefel.svg"
         },
         {
           "id": "wanderschuhe",
-          "name": "Wander- / Trekkingschuhe",
+          "name": "Wander- / Trekking­schuhe",
           "grundpreis": 7,
           "materialien": [
             "leder",
             "wildleder",
             "membran"
-          ]
+          ],
+          "icon": "🥾"
         },
         {
           "id": "gummistiefel",
-          "name": "Gummistiefel",
+          "name": "Gummi­stiefel",
           "grundpreis": 3,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/schuhe/gummistiefel.svg"
         },
         {
           "id": "pumps",
@@ -678,7 +758,8 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "👠"
         },
         {
           "id": "ballerinas",
@@ -687,7 +768,8 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "🩰"
         },
         {
           "id": "sandalen",
@@ -695,21 +777,24 @@
           "grundpreis": 3,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "👡"
         },
         {
           "id": "pantoletten",
-          "name": "Pantoletten / Clogs",
+          "name": "Panto­letten / Clogs",
           "grundpreis": 3,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/schuhe/pantoletten.svg"
         },
         {
           "id": "espadrilles",
           "name": "Espadrilles",
           "grundpreis": 2,
-          "materialien": []
+          "materialien": [],
+          "icon": "icons/schuhe/espadrilles.svg"
         },
         {
           "id": "hausschuhe",
@@ -718,7 +803,8 @@
           "materialien": [
             "lammfell",
             "wolle"
-          ]
+          ],
+          "icon": "icons/schuhe/hausschuhe.svg"
         }
       ]
     },
@@ -734,16 +820,18 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "👜"
         },
         {
           "id": "umhaengetasche",
-          "name": "Umhängetasche",
+          "name": "Umhänge­tasche",
           "grundpreis": 4,
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "icons/arten/umhaengetasche.svg"
         },
         {
           "id": "clutch",
@@ -753,7 +841,8 @@
             "leder",
             "wildleder",
             "seide"
-          ]
+          ],
+          "icon": "👛"
         },
         {
           "id": "shopper",
@@ -761,7 +850,8 @@
           "grundpreis": 4,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/arten/shopper.svg"
         },
         {
           "id": "rucksack",
@@ -769,21 +859,24 @@
           "grundpreis": 4,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "🎒"
         },
         {
           "id": "sport-reisetasche",
-          "name": "Sport- / Reisetasche",
+          "name": "Sport- / Reise­tasche",
           "grundpreis": 4,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/arten/sporttasche.svg"
         },
         {
           "id": "koffer",
           "name": "Koffer / Trolley",
           "grundpreis": 8,
-          "materialien": []
+          "materialien": [],
+          "icon": "🧳"
         },
         {
           "id": "guerteltasche",
@@ -791,7 +884,8 @@
           "grundpreis": 3,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/arten/guerteltasche.svg"
         },
         {
           "id": "geldboerse",
@@ -800,15 +894,17 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "icons/arten/geldboerse.svg"
         },
         {
           "id": "etui",
-          "name": "Karten- / Schlüsseletui",
+          "name": "Karten- / Schlüssel­etui",
           "grundpreis": 2,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "icons/arten/etui.svg"
         }
       ]
     },
@@ -827,7 +923,8 @@
             "seide",
             "merino",
             "alpaka"
-          ]
+          ],
+          "icon": "🧣"
         },
         {
           "id": "muetze",
@@ -838,7 +935,8 @@
             "kaschmir",
             "merino",
             "alpaka"
-          ]
+          ],
+          "icon": "icons/arten/muetze.svg"
         },
         {
           "id": "hut-cap",
@@ -848,7 +946,8 @@
             "wolle",
             "leinen",
             "leder"
-          ]
+          ],
+          "icon": "🧢"
         },
         {
           "id": "handschuhe",
@@ -859,7 +958,8 @@
             "wolle",
             "kaschmir",
             "lammfell"
-          ]
+          ],
+          "icon": "🧤"
         },
         {
           "id": "guertel",
@@ -868,7 +968,8 @@
           "materialien": [
             "leder",
             "wildleder"
-          ]
+          ],
+          "icon": "icons/arten/guertel.svg"
         },
         {
           "id": "krawatte",
@@ -877,27 +978,31 @@
           "materialien": [
             "seide",
             "wolle"
-          ]
+          ],
+          "icon": "icons/arten/krawatte.svg"
         },
         {
           "id": "sonnenbrille",
           "name": "Sonnenbrille",
           "grundpreis": 3,
-          "materialien": []
+          "materialien": [],
+          "icon": "🕶️"
         },
         {
           "id": "uhr",
-          "name": "Armbanduhr",
+          "name": "Armband­uhr",
           "grundpreis": 5,
           "materialien": [
             "leder"
-          ]
+          ],
+          "icon": "⌚"
         },
         {
           "id": "modeschmuck",
-          "name": "Modeschmuck",
+          "name": "Mode­schmuck",
           "grundpreis": 2,
-          "materialien": []
+          "materialien": [],
+          "icon": "💍"
         },
         {
           "id": "haarschmuck",
@@ -905,13 +1010,15 @@
           "grundpreis": 1,
           "materialien": [
             "seide"
-          ]
+          ],
+          "icon": "🎀"
         },
         {
           "id": "regenschirm",
-          "name": "Regenschirm",
+          "name": "Regen­schirm",
           "grundpreis": 2,
-          "materialien": []
+          "materialien": [],
+          "icon": "☂️"
         }
       ]
     }

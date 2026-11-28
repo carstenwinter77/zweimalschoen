@@ -580,3 +580,8 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 /* Logo: hell auf Weiß, im Dunkelmodus helle Variante ohne weißen Kasten */
 .logo-fuer-hell { display: var(--logo-hell-anzeige, block); }
 .logo-fuer-dunkel { display: var(--logo-dunkel-anzeige, none); background: transparent; }
+
+/* Kacheltitel: nur an Silben (weiche Trennstellen, hyphens) umbrechen, nie einzelne Buchstaben */
+.kachel-titel, .kachel-unter { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@supports (hyphens: auto) { .kachel-titel { hyphens: auto; } }
+.kachel-bild { width: 1.25em; height: 1.25em; }
