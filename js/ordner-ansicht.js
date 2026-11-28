@@ -301,13 +301,16 @@ function renderMaterial(schritt) {
       } }, a === 0 ? 'keins' : `${a} %`))));
   });
   zeigeSumme();
+  const keins = () => { s.materialien = {}; s.materialGesetzt = true; gehe('ergebnis'); };
   return [kopf(schritt, () => gehe('marke')),
+    // Der häufigste Fall zuerst: ein Tipp, und es geht direkt zum Preis.
+    h('div', { class: 'kacheln kacheln-schnell ordner-kein-material' },
+      u.kachel({ titel: 'Kein besonderes Material', unter: 'direkt zum Preis', klasse: 'kachel-neutral', onclick: keins })),
     h('p', { class: 'erklaerung' }, 'Nur bei Seide, Cashmere, Leinen, Alpaka, Merino oder Daunen. Steht weniger als 100 % auf dem Etikett, zählt der Aufschlag anteilig.'),
     h('div', { class: 'ordner-materialien' }, zeilen),
     summe,
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => { s.materialGesetzt = true; gehe('ergebnis'); } }, 'Weiter zum Preis'),
-      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { s.materialien = {}; s.materialGesetzt = true; gehe('ergebnis'); } }, 'Kein besonderes Material'))];
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => { s.materialGesetzt = true; gehe('ergebnis'); } }, 'Weiter zum Preis'))];
 }
 
 // ---------- Ergebnis ----------
