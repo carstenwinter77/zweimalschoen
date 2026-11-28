@@ -14,56 +14,59 @@ function waehle(liste, gruppe) {
   return liste[i];
 }
 
+// Nur Wertschätzung, keine Behauptungen über Spenden, Verkäufe oder den Alltag im Laden.
 const FUND_PREMIUM = [
-  ['Schöner Fund!', 'Das Teil hat Klasse. Jemand wird sich sehr darüber freuen.'],
-  ['Na, sieh mal an!', '{marke} im Spendensack, das ist ein kleiner Glücksmoment.'],
-  ['Gutes Auge!', 'So ein Teil verdient einen Ehrenplatz auf der Stange.'],
-  ['Qualität erkannt!', 'Gut gemacht. Davon profitieren am Ende alle.'],
+  ['Schöner Fund!', 'Das Teil hat Klasse. Gut, dass du es entdeckt hast.'],
+  ['Na, sieh mal an!', '{marke}, da hast du ein gutes Auge bewiesen.'],
+  ['Gutes Auge!', 'So ein Teil verdient einen schönen Platz.'],
+  ['Qualität erkannt!', 'Gut gemacht, danke für deine Sorgfalt.'],
   ['Da strahlt der Laden.', '{marke} bekommt jetzt ein zweites, schönes Leben.'],
   ['Volltreffer!', 'Solche Funde machen Second Hand so besonders.'],
-  ['Hübsch, hübsch!', 'Das wird nicht lange hängen bleiben.'],
-  ['Zweimal schön, mindestens!', 'Erst für die Spenderin oder den Spender, jetzt für jemand Neues.'],
+  ['Hübsch, hübsch!', 'Schön, dass du so genau hinschaust.'],
+  ['Zweimal schön, mindestens!', 'Erst für die Person, die es gespendet hat, jetzt für jemand Neues.'],
   ['Ein echtes Lieblingsstück.', 'Danke, dass du so genau hinschaust.'],
-  ['Feine Ware!', 'Mit {marke} hilft der Erlös gleich doppelt.'],
+  ['Feine Ware!', '{marke} in guten Händen. Danke dir!'],
 ];
 
 const FUND_LUXUS = [
   ['Wow, ein Schatz!', '{marke} findet man nicht alle Tage. Bitte kurz die Echtheit prüfen.'],
-  ['Großer Moment!', 'Das ist ein Fund für die Vitrine. Echtheit prüfen nicht vergessen.'],
+  ['Großer Moment!', 'Ein Fund für die Vitrine. Echtheit prüfen nicht vergessen.'],
   ['Da glänzt etwas.', '{marke}! Am besten kurz der Filialleitung zeigen.'],
-  ['Sternstunde!', 'So ein Teil bringt richtig etwas für die gute Sache.'],
-  ['Hut ab!', 'Luxus im Spendensack. Erst Etikett und Nähte genau ansehen.'],
-  ['Juwel entdeckt!', '{marke} macht heute jemanden sehr glücklich.'],
+  ['Sternstunde!', 'Toll entdeckt. Danke für dein gutes Auge.'],
+  ['Hut ab!', 'Ein besonderes Stück. Erst Etikett und Nähte genau ansehen.'],
+  ['Juwel entdeckt!', '{marke}, schön, dass du es erkannt hast.'],
 ];
 
+// Begrüßung: einfach Wertschätzung für die Kollegin oder den Kollegen.
 const GRUSS = {
   morgen: [
-    ['Guten Morgen!', 'Schön, dass du da bist. Auf einen guten Tag im Laden.'],
-    ['Moin!', 'Kaffee in der Hand? Dann kann es losgehen.'],
-    ['Guten Morgen, schön dich zu sehen!', 'Mal schauen, welche Schätze heute auf dich warten.'],
+    ['Guten Morgen!', 'Schön, dass du da bist.'],
+    ['Moin!', 'Schön, dich zu sehen. Danke, dass du heute dabei bist.'],
+    ['Guten Morgen, schön dich zu sehen!', 'Wir freuen uns, dass du da bist.'],
   ],
   mittag: [
     ['Hallo!', 'Schön, dass du da bist. Danke für deine Zeit.'],
-    ['Mahlzeit!', 'Frisch gestärkt geht das Auszeichnen gleich doppelt so gut.'],
+    ['Hallo, schön dich zu sehen!', 'Danke, dass du mit anpackst.'],
   ],
   nachmittag: [
-    ['Hallo, schön dass du da bist!', 'Jedes Teil, das du auszeichnest, hilft weiter.'],
-    ['Schönen Nachmittag!', 'Auf viele gute Funde heute.'],
+    ['Hallo, schön dass du da bist!', 'Danke für deinen Einsatz.'],
+    ['Schönen Nachmittag!', 'Gut, dass du da bist.'],
   ],
   abend: [
-    ['Guten Abend!', 'Schön, dass du dir noch Zeit nimmst. Danke dir!'],
-    ['Hallo zum Feierabend-Endspurt!', 'Noch ein paar Teile, dann ist geschafft.'],
+    ['Guten Abend!', 'Schön, dass du da bist. Danke dir!'],
+    ['Hallo!', 'Danke, dass du dir Zeit nimmst.'],
   ],
   immer: [
-    ['Hallo, schön dass du da bist!', 'Ohne dich gäbe es hier keine zweite Chance für schöne Kleidung.'],
-    ['Willkommen zurück!', 'Die Preisliste ist bereit, die Schätze auch.'],
-    ['Schön, dich zu sehen!', 'Auf einen Tag voller guter Funde.'],
+    ['Hallo, schön dass du da bist!', 'Deine Hilfe macht hier den Unterschied.'],
+    ['Willkommen!', 'Schön, dass du heute dabei bist.'],
+    ['Schön, dich zu sehen!', 'Danke für alles, was du hier tust.'],
+    ['Hallo!', 'Wie gut, dass es dich gibt. Danke für deine Zeit.'],
   ],
   // Getrennt nach Wochentag, 0 = Sonntag.
   tag: {
     1: [['Guten Start in die Woche!', 'Schön, dass du da bist.']],
-    5: [['Hallo, es ist Freitag!', 'Schön, dass du da bist. Das Wochenende ist schon in Sicht.']],
-    6: [['Hallo am Samstag!', 'Samstags kommen oft die schönsten Spenden. Viel Freude!']],
+    5: [['Hallo!', 'Schön, dass du auch heute da bist. Danke dir!']],
+    6: [['Hallo!', 'Schön, dass du dir am Samstag Zeit nimmst. Danke!']],
   },
 };
 
