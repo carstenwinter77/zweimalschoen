@@ -1,6 +1,7 @@
 // Einstellungen: Oberkategorien, größere Schrift, mehr Kontrast, Vorlesen, weniger Bewegung, Haptik.
 // Die Einstellungen gelten pro Gerät und werden lokal gespeichert.
 import { h, leere } from './dom.js';
+import { zeigeEinfuehrung } from './einfuehrung.js';
 
 const SCHLUESSEL = 'zms:ansicht';
 const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true };
@@ -150,7 +151,8 @@ export function initAnsicht(knopf, { geaendert } = {}) {
             h('li', {}, 'Edles Material vom Etikett mit Anteil eintragen, sonst „Kein besonderes Material“.'),
             h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
             h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'),
-            h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.'))),
+            h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.')),
+          h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { dialog.close(); zeigeEinfuehrung(true); } }, 'Einführung noch einmal ansehen')),
         aktionen()));
   };
 

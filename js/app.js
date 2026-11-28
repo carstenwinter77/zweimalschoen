@@ -5,6 +5,7 @@ import { aktiveFiliale, ladeDaten, ladeFilialen, raeumeAlteLokaleDatenAuf } from
 import { zeigeAdmin } from './admin.js';
 import { zeigeOrdnerAdmin } from './ordner-admin.js';
 import { begruesse, feiereFund } from './freude.js';
+import { zeigeEinfuehrung } from './einfuehrung.js';
 import { ladeOrdner, ordnerDaten, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
 
 // Zwei Methoden: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
@@ -631,7 +632,8 @@ async function start() {
     await ladeOrdner(ctx.filiale.id);
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
-    begruesse();
+    // Beim allerersten Start die Einführung, sonst der Gruß des Tages.
+    if (!zeigeEinfuehrung()) begruesse();
   } catch (e) {
     leere(app, h('div', { class: 'fehler' }, h('h2', {}, 'Die Preisliste konnte nicht geladen werden.'), h('p', {}, String(e.message ?? e))));
   }

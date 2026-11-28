@@ -729,7 +729,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 }
 .ordner-buchstabe .anzahl { font-size: 15px; font-weight: 400; letter-spacing: 0; opacity: .85; margin-left: 6px; }
 .abc-sprung { margin: 12px 0 4px; }
-.kachel-absprache .kachel-unter { color: var(--gold-dunkel); font-weight: 500; }
+.kachel-absprache .kachel-unter { color: #7a5300; color: light-dark(#7a5300, #ffcf5c); font-weight: 500; }
 .preis.preis-spanne { font-size: clamp(30px, 12cqi, 64px); }
 .ordner-materialien { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); margin: 12px 0; }
 .ordner-material { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; }
@@ -772,3 +772,179 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 /* Schalter in den Einstellungen: bei sehr großer Schrift rutscht der Schalter unter den Text statt aus dem Bild. */
 .schalter { flex-wrap: wrap; }
 .schalter-text { flex: 1 1 9em; min-width: 0; }
+
+/* ======================================================================
+   Umbau Nutzererlebnis (28.11.2026)
+   ====================================================================== */
+
+/* ---------- Daumenleiste unten: Zurück, Suchen, Sprechen, Nächstes ---------- */
+.daumenleiste {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  padding: 6px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
+  background: color-mix(in srgb, var(--flaeche) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  border-top: 1px solid var(--beere-rand);
+  view-transition-name: daumenleiste;
+}
+.daumen-knopf {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 54px; border: 0; border-radius: 14px; background: none; color: var(--pflaume);
+  font-size: 13px; line-height: 1.1;
+}
+.daumen-knopf:disabled { opacity: .35; cursor: default; }
+.daumen-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.daumen-suchen, .daumen-sprechen { color: var(--beere); }
+.daumen-sprechen svg { background: var(--akzent); color: var(--auf-dunkel); border-radius: 50%; padding: 4px; width: 34px; height: 34px; margin-top: -4px; }
+@media (hover: hover) { .daumen-knopf:not(:disabled):hover { background: var(--beere-hell); } }
+@media (min-width: 700px) { .daumenleiste { grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; } }
+body:has(.daumenleiste) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+
+/* ---------- Preisleiste: Preis immer sichtbar (Handy) ---------- */
+.preisleiste {
+  position: fixed; left: 8px; right: 8px; z-index: 19;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px; padding: 6px 10px 6px 16px; border: 0; border-radius: 16px;
+  background: var(--akzent-stark); color: var(--auf-dunkel); text-align: left;
+  box-shadow: 0 6px 20px rgba(54, 1, 37, .25);
+  view-transition-name: preisleiste;
+}
+.preisleiste[hidden] { display: none; }
+.preisleiste-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+.preisleiste-was { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preisleiste-marke { font-size: 14px; color: var(--auf-dunkel-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preisleiste-preis { font-size: 24px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.preisleiste-pfeil { font-size: 28px; line-height: 1; opacity: .8; }
+.preisleiste:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Preisspalte rechts (iPad, Computer) ---------- */
+.preis-spalte { display: none; }
+.preis-spalte-leer { border: 2px dashed var(--beere-rand); border-radius: var(--radius); padding: 24px; text-align: center; color: var(--text-leise); }
+.preis-spalte-leer p { margin: 8px 0 0; font-size: 15px; }
+.preis-spalte-symbol { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--beere-hell); color: var(--beere); font-size: 28px; }
+.preis-karte-klein { padding: 18px 20px; }
+.preis-karte-klein .preis { font-size: clamp(36px, 16cqi, 64px); margin-bottom: 4px; }
+.preis-spalte .rechenweg, .blatt .rechenweg { margin-top: 12px; }
+@media (min-width: 768px) and (min-height: 521px) {
+  .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
+  .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
+  .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
+  .preis-spalte { display: block; grid-area: spalte; position: sticky; top: calc(var(--klebe-oben, var(--kopf-hoehe)) + 12px); max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 110px); overflow-y: auto; }
+  .preisleiste { display: none !important; }
+  body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) and (min-height: 521px), (orientation: landscape) and (min-width: 1000px) {
+  .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste buehne spalte'; }
+}
+
+/* ---------- Rechenweg als Balken ---------- */
+.balken { display: flex; gap: 3px; height: 34px; margin: 4px 0 14px; border-radius: 10px; overflow: hidden; }
+.balken-teil { display: grid; place-items: center; min-width: 44px; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.balken-grund { background: #360125; }
+.balken-marke { background: #b0397f; }
+.balken-material { background: #9f6e00; }
+.rechenweg-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.posten { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; }
+.posten-punkt { width: 12px; height: 12px; border-radius: 3px; background: var(--beere-rand); transform: translateY(1px); }
+.posten-grund .posten-punkt { background: #360125; }
+.posten-marke .posten-punkt { background: #b0397f; }
+.posten-material .posten-punkt { background: #9f6e00; }
+.posten-rundung { color: var(--text-leise); font-size: .92em; }
+.posten-wert { font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root[data-modus='dunkel'] .posten-grund .posten-punkt, :root[data-modus='dunkel'] .balken-grund { background: #7a2a63; }
+
+/* ---------- Blätter von unten (Suche, Rechenweg) ---------- */
+dialog.blatt {
+  width: min(680px, 100vw); max-width: 100vw; max-height: calc(100dvh / var(--zoom) - 24px);
+  margin: auto auto 0; padding: 0 0 env(safe-area-inset-bottom);
+  border: 0; border-radius: 22px 22px 0 0; background: var(--hintergrund); color: var(--text);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+dialog.blatt:not([open]) { display: none; }
+dialog.blatt::backdrop { background: rgba(31, 9, 21, .45); }
+.such-blatt { height: calc(100dvh / var(--zoom) - 24px); }
+.blatt-kopf { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 16px 8px; }
+.blatt-kopf h2 { font-size: 22px; color: var(--pflaume); }
+.blatt-griff { position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--beere-rand); }
+.blatt-inhalt { padding: 4px 16px 20px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+@media (min-width: 700px) { dialog.blatt { margin: auto; border-radius: 22px; } .such-blatt { height: min(760px, calc(100dvh / var(--zoom) - 48px)); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.ruhig) dialog.blatt[open] { animation: blatt-hoch .22s ease-out; }
+  @keyframes blatt-hoch { from { transform: translateY(40px); opacity: 0; } }
+}
+
+/* ---------- Suche ---------- */
+.such-zeile-oben { display: flex; gap: 10px; align-items: center; padding: 0 16px; }
+.such-zeile-oben .such-mit-x { flex: 1; min-width: 0; }
+.mikro-knopf { flex-shrink: 0; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--akzent); color: var(--auf-dunkel); }
+.mikro-knopf svg { width: 28px; height: 28px; }
+.such-blatt.hoert .mikro-knopf { background: var(--rot); animation: mikro-puls 1.2s ease-in-out infinite; }
+@keyframes mikro-puls { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--rot) 25%, transparent); } }
+:root.ruhig .such-blatt.hoert .mikro-knopf { animation: none; }
+.such-status { margin: 8px 16px 0; min-height: 1.3em; font-size: 15px; color: var(--text-leise); }
+.such-status:empty { display: none; }
+.such-erkannt { margin: 8px 0 4px; }
+.such-erkannt-titel { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); }
+.such-erkannt-knopf {
+  width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left;
+  padding: 14px 16px; border: 0; border-radius: 16px; background: var(--akzent-stark); color: var(--auf-dunkel);
+}
+.such-erkannt-was { font-size: 20px; font-weight: 600; display: flex; flex-direction: column; min-width: 0; }
+.such-erkannt-was small { font-size: 15px; font-weight: 400; color: var(--auf-dunkel-leise); }
+.such-erkannt-knopf strong { font-size: 22px; white-space: nowrap; }
+.such-erkannt-ok { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: var(--auf-dunkel); color: var(--akzent-stark); font-weight: 600; font-size: 15px; }
+.such-zuletzt { display: grid; gap: 8px; }
+.such-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); text-align: left; }
+.such-zeile span { display: flex; flex-direction: column; }
+.such-zeile small { color: var(--text-leise); font-size: 14px; }
+
+/* ---------- Übergänge zwischen den Schritten ---------- */
+.kopf { view-transition-name: kopf; }
+.ordner .buehne { view-transition-name: buehne; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(buehne), ::view-transition-new(buehne) { animation-duration: .24s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  :root[data-richtung='vor']::view-transition-old(buehne) { animation-name: raus-links; }
+  :root[data-richtung='vor']::view-transition-new(buehne) { animation-name: rein-rechts; }
+  :root[data-richtung='zurueck']::view-transition-old(buehne) { animation-name: raus-rechts; }
+  :root[data-richtung='zurueck']::view-transition-new(buehne) { animation-name: rein-links; }
+  @keyframes raus-links { to { transform: translateX(-30px); opacity: 0; } }
+  @keyframes rein-rechts { from { transform: translateX(40px); opacity: 0; } }
+  @keyframes raus-rechts { to { transform: translateX(40px); opacity: 0; } }
+  @keyframes rein-links { from { transform: translateX(-30px); opacity: 0; } }
+}
+.ordner-haeufig { margin-bottom: 8px; }
+
+/* ---------- Einführung beim ersten Start ---------- */
+dialog.einfuehrung {
+  width: min(460px, calc(100vw / var(--zoom) - 24px)); max-height: calc(100dvh / var(--zoom) - 24px); overflow: auto;
+  border: 0; border-radius: 24px; padding: 0; background: var(--flaeche); color: var(--text);
+}
+dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
+.einf-inhalt { padding: 28px 24px 22px; text-align: center; }
+.einf-symbol { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+.einf-inhalt h2 { font-size: 24px; color: var(--pflaume); margin-bottom: 10px; font-weight: 600; }
+.einf-inhalt > p { margin: 0 0 16px; font-size: 17px; line-height: 1.45; }
+.einf-punkte { display: flex; justify-content: center; gap: 6px; margin: 8px 0 4px; }
+.einf-punkte span { width: 8px; height: 8px; border-radius: 50%; background: var(--beere-rand); }
+.einf-punkte span.an { background: var(--akzent); width: 22px; border-radius: 4px; }
+.einf-zaehler { margin: 0 0 14px !important; font-size: 13px !important; color: var(--text-leise); }
+.einf-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.einf-knoepfe .knopf-haupt { flex: 1 1 140px; }
+.daumenleiste { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.daumen-knopf span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 479px) {
+  :root[data-schrift='sehr-gross'] .daumen-knopf { font-size: 11px; min-height: 48px; }
+  :root[data-schrift='sehr-gross'] .daumen-knopf svg { width: 22px; height: 22px; }
+  :root[data-schrift='sehr-gross'] .daumen-sprechen svg { width: 30px; height: 30px; }
+  :root[data-schrift='sehr-gross'] .preisleiste { padding: 6px 8px 6px 12px; gap: 8px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-preis { font-size: 19px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-was, :root[data-schrift='sehr-gross'] .preisleiste-marke { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-pfeil { display: none; }
+}
+@media (max-width: 479px) {
+  :root[data-schrift='sehr-gross'] .daumen-knopf { font-size: 10px; letter-spacing: -.01em; }
+  :root[data-schrift='sehr-gross'] .daumenleiste { gap: 0; padding-left: 2px; padding-right: 2px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-marke { -webkit-line-clamp: 1; }
+}

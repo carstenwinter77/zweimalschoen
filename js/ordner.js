@@ -43,13 +43,13 @@ export function berechneOrdnerPreis(daten, { teil, marke = null, materialien = {
   const hinweise = [];
   const grundVon = teil.von;
   const grundBis = teil.bis ?? teil.von;
-  posten.push({ label: `Grundpreis ${teil.name}`, wert: spanne(grundVon, teil.bis, teil.ab) });
+  posten.push({ art: 'grund', betrag: grundVon, label: `Grundpreis ${teil.name}`, wert: spanne(grundVon, teil.bis, teil.ab) });
 
   let markeVon = 0;
   let markeBis = 0;
   let ab = !!teil.ab;
   if (marke?.absprache) {
-    posten.push({ label: `Marke ${marke.name}`, wert: 'Absprache' });
+    posten.push({ art: 'marke', betrag: 0, label: `Marke ${marke.name}`, wert: 'Absprache' });
     hinweise.push(`${marke.name} steht im Ordner mit „A“ (Absprache). Bitte den Preis mit Google Lens prüfen.`);
   } else if (marke?.aufschlag) {
     const a = marke.aufschlag;
@@ -61,11 +61,11 @@ export function berechneOrdnerPreis(daten, { teil, marke = null, materialien = {
     const grund = teil.halbeMarke ? 'halb, bei Strick und Sweatshirts/Hoodies immer'
       : fVon === 1 && fBis === 1 ? 'voll, Grundpreis ab 10 €'
         : fVon < 1 && fBis < 1 ? 'halb, Grundpreis unter 10 €' : 'halb unter 10 €, voll ab 10 €';
-    posten.push({ label: `Marke ${marke.name} (${spanne(a.von, a.bis, a.ab, '+')}, ${grund})`, wert: spanne(markeVon, markeBis === markeVon ? null : markeBis, a.ab, '+') });
+    posten.push({ art: 'marke', betrag: markeVon, label: `Marke ${marke.name} (${spanne(a.von, a.bis, a.ab, '+')}, ${grund})`, wert: spanne(markeVon, markeBis === markeVon ? null : markeBis, a.ab, '+') });
   }
 
   const mat = materialEuro(daten, materialien);
-  for (const p of mat.posten) posten.push({ label: `Material ${p.label}`, wert: `+${euro(p.betrag)}` });
+  for (const p of mat.posten) posten.push({ art: 'material', betrag: p.betrag, label: `Material ${p.label}`, wert: `+${euro(p.betrag)}` });
 
   const schritt = regeln.rundung ?? 0.5;
   const rohVon = grundVon + markeVon + mat.summe;
@@ -73,7 +73,7 @@ export function berechneOrdnerPreis(daten, { teil, marke = null, materialien = {
   const von = rund(rohVon, schritt);
   const bis = rund(rohBis, schritt);
   if (Math.abs(von - rohVon) > 0.004 || Math.abs(bis - rohBis) > 0.004) {
-    posten.push({ label: `Gerundet auf ${euro(schritt)}`, wert: spanne(von, bis === von ? null : bis, false) });
+    posten.push({ art: 'rundung', betrag: von - rohVon, label: `Gerundet auf ${euro(schritt)}`, wert: spanne(von, bis === von ? null : bis, false) });
   }
   if (teil.bereich === 'vintage') hinweise.push(daten.hinweise?.vintage ?? '');
   if (teil.bis != null || ab) hinweise.push('Spanne: Den genauen Preis bitte nach Zustand und Eindruck selbst festlegen.');

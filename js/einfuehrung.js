@@ -1,0 +1,58 @@
+// Kurze Einführung beim ersten Start: wenige Karten, jederzeit überspringbar.
+// Danach der Hinweis, wie man den Preisfinder als App auf den Home-Bildschirm legt.
+import { h, leere } from './dom.js';
+
+const SCHLUESSEL = 'zms:einfuehrung';
+let installieren = null; // Android/Chrome: eigenes Installieren-Fenster
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installieren = e; });
+
+const istIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const alsApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+function karten() {
+  const liste = [
+    { symbol: '👋', titel: 'Willkommen beim Preisfinder', text: 'In wenigen Tipps zum richtigen Preis, genau wie im Ordner.' },
+    { symbol: '👕', titel: '1. Kleidungsstück wählen', text: 'Über die Oberkategorie, die Liste A–Z oder die Suche. Häufige Kleidungsstücke stehen bald ganz oben.' },
+    { symbol: '🏷️', titel: '2. Marke und Material', text: 'Teure Marken und edle Stoffe geben einen Aufschlag. Alles andere einfach überspringen.' },
+    { symbol: '💶', titel: 'Der Preis steht immer unten', text: 'Er rechnet bei jeder Wahl sofort mit. Antippen zeigt, wie er zustande kommt.' },
+    { symbol: '🎤', titel: 'Suchen oder sprechen', text: 'Unten auf „Sprechen“ tippen und zum Beispiel „Esprit Bluse“ sagen. Ungefähre Namen und Tippfehler versteht die Suche auch.' },
+    { symbol: '👈', titel: 'Zurück mit einem Wisch', text: 'Vom linken Rand nach rechts wischen, und du bist eine Seite zurück. Oder unten auf „Zurück“.' },
+  ];
+  if (!alsApp()) {
+    liste.push(istIOS
+      ? { symbol: '📲', titel: 'Als App auf den Home-Bildschirm', text: 'In Safari unten auf Teilen tippen (das Quadrat mit dem Pfeil nach oben), dann „Zum Home-Bildschirm“. So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.' }
+      : { symbol: '📲', titel: 'Als App installieren', text: 'So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.', installieren: true });
+  }
+  return liste;
+}
+
+/** Zeigt die Einführung. erzwingen: auch wenn sie schon gesehen wurde (aus den Einstellungen). */
+export function zeigeEinfuehrung(erzwingen = false) {
+  try { if (!erzwingen && localStorage.getItem(SCHLUESSEL)) return false; } catch { return false; }
+  const liste = karten();
+  let i = 0;
+  const d = h('dialog', { class: 'einfuehrung', 'aria-labelledby': 'einf-titel' });
+  const fertig = () => { try { localStorage.setItem(SCHLUESSEL, new Date().toISOString().slice(0, 10)); } catch { /* egal */ } d.close(); };
+  d.addEventListener('close', () => { fertig(); d.remove(); }, { once: true });
+  const zeichne = () => {
+    const k = liste[i];
+    const letzte = i === liste.length - 1;
+    leere(d, h('div', { class: 'einf-inhalt' },
+      h('div', { class: 'einf-symbol', 'aria-hidden': 'true' }, k.symbol),
+      h('h2', { id: 'einf-titel' }, k.titel),
+      h('p', {}, k.text),
+      k.installieren && installieren && h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: async () => { installieren.prompt(); await installieren.userChoice.catch(() => {}); installieren = null; fertig(); } }, 'Jetzt installieren'),
+      k.installieren && !installieren && h('p', { class: 'erklaerung' }, 'Im Browser-Menü (⋮) auf „App installieren“ oder „Zum Startbildschirm hinzufügen“ tippen.'),
+      h('div', { class: 'einf-punkte', 'aria-hidden': 'true' }, liste.map((_, n) => h('span', { class: n === i ? 'an' : '' }))),
+      h('p', { class: 'einf-zaehler' }, `${i + 1} von ${liste.length}`),
+      h('div', { class: 'einf-knoepfe' },
+        !letzte && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: fertig }, 'Überspringen'),
+        i > 0 && h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { i -= 1; zeichne(); } }, 'Zurück'),
+        h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => { if (letzte) fertig(); else { i += 1; zeichne(); } } }, letzte ? 'Los geht’s' : 'Weiter'))));
+    d.querySelector('.knopf-haupt')?.focus();
+  };
+  document.body.append(d);
+  zeichne();
+  d.showModal();
+  return true;
+}

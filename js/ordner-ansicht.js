@@ -1,7 +1,8 @@
 // Reiter „Bewährte Methode“: Preisfindung wie im Ordner (feste Euro-Beträge).
 // Eigener Zustand und eigene Daten (data/ordner/<filiale>.json), die neue Methode bleibt unberührt.
 import { h, leere } from './dom.js';
-import { berechneOrdnerPreis, neuwarePreis, spanne, sucheOrdner } from './ordner.js';
+import { berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.js';
+import { erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
 import { buchstabe } from './pricing.js';
 import { oberkategorienAn, vorlesenAn } from './ansicht.js';
 
@@ -53,8 +54,8 @@ window.addEventListener('popstate', (e) => {
   if (!z || !u || !daten || location.hash === '#admin') return;
   s = structuredClone(z.s); ober = z.ober; bereich = z.bereich; tiefe = z.tiefe;
   teilSuche = ''; markenSuche = '';
-  u.render();
-  window.scrollTo({ top: 0 });
+  document.querySelectorAll('dialog.blatt[open]').forEach((d) => d.close());
+  zeige('zurueck', () => window.scrollTo({ top: 0 }));
 });
 
 // Als App auf dem Home-Bildschirm (und in der Vorschau) gibt es kein Wischen des Browsers:
@@ -62,7 +63,7 @@ window.addEventListener('popstate', (e) => {
 const eigenesWischen = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || window.self !== window.top;
 let wisch = null;
 const buehne = () => document.querySelector('.ordner .buehne');
-const wischEnde = () => { const b = buehne(); if (b) { b.style.transform = ''; b.style.transition = ''; } wisch = null; };
+const wischEnde = () => { const b = buehne(); if (b) { b.style.transform = ''; b.style.transition = ''; b.style.boxShadow = ''; } wisch = null; };
 if (eigenesWischen) {
   document.addEventListener('touchstart', (e) => {
     const p = e.touches[0];
@@ -77,15 +78,40 @@ if (eigenesWischen) {
     if (Math.abs(dy) > 12 && Math.abs(dy) > dx) { wischEnde(); return; }
     wisch.dx = dx;
     const b = buehne();
-    if (b && dx > 0 && !document.documentElement.classList.contains('ruhig')) { b.style.transition = 'none'; b.style.transform = `translateX(${Math.min(dx, 160) * 0.6}px)`; }
+    // Die Seite folgt dem Finger, wie in iOS-Apps.
+    if (b && dx > 0 && !ruhig()) { b.style.transition = 'none'; b.style.transform = `translateX(${dx}px)`; b.style.boxShadow = '-8px 0 24px rgba(0,0,0,.12)'; }
   }, { passive: true });
   document.addEventListener('touchend', () => {
     if (!wisch) return;
-    const weit = wisch.dx > 70;
-    wischEnde();
+    const weit = wisch.dx > 80;
+    const b = buehne();
+    if (weit && b && !ruhig()) {
+      // Ganz hinausschieben, dann zurückblättern (ohne zweite Animation).
+      b.style.transition = 'transform .16s ease-out'; b.style.transform = 'translateX(100%)';
+      wisch = null;
+      setTimeout(() => { ohneUebergang = true; history.back(); }, 150);
+      return;
+    }
+    if (b) { b.style.transition = 'transform .2s ease-out'; b.style.transform = ''; b.style.boxShadow = ''; setTimeout(wischEnde, 220); } else wischEnde();
     if (weit) history.back();
   });
   document.addEventListener('touchcancel', () => wischEnde());
+}
+
+// ---------- Übergänge ----------
+// Neue Seiten gleiten herein (View Transitions). Bei „Weniger Bewegung“ ohne Animation.
+const ruhig = () => document.documentElement.classList.contains('ruhig') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ohneUebergang = false;
+function zeige(richtung = 'vor', danach) {
+  const tun = () => { u.render(); danach?.(); };
+  if (!document.startViewTransition || ruhig() || ohneUebergang) { ohneUebergang = false; tun(); return; }
+  const root = document.documentElement;
+  root.dataset.richtung = richtung;
+  try {
+    const vt = document.startViewTransition(tun);
+    vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => { delete root.dataset.richtung; });
+  } catch { tun(); }
 }
 
 export function setzeOrdnerZurueck() {
@@ -127,13 +153,13 @@ function schritte() {
   ];
 }
 
+const REIHE = ['teil', 'marke', 'material', 'ergebnis'];
 function gehe(id) {
+  const richtung = REIHE.indexOf(id) < REIHE.indexOf(s.schritt) ? 'zurueck' : 'vor';
   s.schritt = id;
   if (id === 'marke') { markenSuche = ''; }
   merke();
-  u.render();
-  window.scrollTo({ top: 0 });
-  document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
+  zeige(richtung, () => window.scrollTo({ top: 0 }));
   // Vorlesen: die Frage des neuen Schritts (der Preis wird beim Anzeigen selbst vorgelesen).
   if (id !== 'ergebnis') { const f = schritte().find((x) => x.id === id); if (f) u.sprich(f.titel); }
 }
@@ -141,8 +167,8 @@ function gehe(id) {
 function naechstesTeil() {
   setzeOrdnerZurueck();
   merke();
-  u.render();
-  window.scrollTo({ top: 0 });
+  zeige('vor', () => window.scrollTo({ top: 0 }));
+  u.sprich('Nächstes Kleidungsstück');
 }
 
 export function renderOrdner(umgebung) {
@@ -159,21 +185,125 @@ export function renderOrdner(umgebung) {
       : s.schritt === 'material' ? renderMaterial(schritt, index)
         : s.schritt === 'ergebnis' ? renderErgebnis(schritt, index)
           : renderNeuware(schritt, s.schritt === 'lens');
-  return h('div', { class: 'ablauf ordner' },
-    renderUebersicht(liste, index),
-    h('section', { class: 'buehne', 'aria-live': 'polite' }, inhalt));
+  // Der Preis rechnet ab dem Kleidungsstück immer mit: auf dem Handy unten als Leiste,
+  // auf iPad und Computer rechts als Spalte. Auf der Preisseite selbst nicht doppelt.
+  const mitPreis = !['ergebnis', 'neuware', 'lens'].includes(s.schritt);
+  return [h('div', { class: `ablauf ordner${mitPreis ? ' mit-preisspalte' : ''}` },
+    renderUebersicht(liste.filter((x) => x.id !== 'ergebnis'), index),
+    h('section', { class: 'buehne', 'aria-live': 'polite' }, inhalt),
+    mitPreis && h('aside', { class: 'preis-spalte', 'aria-label': 'Preis' }, preisSpalteInhalt())),
+  mitPreis && h('button', { type: 'button', class: 'preisleiste', hidden: !s.teil, onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt()),
+  daumenleiste()];
+}
+
+// ---------- Preis immer sichtbar ----------
+const aktuellerPreis = () => (s.teil ? berechneOrdnerPreis(daten, s) : null);
+function preisleisteInhalt() {
+  const r = aktuellerPreis();
+  if (!r) return [];
+  return [h('span', { class: 'preisleiste-text' },
+    h('span', { class: 'preisleiste-was' }, s.teil.name),
+    h('span', { class: 'preisleiste-marke' }, s.marke ? (s.marke.absprache ? `${s.marke.name} · A = Absprache` : s.marke.name) : s.markeGesetzt ? 'ohne Markenaufschlag' : 'Marke noch offen')),
+  h('span', { class: 'preisleiste-preis' }, spanne(r.von, r.bis, r.ab)),
+  h('span', { class: 'preisleiste-pfeil', 'aria-hidden': 'true' }, '›')];
+}
+function preisSpalteInhalt() {
+  const r = aktuellerPreis();
+  if (!r) {
+    return h('div', { class: 'preis-spalte-leer' },
+      h('span', { class: 'preis-spalte-symbol', 'aria-hidden': 'true' }, '€'),
+      h('p', {}, 'Hier steht der Preis, sobald ein Kleidungsstück gewählt ist. Er rechnet bei jeder Wahl sofort mit.'));
+  }
+  return [preisKarte(r), rechenweg(r)];
+}
+// Nach jeder Änderung (z. B. am Material-Regler) Leiste und Spalte neu rechnen, ohne die Seite neu zu zeichnen.
+function aktualisierePreis() {
+  const leiste = document.querySelector('.preisleiste');
+  if (leiste) { leere(leiste, preisleisteInhalt()); leiste.hidden = !s.teil; }
+  const spalte = document.querySelector('.preis-spalte');
+  if (spalte) leere(spalte, preisSpalteInhalt());
+  const blatt = document.querySelector('.rechenweg-blatt[open] .blatt-inhalt');
+  if (blatt) leere(blatt, preisSpalteInhalt());
+}
+
+function preisKarte(r, gross = false) {
+  const preisText = spanne(r.von, r.bis, r.ab);
+  return vorlesbar(h('div', { class: `preis-karte${gross ? '' : ' preis-karte-klein'}`, role: 'status' },
+    h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : s.markeGesetzt ? 'ohne Marke' : 'Marke offen'}`),
+    h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText)), () => ansage(preisText));
+}
+
+// Rechenweg als Balken: Grundpreis, Marke und Material in eigenen Farben, darunter die Zeilen dazu.
+const ARTEN = { grund: 'Grundpreis', marke: 'Marke', material: 'Material' };
+function rechenweg(r) {
+  const summe = (art) => r.posten.filter((p) => p.art === art).reduce((x, p) => x + (p.betrag ?? 0), 0);
+  const teile = ['grund', 'marke', 'material'].map((art) => ({ art, betrag: summe(art) })).filter((x) => x.betrag > 0.004);
+  const gesamt = teile.reduce((x, p) => x + p.betrag, 0) || 1;
+  return h('div', { class: 'rechenweg' },
+    h('h3', {}, 'So kommt der Preis zustande'),
+    h('div', { class: 'balken', role: 'img', 'aria-label': teile.map((p) => `${ARTEN[p.art]} ${euro(p.betrag)}`).join(', ') },
+      teile.map((p) => h('span', { class: `balken-teil balken-${p.art}`, style: `flex-grow:${p.betrag / gesamt}` },
+        h('span', { class: 'balken-text' }, euro(p.betrag))))),
+    h('ul', { class: 'rechenweg-liste' }, r.posten.map((p) => h('li', { class: `posten posten-${p.art ?? 'sonst'}` },
+      h('span', { class: 'posten-punkt', 'aria-hidden': 'true' }),
+      h('span', { class: 'posten-label' }, p.label),
+      h('span', { class: 'posten-wert' }, p.wert)))),
+    r.hinweise.map((t) => h('p', { class: 'warnung' }, t)),
+    s.marke?.absprache && h('div', { class: 'aktionen aktionen-links' }, u.lensKnopf()),
+    s.marke?.absprache && u.lensHilfe());
+}
+
+// Auf dem Handy: Tipp auf die Preisleiste zeigt den Rechenweg als Blatt von unten.
+function blatt(klasse, titel) {
+  const d = h('dialog', { class: `blatt ${klasse}`, 'aria-label': titel });
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  return d;
+}
+function zeigeRechenwegBlatt() {
+  if (!s.teil) return;
+  const d = blatt('rechenweg-blatt', 'Preis und Rechenweg');
+  leere(d, h('div', { class: 'blatt-kopf' }, h('span', { class: 'blatt-griff', 'aria-hidden': 'true' }), h('h2', {}, 'Preis'),
+    h('button', { type: 'button', class: 'loeschen', 'aria-label': 'Schließen', onclick: () => d.close() }, '✕')),
+  h('div', { class: 'blatt-inhalt' }, preisSpalteInhalt()));
+  d.showModal();
+}
+
+// ---------- Daumenleiste unten ----------
+const SYMBOL = {
+  zurueck: '<path d="M15 5l-7 7 7 7"/>',
+  suchen: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  sprechen: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  neu: '<path d="M12 5v14M5 12h14"/>',
+};
+const symbol = (name) => {
+  const s2 = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s2.setAttribute('viewBox', '0 0 24 24'); s2.setAttribute('width', '26'); s2.setAttribute('height', '26'); s2.setAttribute('aria-hidden', 'true');
+  s2.setAttribute('fill', 'none'); s2.setAttribute('stroke', 'currentColor'); s2.setAttribute('stroke-width', '2'); s2.setAttribute('stroke-linecap', 'round'); s2.setAttribute('stroke-linejoin', 'round');
+  s2.innerHTML = SYMBOL[name];
+  return s2;
+};
+function daumenleiste() {
+  const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));
+  const anfang = !(tiefe > 0);
+  const nichtsGewaehlt = !s.teil && !s.markeGesetzt && s.schritt === 'teil' && !ober && bereich === 'teile';
+  return h('nav', { class: 'daumenleiste', 'aria-label': 'Bedienung' },
+    knopf('zurueck', 'Zurück', () => history.back(), anfang),
+    knopf('suchen', 'Suchen', () => oeffneSuche()),
+    knopf('sprechen', 'Sprechen', () => oeffneSuche({ sprechen: true })),
+    knopf('neu', 'Nächstes', naechstesTeil, nichtsGewaehlt));
 }
 
 function renderUebersicht(liste, index) {
   return h('nav', { class: 'uebersicht', 'aria-label': 'Ihre Auswahl' },
-    h('ol', {}, liste.map((x, i) => {
+    h('ol', { tabindex: '0', 'aria-label': 'Schritte' }, liste.map((x, i) => {
       const erreichbar = i <= index || x.fertig || liste.slice(0, i).every((y) => y.fertig);
       return h('li', { class: `schritt-chip${i === index ? ' aktiv' : ''}${x.fertig ? ' fertig' : ''}` },
         h('button', { type: 'button', disabled: !erreichbar || i === index, onclick: () => gehe(x.id), 'aria-current': i === index ? 'step' : null },
           h('span', { class: 'nr' }, x.fertig ? '✓' : i + 1),
           h('span', { class: 'chip-text' }, h('span', { class: 'chip-label' }, x.kurz), x.fertig && x.wert && h('span', { class: 'chip-wert' }, x.wert))));
-    })),
-    (index > 0 || s.schritt === 'neuware' || s.schritt === 'lens') && h('button', { type: 'button', class: 'knopf knopf-leise neu-knopf', onclick: naechstesTeil }, 'Von vorn'));
+    })));
 }
 
 function kopf(schritt, zurueck) {
@@ -196,6 +326,144 @@ function klebeOben() {
   document.documentElement.style.setProperty('--klebe-oben', `${Math.round(oben)}px`);
 }
 addEventListener('resize', () => requestAnimationFrame(klebeOben));
+
+// ---------- Eine Suche für alles, auch per Sprache ----------
+const Erkenner = window.SpeechRecognition || window.webkitSpeechRecognition;
+export const spracheMoeglich = () => !!Erkenner;
+
+// Treffer für jede Wortgruppe zusammenführen: „esprit bluse“ findet Blusen und Marken mit Esprit.
+function trefferListe(liste, texte, mindestens, abdeckung) {
+  const best = new Map();
+  for (const text of texte) {
+    const woerter = text.split(/\s+/).filter(Boolean);
+    const stuecke = [text, ...woerter, ...woerter.slice(1).map((w, i) => `${woerter[i]} ${w}`)];
+    for (const st of stuecke) {
+      for (const t of finde(liste, st, mindestens, abdeckung)) {
+        if ((best.get(t.x)?.wert ?? 0) < t.wert) best.set(t.x, t);
+      }
+    }
+  }
+  return [...best.values()].sort((a, b) => b.wert - a.wert || a.x.name.length - b.x.name.length);
+}
+
+function uebernimm({ teil, marke, fremdeMarke }) {
+  // Nach einem fertigen Preis ist alles Neue ein neues Kleidungsstück.
+  if (s.schritt === 'ergebnis' || s.schritt === 'neuware' || s.schritt === 'lens') s = neu();
+  if (teil && s.teil?.id !== teil.id) {
+    // Anderes Kleidungsstück: Material neu wählen, Marke nur behalten, wenn keine neue genannt ist.
+    Object.assign(s, { teil, gefeiert: null, materialien: {}, materialGesetzt: false });
+  }
+  if (marke || fremdeMarke) { s.marke = marke ?? null; s.markeGesetzt = true; }
+  document.querySelector('.such-blatt')?.close();
+  u.sprich([teil?.name, marke?.name].filter(Boolean).join(', '));
+  gehe(!s.teil ? 'teil' : !s.markeGesetzt ? 'marke' : s.materialGesetzt ? 'ergebnis' : 'material');
+}
+
+function oeffneSuche({ sprechen = false } = {}) {
+  const d = blatt('such-blatt', 'Suchen');
+  const status = h('p', { class: 'such-status', 'aria-live': 'polite' });
+  const ergebnis = h('div', { class: 'such-ergebnis' });
+  let alternativen = [];
+  const feld = h('input', {
+    type: 'search', class: 'suchfeld', placeholder: 'z. B. Esprit Bluse', 'aria-label': 'Kleidungsstück oder Marke suchen',
+    autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterkeyhint: 'search',
+    oninput: () => { alternativen = []; zeichne(); },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ergebnis.querySelector('.such-erkannt button, .kachel')?.click(); } },
+  });
+  const mikro = h('button', { type: 'button', class: 'mikro-knopf', 'aria-label': 'Sprechen', onclick: () => hoere() }, symbol('sprechen'));
+  const preisVon = (teil, marke) => { const r = berechneOrdnerPreis(daten, { teil, marke, materialien: {} }); return spanne(r.von, r.bis, r.ab); };
+
+  const kachelTeil = (t) => u.kachel({ titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`, unter: spanne(t.von, t.bis, t.ab), klasse: 'kachel-ordner', onclick: () => uebernimm({ teil: t }) });
+  const kachelMarke = (m) => u.kachel({ titel: umbruch(m.name), unter: m.absprache ? 'A = Absprache' : `Aufschlag ${markenBadge(m)}`, klasse: m.absprache ? 'kachel-absprache' : '', onclick: () => uebernimm({ marke: m }) });
+
+  function zeichne() {
+    const text = feld.value.trim();
+    if (!text) {
+      const z = zuletzt(daten, 4);
+      const ht = haeufig(daten.teile, 'teile', 6);
+      const hm = haeufig(daten.marken, 'marken', 6);
+      leere(ergebnis,
+        !z.length && !ht.length && h('p', { class: 'erklaerung' }, 'Tippen oder sprechen, zum Beispiel „Esprit Bluse“ oder „Jack Wolfskin Winterjacke“. Tippfehler und ungefähre Namen erkennt die Suche auch.'),
+        z.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Zuletzt'),
+          h('div', { class: 'such-zuletzt' }, z.map((x) => h('button', { type: 'button', class: 'such-zeile', onclick: () => uebernimm({ teil: x.teil, marke: x.marke, fremdeMarke: !x.marke }) },
+            h('span', {}, x.teil.name, h('small', {}, x.marke ? x.marke.name : 'ohne Marke')), h('strong', {}, preisVon(x.teil, x.marke)))))],
+        ht.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Häufige Kleidungsstücke'), h('div', { class: 'kacheln kacheln-kompakt' }, ht.map(kachelTeil))],
+        hm.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Häufige Marken'), h('div', { class: 'kacheln kacheln-kompakt' }, hm.map(kachelMarke))]);
+      return;
+    }
+    const texte = [text, ...alternativen.filter((a) => a !== text)];
+    // Bester Vorschlag über alle Hör-Varianten: Marke und Kleidungsstück zugleich.
+    const erkannt = texte.map((x) => erkenne(daten, x)).filter(Boolean).sort((a, b) => b.wert - a.wert)[0];
+    const teile = trefferListe(daten.teile, texte, 0.62).slice(0, 8);
+    const marken = trefferListe(daten.marken, texte, 0.72, 0.3).slice(0, 8);
+    const sicher = erkannt && erkannt.wert >= 0.88;
+    leere(ergebnis,
+      erkannt?.teil && h('div', { class: 'such-erkannt' },
+        h('p', { class: 'such-erkannt-titel' }, sicher ? 'Erkannt' : 'Meintest du?'),
+        h('button', { type: 'button', class: 'such-erkannt-knopf', onclick: () => uebernimm(erkannt) },
+          h('span', { class: 'such-erkannt-was' }, erkannt.teil.name,
+            h('small', {}, erkannt.marke ? erkannt.marke.name : erkannt.fremdeMarke ? `„${erkannt.fremdeMarke}“ steht nicht im Ordner: ohne Markenaufschlag` : 'Marke wählst du als Nächstes')),
+          h('strong', {}, preisVon(erkannt.teil, erkannt.marke)),
+          h('span', { class: 'such-erkannt-ok' }, 'Übernehmen'))),
+      erkannt && !erkannt.teil && erkannt.marke && h('div', { class: 'such-erkannt' },
+        h('p', { class: 'such-erkannt-titel' }, sicher ? 'Marke erkannt' : 'Meintest du die Marke?'),
+        h('button', { type: 'button', class: 'such-erkannt-knopf', onclick: () => uebernimm(erkannt) },
+          h('span', { class: 'such-erkannt-was' }, erkannt.marke.name, h('small', {}, 'Danach das Kleidungsstück wählen')),
+          h('strong', {}, erkannt.marke.absprache ? 'A' : markenBadge(erkannt.marke)),
+          h('span', { class: 'such-erkannt-ok' }, 'Übernehmen'))),
+      teile.length > 0 && [h('h3', { class: 'zwischentitel' }, sicher ? 'Weitere Kleidungsstücke' : 'Kleidungsstücke'), h('div', { class: 'kacheln kacheln-kompakt' }, teile.map((x) => kachelTeil(x.x)))],
+      marken.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Marken'), h('div', { class: 'kacheln kacheln-kompakt' }, marken.map((x) => kachelMarke(x.x)))],
+      !erkannt && !teile.length && !marken.length && h('p', { class: 'erklaerung' }, `Zu „${text}“ passt nichts. Anders sagen oder tippen, oder über die Liste wählen. Marken, die nicht im Ordner stehen, haben keinen Aufschlag.`));
+  }
+
+  // Spracheingabe: Das Gerät wandelt Sprache in Text (wie die Diktierfunktion der Tastatur).
+  // Die App vergleicht dann alle Hör-Varianten fehlertolerant mit Ordner, Marken und Klang.
+  let hoerer = null;
+  function hoere() {
+    if (hoerer) { hoerer.stop(); return; }
+    if (!Erkenner) {
+      status.textContent = 'Sprechen geht hier über die Tastatur: ins Suchfeld tippen und unten auf das Mikrofon 🎤 tippen.';
+      feld.focus();
+      return;
+    }
+    const r = new Erkenner();
+    r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    hoerer = r;
+    d.classList.add('hoert');
+    status.textContent = 'Ich höre zu … zum Beispiel „Esprit Bluse“';
+    r.onresult = (e) => {
+      const res = e.results[e.results.length - 1];
+      feld.value = res[0].transcript;
+      if (res.isFinal) {
+        alternativen = Array.from({ length: res.length }, (_, i) => res[i].transcript);
+        status.textContent = `Verstanden: „${res[0].transcript}“`;
+      }
+      zeichne();
+    };
+    r.onerror = (e) => {
+      status.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed'
+        ? 'Das Mikrofon ist nicht erlaubt. In den Einstellungen des iPhones (Safari, Mikrofon) erlauben oder über die Tastatur diktieren.'
+        : e.error === 'no-speech' ? 'Nichts gehört. Noch einmal auf das Mikrofon tippen und deutlich sprechen.' : 'Das hat nicht geklappt. Bitte noch einmal versuchen oder tippen.';
+    };
+    r.onend = () => {
+      hoerer = null; d.classList.remove('hoert');
+      const erkannt = feld.value && erkenne(daten, feld.value);
+      if (erkannt?.teil) u.sprich(`${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?`);
+    };
+    try { r.start(); } catch { hoerer = null; d.classList.remove('hoert'); }
+  }
+
+  leere(d,
+    h('div', { class: 'blatt-kopf' }, h('span', { class: 'blatt-griff', 'aria-hidden': 'true' }), h('h2', {}, 'Suchen'),
+      h('button', { type: 'button', class: 'loeschen', 'aria-label': 'Schließen', onclick: () => d.close() }, '✕')),
+    h('div', { class: 'such-zeile-oben' }, mitX(feld, () => { alternativen = []; zeichne(); feld.focus(); }), mikro),
+    status,
+    h('div', { class: 'blatt-inhalt' }, ergebnis));
+  d.addEventListener('close', () => hoerer?.abort());
+  zeichne();
+  d.showModal();
+  if (sprechen) hoere(); else feld.focus();
+}
 
 // ---------- Teil ----------
 function renderTeil(schritt) {
@@ -227,11 +495,11 @@ function renderTeil(schritt) {
   const springe = (b) => {
     if (teilSuche) { teilSuche = ''; suche.value = ''; zeichne(); }
     document.getElementById(`teile-${b}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    u.sprich(`Teile mit ${b}`);
+    u.sprich(`Kleidungsstücke mit ${b}`);
   };
   const zeichne = () => {
     if (teilSuche) {
-      const treffer = sucheOrdner(daten.teile, teilSuche);
+      const treffer = trefferListe(daten.teile, [teilSuche], 0.58).map((x) => x.x);
       leere(ergebnis,
         h('h3', { class: 'zwischentitel' }, `Treffer für „${teilSuche}“`, treffer.length > 0 && h('span', { class: 'anzahl' }, ` (${treffer.length})`)),
         treffer.length
@@ -240,14 +508,18 @@ function renderTeil(schritt) {
             if (t.bereich !== 'teile') k.querySelector('.kachel-unter').textContent += ` · ${daten.bereiche.find((b) => b.id === t.bereich)?.name}`;
             return k;
           }))
-          : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Bei besonderen Teilen den Preis bitte nach fachkundiger Beurteilung festlegen.'));
+          : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Anders schreiben oder über die Liste wählen. Bei besonderen Kleidungsstücken den Preis bitte nach fachkundiger Beurteilung festlegen.'));
       return;
     }
     const oberliste = bereich === 'teile' && mitOber ? (daten.oberkategorien ?? []) : [];
     const zurUebersicht = () => h('button', { type: 'button', class: 'knopf knopf-leise ober-zurueck', onclick: () => waehleOber(null) }, '‹ Alle Kategorien');
+    const oft = bereich === 'teile' && !ober ? haeufig(daten.teile, 'teile', 6) : [];
+    const oftZeile = oft.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Häufig bei dir'), h('div', { class: 'kacheln kacheln-kompakt ordner-haeufig' }, oft.map(tile))];
     if (oberliste.length && !ober) {
       // Stufe 1: Oberkategorien. Ein Kleidungsstück darf in mehreren stecken.
       leere(ergebnis,
+        oftZeile,
+        oft.length > 0 && h('h3', { class: 'zwischentitel' }, 'Alle Oberkategorien'),
         h('div', { class: 'kacheln ordner-ober' }, [...oberliste].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((o) => u.kachel({
           titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, onclick: () => waehleOber(o.id) }))),
         h('div', { class: 'kacheln kacheln-schnell ordner-alle' },
@@ -269,7 +541,8 @@ function renderTeil(schritt) {
     }
     leere(ergebnis,
       oberliste.length > 0 && zurUebersicht(),
-      sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Teile mit ${b}` : null },
+      !oberliste.length && oftZeile,
+      sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Kleidungsstücke mit ${b}` : null },
         b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b),
         h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))));
     requestAnimationFrame(klebeOben);
@@ -279,9 +552,8 @@ function renderTeil(schritt) {
     merke();
     // Vorlesen: sagen, wo man jetzt ist.
     u.sprich(id === 'alle' ? 'Alle Kleidungsstücke von A bis Z' : id ? (daten.oberkategorien ?? []).find((o) => o.id === id)?.name?.replace('&', 'und') : 'Alle Kategorien');
-    u.render();
     // Nach dem Wechsel die Liste oben zeigen, nicht irgendwo mitten drin.
-    requestAnimationFrame(() => document.querySelector('.ordner-teile')?.scrollIntoView({ block: 'start' }));
+    zeige(id ? 'vor' : 'zurueck', () => requestAnimationFrame(() => document.querySelector('.ordner-teile')?.scrollIntoView({ block: 'start' })));
   };
   const suche = h('input', {
     type: 'search', class: 'suchfeld', placeholder: 'Kategorie suchen, z. B. Bluse', value: teilSuche, 'aria-label': 'Kategorie suchen',
@@ -291,18 +563,18 @@ function renderTeil(schritt) {
   const reiter = h('div', { class: 'segmente ordner-bereiche', role: 'group', 'aria-label': 'Liste' },
     daten.bereiche.map((b) => h('button', {
       type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
-      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; merke(); u.sprich(b.name.replace('A–Z', 'A bis Z')); u.render(); },
+      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; merke(); u.sprich(b.name.replace('A–Z', 'A bis Z')); zeige('vor'); },
     }, bereichsName(b.name))));
   zeichne();
   return [kopf(schritt),
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', unter: '1/3 vom Neupreis', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
-      u.kachel({ titel: 'Teil unbekannt', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
+      u.kachel({ titel: 'Unbekanntes Kleidungsstück', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
     // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
     reiter,
     bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
     buchstaben.length > 1 && (bereich !== 'teile' || ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
-      buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Teilen mit ${b}`, onclick: () => springe(b) }, b))),
+      buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Kleidungsstücken mit ${b}`, onclick: () => springe(b) }, b))),
     mitX(suche, () => { teilSuche = ''; zeichne(); suche.focus(); }),
     ergebnis];
 }
@@ -339,17 +611,20 @@ function renderMarke(schritt) {
     }, b)));
   const zeichne = () => {
     if (markenSuche) {
-      const treffer = sucheOrdner(daten.marken, markenSuche).slice(0, 40);
+      const treffer = trefferListe(daten.marken, [markenSuche], 0.62, 0.2).map((x) => x.x).slice(0, 40);
       leere(ergebnisse,
         h('h3', { class: 'zwischentitel' }, `Treffer für „${markenSuche}“`, treffer.length > 0 && h('span', { class: 'anzahl' }, ` (${treffer.length})`)),
         treffer.length
           ? h('div', { class: 'kacheln kacheln-kompakt' }, treffer.map(kachelFuer))
-          : h('p', { class: 'erklaerung' }, 'Diese Marke steht nicht im Ordner. Dann „Ohne Marke“ nehmen oder mit Google Lens den Neupreis prüfen.'),
+          : h('p', { class: 'erklaerung' }, 'Diese Marke steht nicht im Ordner, auch nicht mit ähnlichem Namen. Dann „Ohne Marke“ nehmen: Sie hat keinen Aufschlag. Bei Zweifel mit Google Lens den Neupreis prüfen.'),
         h('div', { class: 'marken-schnell marken-schnell-unten' }, schnell()));
       return;
     }
+    const oft = haeufig(daten.marken, 'marken', 6);
     leere(ergebnisse,
       h('p', { class: 'erklaerung' }, 'Marke suchen, Buchstaben antippen oder durchscrollen. „A“ heißt Absprache: Preis mit Google Lens prüfen.'),
+      oft.length > 0 && h('section', { class: 'ordner-gruppe', 'aria-label': 'Häufig bei dir' },
+        h('h3', { class: 'zwischentitel' }, 'Häufig bei dir'), h('div', { class: 'kacheln kacheln-kompakt' }, oft.map(kachelFuer))),
       reihenfolge.map((b) => {
         const liste = gruppen.get(b);
         return h('section', { class: 'ordner-gruppe', 'aria-label': b === '#' ? 'Marken mit Ziffer' : `Marken mit ${b}` },
@@ -365,8 +640,8 @@ function renderMarke(schritt) {
     oninput: (e) => { markenSuche = e.target.value; zeichne(); },
     onkeydown: (e) => {
       if (e.key !== 'Enter') return;
-      const t = sucheOrdner(daten.marken, markenSuche);
-      if (t.length === 1) waehle(t[0]);
+      const t = trefferListe(daten.marken, [markenSuche], 0.62, 0.2);
+      if (t.length === 1 || (t[0] && t[0].wert >= 0.95 && (t[1]?.wert ?? 0) < 0.9)) waehle(t[0].x);
       e.target.blur();
     },
   });
@@ -380,6 +655,7 @@ function renderMaterial(schritt) {
   const zeigeSumme = () => {
     const betrag = Object.entries(s.materialien).reduce((x, [id, a]) => x + (daten.materialien.find((m) => m.id === id)?.aufschlag ?? 0) * a / 100, 0);
     leere(summe, 'Materialaufschlag: ', h('strong', {}, `+${euro(betrag)}`));
+    aktualisierePreis();
   };
   const zeilen = daten.materialien.map((m) => {
     const wert = h('output', { class: 'ordner-anteil' }, `${s.materialien[m.id] ?? 0} %`);
@@ -436,17 +712,10 @@ function renderErgebnis(schritt) {
     u.feiereFund(s.marke.absprache ? 'luxus' : 'premium', s.marke.name);
   }
   u.sprich(`${ansage(preisText)}. ${r.hinweise.join(' ')}`);
+  // Für „Zuletzt“ und „Häufig“ merken, einmal je Kleidungsstück und Marke.
+  if (s.gemerkt !== key) { s.gemerkt = key; merkeNutzung(s.teil.id, s.marke?.id); }
   return [kopf(schritt, () => gehe('material')),
-    h('div', { class: 'ergebnis' },
-      vorlesbar(h('div', { class: 'preis-karte', role: 'status' },
-        h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : 'ohne Marke'}`),
-        h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText)), () => ansage(preisText)),
-      h('div', { class: 'rechenweg' },
-        h('h3', {}, 'So kommt der Preis zustande'),
-        h('dl', {}, r.posten.map((p) => [h('dt', {}, p.label), h('dd', {}, p.wert)])),
-        r.hinweise.map((t) => h('p', { class: 'warnung' }, t)),
-        s.marke?.absprache && h('div', { class: 'aktionen aktionen-links' }, u.lensKnopf()),
-        s.marke?.absprache && u.lensHilfe())),
+    h('div', { class: 'ergebnis' }, preisKarte(r, true), rechenweg(r)),
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
 
@@ -494,8 +763,8 @@ function renderNeuware(schritt, lens) {
   if (!lens) setTimeout(() => feld.focus({ preventScroll: true }));
   return [kopf(schritt, naechstesTeil),
     lens && [h('ol', { class: 'lens-schritte' },
-      h('li', {}, 'Google Lens öffnen und das Teil fotografieren, am besten mit Etikett.'),
-      h('li', {}, 'Bei den Treffern unter „Shopping“ ein passendes, neues Teil suchen.'),
+      h('li', {}, 'Google Lens öffnen und das Kleidungsstück fotografieren, am besten mit Etikett.'),
+      h('li', {}, 'Bei den Treffern unter „Shopping“ ein passendes, neues Kleidungsstück suchen.'),
       h('li', {}, 'Den Neupreis hier eintragen.')),
     h('div', { class: 'aktionen aktionen-links' }, u.lensKnopf()), u.lensHilfe()],
     h('form', { class: 'neupreis-form', onsubmit: (e) => { e.preventDefault(); feld.blur(); } },

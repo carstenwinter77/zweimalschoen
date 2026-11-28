@@ -96,7 +96,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
     : h('span', { class: 'admin-status', role: 'status' },
       `Preise wie im Ordner: ${d.stand ?? 'Stand 03/2025'}.`);
 
-  const tabs = [['teile', 'Teile & Grundpreise'], ['marken', 'Marken'], ['material', 'Material & Regeln'], ['neuware', 'Neuware']];
+  const tabs = [['teile', 'Kleidungsstücke & Grundpreise'], ['marken', 'Marken'], ['material', 'Material & Regeln'], ['neuware', 'Neuware']];
   const inhalt = tab === 'teile' ? teileTab(d, speichern, neuZeichnen)
     : tab === 'marken' ? markenTab(d, speichern, neuZeichnen)
       : tab === 'material' ? materialTab(d, speichern, neuZeichnen)
@@ -134,7 +134,7 @@ function teileTab(d, speichern, neuZeichnen) {
       h('td', { class: 'mitte' }, haken(t.halbeMarke, `${t.name}: immer halber Markenaufschlag`, (v) => { if (v) t.halbeMarke = true; else delete t.halbeMarke; speichern(); })),
       h('td', {}, loeschKnopf(t.name, () => { d.teile = d.teile.filter((x) => x !== t); speichern(); neuZeichnen(); }))));
   }
-  const neuName = h('input', { type: 'text', placeholder: 'Neues Teil', 'aria-label': 'Neues Teil' });
+  const neuName = h('input', { type: 'text', placeholder: 'Neues Kleidungsstück', 'aria-label': 'Neues Kleidungsstück' });
   const neuPreis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Grundpreis' });
   return [
     h('p', { class: 'erklaerung' }, h('strong', {}, 'Grundpreis'), ' in Euro wie im Ordner. Bei einer Spanne steht der höhere Wert unter „bis“. ',
@@ -152,7 +152,7 @@ function teileTab(d, speichern, neuZeichnen) {
       speichern(); neuZeichnen();
     } }, neuName, neuPreis, h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
     h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle tabelle-marken' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Teil'), h('th', {}, 'Preis €'), h('th', {}, 'bis €'), h('th', {}, 'ab'), h('th', {}, '½ Marke'), h('th', {}, ''))),
+      h('thead', {}, h('tr', {}, h('th', {}, 'Kleidungsstück'), h('th', {}, 'Preis €'), h('th', {}, 'bis €'), h('th', {}, 'ab'), h('th', {}, '½ Marke'), h('th', {}, ''))),
       h('tbody', {}, zeilen))),
   ];
 }
