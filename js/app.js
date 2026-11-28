@@ -4,6 +4,24 @@ import { haptik, initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen, raeumeAlteLokaleDatenAuf } from './store.js';
 import { zeigeAdmin } from './admin.js';
 import { begruesse, feiereFund } from './freude.js';
+import { ladeOrdner, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
+
+// Zwei Reiter: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
+const METHODE_KEY = 'zms:methode';
+let methode = (() => { try { return localStorage.getItem(METHODE_KEY) === 'ordner' ? 'ordner' : 'neu'; } catch { return 'neu'; } })();
+function setzeMethode(m) {
+  methode = m;
+  try { localStorage.setItem(METHODE_KEY, m); } catch { /* egal */ }
+  render();
+  window.scrollTo({ top: 0 });
+}
+function methodenReiter() {
+  const reiter = [['neu', 'Neue Methode'], ['ordner', 'Bewährte Methode']];
+  return h('div', { class: 'methoden-reiter', role: 'tablist', 'aria-label': 'Preismethode' }, reiter.map(([id, name]) => h('button', {
+    type: 'button', role: 'tab', class: `methode-tab${methode === id ? ' aktiv' : ''}`, 'aria-selected': String(methode === id),
+    onclick: () => { if (methode !== id) setzeMethode(id); },
+  }, name)));
+}
 
 const app = document.getElementById('app');
 const filialName = document.getElementById('filiale-name');
@@ -100,6 +118,7 @@ function gehe(schritt) {
 }
 
 function neuesTeil() {
+  if (methode === 'ordner') { setzeOrdnerZurueck(); render(); window.scrollTo({ top: 0 }); return; }
   sel = neueAuswahl();
   uebernimmWartende();
   gehe('kategorie');
@@ -111,9 +130,15 @@ function render() {
     zeigeAdmin(app, ctx, () => { location.hash = ''; });
     return;
   }
+  if (methode === 'ordner') {
+    leere(app, methodenReiter(), renderOrdner({ kachel, lensKnopf, lensHilfe, haptik, sprich, feiereFund, render }));
+    app.querySelector('.schritt-chip.aktiv')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    return;
+  }
   const liste = schritte();
   const index = Math.max(0, liste.findIndex((s) => s.id === aktuell));
   leere(app,
+    methodenReiter(),
     ctx.daten.platzhalter && h('p', { class: 'hinweisband', role: 'note' },
       'Entwurf mit Platzhalter-Preisen. Die echte Preisliste der Filiale wird noch eingepflegt.'),
     h('div', { class: 'ablauf' },
@@ -558,7 +583,7 @@ function renderErgebnis(schritt, index) {
 // ---------- Neue Preisliste aus GitHub ----------
 // Neue Preise werden nicht mitten in einer Preisermittlung getauscht,
 // sondern beim nächsten Teil (oder sofort, wenn gerade nichts ausgewählt ist).
-const mittenDrin = () => location.hash === '#admin' || aktuell !== 'kategorie' || sel.kategorie || sel.neupreis || sel.preisschild || sel.lensStart;
+const mittenDrin = () => location.hash === '#admin' || (methode === 'ordner' && ordnerMittenDrin()) || aktuell !== 'kategorie' || sel.kategorie || sel.neupreis || sel.preisschild || sel.lensStart;
 
 function uebernimmWartende() {
   if (!ctx.wartend) return;
@@ -571,6 +596,8 @@ async function pruefeNeuePreise() {
   if (!ctx.filiale || pruefungLaeuft || !navigator.onLine) return;
   pruefungLaeuft = true;
   try {
+    // Ordner-Preisliste: nur neu zeichnen, wenn gerade nichts ausgewählt ist.
+    if (await ladeOrdner(ctx.filiale.id) && methode === 'ordner' && !ordnerMittenDrin() && location.hash !== '#admin') render();
     const neu = await ladeDaten(ctx.filiale.id);
     if (JSON.stringify(neu) === JSON.stringify(ctx.wartend ?? ctx.daten)) return;
     ctx.wartend = neu;
@@ -592,6 +619,7 @@ async function start() {
     ctx.filiale = aktiveFiliale(ctx.filialen);
     raeumeAlteLokaleDatenAuf();
     ctx.daten = await ladeDaten(ctx.filiale.id);
+    await ladeOrdner(ctx.filiale.id);
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
     begruesse();

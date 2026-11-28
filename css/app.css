@@ -646,3 +646,40 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .kacheln-schnell .kachel-titel { font-size: 15px; hyphens: auto; }
 }
 .marken-schnell-unten { margin-top: 20px; }
+
+/* ======================================================================
+   Reiter oben: Neue Methode / Bewährte Methode
+   ====================================================================== */
+.methoden-reiter {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: var(--abstand);
+  background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 999px; max-width: 520px;
+}
+.methode-tab {
+  min-height: 44px; padding: 6px 12px; border: 0; border-radius: 999px; background: none;
+  color: var(--beere); font-size: 17px; line-height: 1.15;
+}
+.methode-tab.aktiv { background: var(--akzent); color: var(--auf-dunkel); box-shadow: 0 2px 6px rgb(54 1 37 / .18); }
+@media (hover: hover) { .methode-tab:not(.aktiv):hover { background: var(--flaeche); } }
+.methode-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Bewährte Methode */
+.ordner-schnell { margin-bottom: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ordner-bereiche { margin: 12px 0 4px; }
+.segment-knopf {
+  flex: 1 1 110px; min-height: 46px; padding: 6px 12px; border-radius: 12px;
+  border: var(--rand-breite) solid var(--beere-rand); background: var(--flaeche); color: var(--text);
+}
+.segment-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
+.ordner-buchstabe { margin-top: 18px; }
+.kachel-absprache .kachel-unter { color: var(--gold-dunkel); font-weight: 500; }
+.preis.preis-spanne { font-size: clamp(30px, 12cqi, 64px); }
+.ordner-materialien { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); margin: 12px 0; }
+.ordner-material { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; }
+.ordner-material-kopf { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ordner-material-kopf strong { font-weight: 500; font-size: 18px; }
+.ordner-anteil { margin-left: auto; font-weight: 500; color: var(--pflaume); font-size: 18px; }
+.ordner-material input[type='range'] { width: 100%; accent-color: var(--beere); min-height: 32px; }
+.ordner-schnellanteil { display: flex; gap: 8px; flex-wrap: wrap; }
+.knopf.knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 16px; flex: 1 1 70px; }
+.ordner-tabelle { margin-top: var(--abstand); }
+.ordner-tabelle .tabelle { max-width: 360px; }

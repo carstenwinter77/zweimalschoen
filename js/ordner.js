@@ -1,0 +1,109 @@
+// Bewährte Methode: Preisberechnung wie im Ordner der Filialen (Preisliste 14.03.2025, Marken 03/2025).
+//
+// Preis = Grundpreis des Teils + Markenaufschlag in Euro + Materialaufschlag in Euro.
+// - Voller Markenaufschlag ab 10 € Grundpreis, darunter der halbe.
+// - Bei Strick und Sweatshirts/Hoodies immer nur der halbe Markenaufschlag.
+// - „A“ (Absprache): kein Aufschlag, stattdessen Hinweis, den Preis mit Google Lens zu prüfen.
+// - Materialaufschlag gilt bei 100 %, bei weniger anteilig (50 % Wolle = halber Aufschlag).
+// - Spannen und „ab“-Preise werden als Spanne gezeigt, entschieden wird im Laden.
+// - Kein Zustand.
+import { normalisiere } from './pricing.js';
+
+const rund = (wert, schritt) => Math.round(wert / schritt) * schritt;
+
+/** Markenaufschlag für einen Grundpreis (einen Wert, nicht die Spanne). */
+export function markenFaktor(teil, grundpreis, regeln) {
+  if (teil.halbeMarke) return regeln.halberFaktor;
+  return grundpreis >= regeln.vollerMarkenaufschlagAb ? 1 : regeln.halberFaktor;
+}
+
+/** Summe der Materialaufschläge in Euro, anteilig. materialien: { id: anteil in % } */
+export function materialEuro(daten, materialien = {}) {
+  let summe = 0;
+  const posten = [];
+  for (const [id, anteil] of Object.entries(materialien)) {
+    const m = daten.materialien.find((x) => x.id === id);
+    if (!m || !(anteil > 0)) continue;
+    const betrag = (m.aufschlag * Math.min(anteil, 100)) / 100;
+    summe += betrag;
+    posten.push({ label: `${anteil} % ${m.name}${anteil < 100 ? ` (${anteil} % von ${euro(m.aufschlag)})` : ''}`, betrag });
+  }
+  return { summe, posten };
+}
+
+const euro = (z) => `${z.toFixed(2).replace('.', ',')} €`;
+
+/**
+ * Berechnet den Preis. auswahl: { teil, marke (Objekt oder null), materialien }
+ * Liefert { von, bis, ab, posten: [{label, wert}], hinweise: [] }.
+ */
+export function berechneOrdnerPreis(daten, { teil, marke = null, materialien = {} }) {
+  const regeln = daten.regeln;
+  const posten = [];
+  const hinweise = [];
+  const grundVon = teil.von;
+  const grundBis = teil.bis ?? teil.von;
+  posten.push({ label: `Grundpreis ${teil.name}`, wert: spanne(grundVon, teil.bis, teil.ab) });
+
+  let markeVon = 0;
+  let markeBis = 0;
+  let ab = !!teil.ab;
+  if (marke?.absprache) {
+    posten.push({ label: `Marke ${marke.name}`, wert: 'Absprache' });
+    hinweise.push(`${marke.name} steht im Ordner mit „A“ (Absprache). Bitte den Preis mit Google Lens prüfen.`);
+  } else if (marke?.aufschlag) {
+    const a = marke.aufschlag;
+    const fVon = markenFaktor(teil, grundVon, regeln);
+    const fBis = markenFaktor(teil, grundBis, regeln);
+    markeVon = a.von * fVon;
+    markeBis = (a.bis ?? a.von) * fBis;
+    if (a.ab) ab = true;
+    const grund = teil.halbeMarke ? 'halb, bei Strick und Sweatshirts/Hoodies immer'
+      : fVon === 1 && fBis === 1 ? 'voll, Grundpreis ab 10 €'
+        : fVon < 1 && fBis < 1 ? 'halb, Grundpreis unter 10 €' : 'halb unter 10 €, voll ab 10 €';
+    posten.push({ label: `Marke ${marke.name} (${spanne(a.von, a.bis, a.ab, '+')}, ${grund})`, wert: spanne(markeVon, markeBis === markeVon ? null : markeBis, a.ab, '+') });
+  }
+
+  const mat = materialEuro(daten, materialien);
+  for (const p of mat.posten) posten.push({ label: `Material ${p.label}`, wert: `+${euro(p.betrag)}` });
+
+  const schritt = regeln.rundung ?? 0.5;
+  const rohVon = grundVon + markeVon + mat.summe;
+  const rohBis = grundBis + markeBis + mat.summe;
+  const von = rund(rohVon, schritt);
+  const bis = rund(rohBis, schritt);
+  if (Math.abs(von - rohVon) > 0.004 || Math.abs(bis - rohBis) > 0.004) {
+    posten.push({ label: `Gerundet auf ${euro(schritt)}`, wert: spanne(von, bis === von ? null : bis, false) });
+  }
+  if (teil.bereich === 'vintage') hinweise.push(daten.hinweise?.vintage ?? '');
+  if (teil.bis != null || ab) hinweise.push('Spanne: Den genauen Preis bitte nach Zustand und Eindruck selbst festlegen.');
+  return { von, bis: bis === von ? null : bis, ab, posten, hinweise: hinweise.filter(Boolean) };
+}
+
+/** „14,00 – 18,00 €“, „ab 24,00 €“ oder „7,00 €“. */
+export function spanne(von, bis = null, ab = false, vorzeichen = '') {
+  const t = (z) => `${vorzeichen}${z.toFixed(2).replace('.', ',')}`;
+  if (bis != null && bis !== von) return `${ab ? 'ab ' : ''}${t(von)} – ${t(bis)} €`;
+  return `${ab ? 'ab ' : ''}${t(von)} €`;
+}
+
+/** Neuware mit Etikett: Wert aus der Ordner-Tabelle, sonst 1/3 vom Neupreis auf 0,50 € abgerundet. */
+export function neuwarePreis(daten, neupreis) {
+  const treffer = daten.neuware?.find(([np]) => Math.abs(np - neupreis) < 0.005);
+  if (treffer) return { preis: treffer[1], ausTabelle: true };
+  return { preis: Math.floor((neupreis / 3) / 0.5) * 0.5, ausTabelle: false };
+}
+
+export function sucheOrdner(liste, text) {
+  const n = normalisiere(text);
+  if (!n) return liste;
+  return liste
+    .map((x) => {
+      const name = normalisiere(x.name);
+      const rang = name.startsWith(n) ? 0 : name.split(/\s+/).some((w) => w.startsWith(n)) ? 1 : name.includes(n) ? 2 : -1;
+      return { x, rang };
+    })
+    .filter((t) => t.rang >= 0)
+    .sort((a, b) => a.rang - b.rang || a.x.name.localeCompare(b.x.name, 'de'))
+    .map((t) => t.x);
+}

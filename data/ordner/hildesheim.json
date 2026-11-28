@@ -1,0 +1,5146 @@
+{
+ "version": 1,
+ "titel": "Bewährte Methode (Ordner)",
+ "stand": "Preisliste HI, GS, PE vom 14.03.2025, Markenaufschläge Stand 03/2025, mit handschriftlichen Ergänzungen",
+ "regeln": {
+  "vollerMarkenaufschlagAb": 10,
+  "halberFaktor": 0.5,
+  "rundung": 0.5
+ },
+ "hinweise": {
+  "vintage": "Auch bei Vintage kommen Marken- und Materialaufschläge dazu.",
+  "besonders": "Bei besonderen Teilen bitte den Preis nach fachkundiger Beurteilung gestalten.",
+  "absprache": "Absprache: Preis bitte mit Google Lens prüfen."
+ },
+ "bereiche": [
+  {
+   "id": "teile",
+   "name": "Teileliste A–Z"
+  },
+  {
+   "id": "vintage",
+   "name": "Vintage"
+  },
+  {
+   "id": "textil",
+   "name": "Textil"
+  }
+ ],
+ "teile": [
+  {
+   "id": "anzug-hosenanzug-2-teile",
+   "name": "Anzug/Hosenanzug (2 Teile)",
+   "bereich": "teile",
+   "von": 24.0
+  },
+  {
+   "id": "anzug-hosenanzug-3-teile",
+   "name": "Anzug/Hosenanzug (3 Teile)",
+   "bereich": "teile",
+   "von": 28.0
+  },
+  {
+   "id": "damenkostum-jackenkleid-2-teile",
+   "name": "Damenkostüm/Jackenkleid (2 Teile)",
+   "bereich": "teile",
+   "von": 26.0
+  },
+  {
+   "id": "badeanzug-tankini",
+   "name": "Badeanzug/Tankini",
+   "bereich": "teile",
+   "von": 8.0
+  },
+  {
+   "id": "badehose",
+   "name": "Badehose",
+   "bereich": "teile",
+   "von": 5.0
+  },
+  {
+   "id": "bademantel-lang",
+   "name": "Bademantel, lang",
+   "bereich": "teile",
+   "von": 10.0
+  },
+  {
+   "id": "bademantel-kurz",
+   "name": "Bademantel, kurz",
+   "bereich": "teile",
+   "von": 8.0
+  },
+  {
+   "id": "bh-einfach",
+   "name": "BH, einfach",
+   "bereich": "teile",
+   "von": 3.5
+  },
+  {
+   "id": "bh-spitze",
+   "name": "BH, Spitze",
+   "bereich": "teile",
+   "von": 4.5
+  },
+  {
+   "id": "bikini",
+   "name": "Bikini",
+   "bereich": "teile",
+   "von": 7.0
+  },
+  {
+   "id": "bikinihose-oberteil-einzeln",
+   "name": "Bikinihose/-oberteil, einzeln",
+   "bereich": "teile",
+   "von": 3.5
+  },
+  {
+   "id": "blazer-jackett",
+   "name": "Blazer/Jackett",
+   "bereich": "teile",
+   "von": 14.0
+  },
+  {
+   "id": "blazer-jersey-strick",
+   "name": "Blazer (Jersey, Strick)",
+   "bereich": "teile",
+   "von": 14.0
+  },
+  {
+   "id": "bluse-kurzarm",
+   "name": "Bluse, kurzarm",
+   "bereich": "teile",
+   "von": 7.0
+  },
+  {
+   "id": "bluse-langarm",
+   "name": "Bluse, langarm",
+   "bereich": "teile",
+   "von": 8.0
+  },
+  {
+   "id": "bluse-tunika-langform",
+   "name": "Bluse/Tunika (Langform)",
+   "bereich": "teile",
+   "von": 9.0
+  },
+  {
+   "id": "corsage",
+   "name": "Corsage",
+   "bereich": "teile",
+   "von": 6.0
+  },
+  {
+   "id": "dirndl-zweiteilig",
+   "name": "Dirndl, zweiteilig",
+   "bereich": "teile",
+   "von": 22.0,
+   "bis": 24.0
+  },
+  {
+   "id": "dirndl-dreiteilig",
+   "name": "Dirndl, dreiteilig",
+   "bereich": "teile",
+   "von": 26.0,
+   "bis": 30.0
+  },
+  {
+   "id": "gurtel-marke-leder",
+   "name": "Gürtel (Marke, Leder)",
+   "bereich": "teile",
+   "von": 6.0,
+   "ab": true
+  },
+  {
+   "id": "gurtel-schmal",
+   "name": "Gürtel, schmal",
+   "bereich": "teile",
+   "von": 2.0,
+   "ab": true
+  },
+  {
+   "id": "gurtel-breit",
+   "name": "Gürtel, breit",
+   "bereich": "teile",
+   "von": 3.5,
+   "ab": true
+  },
+  {
+   "id": "handschuhe-wolle-etc",
+   "name": "Handschuhe (Wolle etc.)",
+   "bereich": "teile",
+   "von": 3.0,
+   "ab": true
+  },
+  {
+   "id": "handschuhe-leder",
+   "name": "Handschuhe, Leder",
+   "bereich": "teile",
+   "von": 7.0,
+   "ab": true
+  },
+  {
+   "id": "hemd-kurzarm",
+   "name": "Hemd, kurzarm",
+   "bereich": "teile",
+   "von": 7.0
+  },
+  {
+   "id": "hemd-langarm",
+   "name": "Hemd, langarm",
+   "bereich": "teile",
+   "von": 8.0
+  },
+  {
+   "id": "hose-shorts",
+   "name": "Hose, Shorts",
+   "bereich": "teile",
+   "von": 7.5
+  },
+  {
+   "id": "hose-bermuda",
+   "name": "Hose, Bermuda",
+   "bereich": "teile",
+   "von": 8.5
+  },
+  {
+   "id": "hose-3-4",
+   "name": "Hose, 3/4",
+   "bereich": "teile",
+   "von": 10.0
+  },
+  {
+   "id": "hose-jeans-lang-und-7-8",
+   "name": "Hose/Jeans lang und 7/8",
+   "bereich": "teile",
+   "von": 12.0
+  },
+  {
+   "id": "hose-ski",
+   "name": "Hose (Ski-)",
+   "bereich": "teile",
+   "von": 15.0
+  },
+  {
+   "id": "hose-outdoor",
+   "name": "Hose, Outdoor",
+   "bereich": "teile",
+   "von": 12.0,
+   "handschriftlich": true
+  },
+  {
+   "id": "jacke-dunn-sommer",
+   "name": "Jacke dünn, Sommer",
+   "bereich": "teile",
+   "von": 17.0
+  },
+  {
+   "id": "jacke-fruhjahr-herbst-ubergang",
+   "name": "Jacke Frühjahr/Herbst \"Übergang\"",
+   "bereich": "teile",
+   "von": 20.0
+  },
+  {
+   "id": "jacke-winter-dick",
+   "name": "Jacke, Winter (dick)",
+   "bereich": "teile",
+   "von": 24.0
+  },
+  {
+   "id": "jacke-fleece",
+   "name": "Jacke, Fleece",
+   "bereich": "teile",
+   "von": 12.0
+  },
+  {
+   "id": "jacke-softshell-dunn",
+   "name": "Jacke, Softshell, dünn",
+   "bereich": "teile",
+   "von": 14.0
+  },
+  {
+   "id": "jacke-softshell-mit-fleece",
+   "name": "Jacke, Softshell, mit Fleece",
+   "bereich": "teile",
+   "von": 16.0
+  },
+  {
+   "id": "jumpsuit-overall",
+   "name": "Jumpsuit/Overall",
+   "bereich": "teile",
+   "von": 14.0
+  },
+  {
+   "id": "jeansjacke",
+   "name": "Jeansjacke",
+   "bereich": "teile",
+   "von": 14.0
+  },
+  {
+   "id": "regenjacke-dunn",
+   "name": "Regenjacke, dünn",
+   "bereich": "teile",
+   "von": 9.0,
+   "bis": 10.0,
+   "handschriftlich": true
+  },
+  {
+   "id": "jacke-outdoor-funktion",
+   "name": "Jacke, Outdoor/Funktion",
+   "bereich": "teile",
+   "von": 20.0,
+   "handschriftlich": true
+  },
+  {
+   "id": "kleid-schlicht-einfach",
+   "name": "Kleid, schlicht, einfach",
+   "bereich": "teile",
+   "von": 12.0
+  },
+  {
+   "id": "kleid-ungefuttert",
+   "name": "Kleid, ungefüttert",
+   "bereich": "teile",
+   "von": 14.0
+  },
+  {
+   "id": "kleid-gefuttert",
+   "name": "Kleid, gefüttert",
+   "bereich": "teile",
+   "von": 14.0,
+   "bis": 18.0
+  },
+  {
+   "id": "kleid-festlich",
+   "name": "Kleid, festlich",
+   "bereich": "teile",
+   "von": 24.0,
+   "ab": true
+  },
+  {
+   "id": "kleid-strick-jersey",
+   "name": "Kleid (Strick/Jersey)",
+   "bereich": "teile",
+   "von": 14.0,
+   "halbeMarke": true
+  },
+  {
+   "id": "kniestrumpfe-paar",
+   "name": "Kniestrümpfe (Paar)",
+   "bereich": "teile",
+   "von": 1.0,
+   "bis": 2.0
+  },
+  {
+   "id": "krawatte",
+   "name": "Krawatte",
+   "bereich": "teile",
+   "von": 3.0,
+   "ab": true
+  },
+  {
+   "id": "kostum-zweiteilig",
+   "name": "Kostüm, zweiteilig",
+   "bereich": "teile",
+   "von": 24.0
+  },
+  {
+   "id": "leggins-unterzieh",
+   "name": "Leggins (Unterzieh-)",
+   "bereich": "teile",
+   "von": 3.5
+  },
+  {
+   "id": "leggins-sport",
+   "name": "Leggins (Sport-)",
+   "bereich": "teile",
+   "von": 6.0
+  },
+  {
+   "id": "lederhose-echt",
+   "name": "Lederhose, Echt-",
+   "bereich": "teile",
+   "von": 30.0,
+   "ab": true
+  },
+  {
+   "id": "lederhose-kunst",
+   "name": "Lederhose, Kunst-",
+   "bereich": "teile",
+   "von": 18.0,
+   "ab": true
+  },
+  {
+   "id": "lederjacke-echt",
+   "name": "Lederjacke, Echt-",
+   "bereich": "teile",
+   "von": 45.0
+  },
+  {
+   "id": "lederjacke-kunst",
+   "name": "Lederjacke, Kunst-",
+   "bereich": "teile",
+   "von": 24.0
+  },
+  {
+   "id": "ledermantel-jacke-lang-echt",
+   "name": "Ledermantel/-jacke, lang, Echt-",
+   "bereich": "teile",
+   "von": 50.0,
+   "bis": 60.0
+  },
+  {
+   "id": "ledermantel-jacke-kunst",
+   "name": "Ledermantel/-jacke, Kunst-",
+   "bereich": "teile",
+   "von": 30.0
+  },
+  {
+   "id": "lederrock",
+   "name": "Lederrock",
+   "bereich": "teile",
+   "von": 25.0,
+   "ab": true
+  },
+  {
+   "id": "mantel-dunn-fruhjahr-sommer",
+   "name": "Mantel, dünn (Frühjahr, Sommer)",
+   "bereich": "teile",
+   "von": 24.0
+  },
+  {
+   "id": "mantel-dick-winter-ubergang",
+   "name": "Mantel, dick/Winter, Übergang",
+   "bereich": "teile",
+   "von": 28.0
+  },
+  {
+   "id": "mutze-woll-u-a",
+   "name": "Mütze (Woll-, u.a.)",
+   "bereich": "teile",
+   "von": 3.5,
+   "ab": true
+  },
+  {
+   "id": "nachthemd-kurz",
+   "name": "Nachthemd, kurz",
+   "bereich": "teile",
+   "von": 5.0
+  },
+  {
+   "id": "nachthemd-lang",
+   "name": "Nachthemd, lang",
+   "bereich": "teile",
+   "von": 6.0
+  },
+  {
+   "id": "neglige",
+   "name": "Negligé",
+   "bereich": "teile",
+   "von": 6.0
+  },
+  {
+   "id": "rock-kurz",
+   "name": "Rock, kurz",
+   "bereich": "teile",
+   "von": 8.0,
+   "ab": true
+  },
+  {
+   "id": "rock-mittel-oder-lang",
+   "name": "Rock, mittel oder lang",
+   "bereich": "teile",
+   "von": 10.0,
+   "ab": true
+  },
+  {
+   "id": "schlafanzug-kurz",
+   "name": "Schlafanzug, kurz",
+   "bereich": "teile",
+   "von": 6.0
+  },
+  {
+   "id": "schlafanzug-lang",
+   "name": "Schlafanzug, lang",
+   "bereich": "teile",
+   "von": 8.0
+  },
+  {
+   "id": "socken-strumpfe-paar",
+   "name": "Socken/Strümpfe (Paar)",
+   "bereich": "teile",
+   "von": 1.0,
+   "bis": 2.0
+  },
+  {
+   "id": "sporthose-kurz",
+   "name": "Sporthose, kurz",
+   "bereich": "teile",
+   "von": 6.0
+  },
+  {
+   "id": "sporthose-3-4-oder-7-8",
+   "name": "Sporthose 3/4 oder 7/8",
+   "bereich": "teile",
+   "von": 7.0
+  },
+  {
+   "id": "sporthose-lang",
+   "name": "Sporthose, lang",
+   "bereich": "teile",
+   "von": 9.0
+  },
+  {
+   "id": "sportjacke-trainingsjacke",
+   "name": "Sportjacke/Trainingsjacke",
+   "bereich": "teile",
+   "von": 10.0,
+   "bis": 12.0
+  },
+  {
+   "id": "sportshirt-baumwolle",
+   "name": "Sportshirt Baumwolle",
+   "bereich": "teile",
+   "von": 4.0
+  },
+  {
+   "id": "sportshirt-funktion",
+   "name": "Sportshirt Funktion",
+   "bereich": "teile",
+   "von": 5.0
+  },
+  {
+   "id": "strickjacke-pullover-dunn",
+   "name": "Strickjacke, -pullover, dünn",
+   "bereich": "teile",
+   "von": 9.5,
+   "halbeMarke": true
+  },
+  {
+   "id": "strickjacke-pullover-dick",
+   "name": "Strickjacke, -pullover, dick",
+   "bereich": "teile",
+   "von": 10.5,
+   "halbeMarke": true
+  },
+  {
+   "id": "strickweste-pullunder",
+   "name": "Strickweste, -pullunder",
+   "bereich": "teile",
+   "von": 8.0,
+   "halbeMarke": true
+  },
+  {
+   "id": "strick-langform",
+   "name": "Strick, Langform",
+   "bereich": "teile",
+   "von": 12.0,
+   "halbeMarke": true
+  },
+  {
+   "id": "strumpfhose-dunn-neuwertig",
+   "name": "Strumpfhose, dünn, neuwertig",
+   "bereich": "teile",
+   "von": 1.5,
+   "ab": true
+  },
+  {
+   "id": "strumpfhose-dick-neuwertig",
+   "name": "Strumpfhose, dick, neuwertig",
+   "bereich": "teile",
+   "von": 3.0
+  },
+  {
+   "id": "sweatshirt-jacke",
+   "name": "Sweatshirt, -jacke",
+   "bereich": "teile",
+   "von": 9.5,
+   "halbeMarke": true
+  },
+  {
+   "id": "sweatshirt-jacke-m-kapuze",
+   "name": "Sweatshirt, -jacke m. Kapuze",
+   "bereich": "teile",
+   "von": 10.0,
+   "halbeMarke": true
+  },
+  {
+   "id": "top-basic",
+   "name": "Top, basic",
+   "bereich": "teile",
+   "von": 3.0,
+   "bis": 4.0
+  },
+  {
+   "id": "top-bunt-print-pailletten",
+   "name": "Top, bunt, Print, Pailletten",
+   "bereich": "teile",
+   "von": 4.0,
+   "bis": 5.0
+  },
+  {
+   "id": "t-shirt-basic",
+   "name": "T-Shirt, basic",
+   "bereich": "teile",
+   "von": 4.0
+  },
+  {
+   "id": "t-shirt-bunt-print-pailletten",
+   "name": "T-Shirt, bunt, Print, Pailletten",
+   "bereich": "teile",
+   "von": 5.0,
+   "ab": true
+  },
+  {
+   "id": "t-shirt-langarm-polohemd",
+   "name": "T-Shirt, langarm, Polohemd",
+   "bereich": "teile",
+   "von": 6.0,
+   "ab": true
+  },
+  {
+   "id": "tuch-schal-dunn",
+   "name": "Tuch, Schal, dünn",
+   "bereich": "teile",
+   "von": 3.0,
+   "ab": true
+  },
+  {
+   "id": "tuch-schal-dick",
+   "name": "Tuch, Schal, dick",
+   "bereich": "teile",
+   "von": 5.0,
+   "ab": true
+  },
+  {
+   "id": "tuch-schal-seide-cashmere",
+   "name": "Tuch, Schal, Seide/Cashmere",
+   "bereich": "teile",
+   "von": 10.0,
+   "ab": true
+  },
+  {
+   "id": "unterhemd-einfach",
+   "name": "Unterhemd, einfach",
+   "bereich": "teile",
+   "von": 2.5
+  },
+  {
+   "id": "unterhemd-seide-spitze",
+   "name": "Unterhemd, Seide/Spitze",
+   "bereich": "teile",
+   "von": 3.5
+  },
+  {
+   "id": "unterhose-slip",
+   "name": "Unterhose/Slip",
+   "bereich": "teile",
+   "von": 1.5,
+   "ab": true
+  },
+  {
+   "id": "umstandshose",
+   "name": "Umstandshose",
+   "bereich": "teile",
+   "von": 12.0
+  },
+  {
+   "id": "weste-dunn",
+   "name": "Weste, dünn",
+   "bereich": "teile",
+   "von": 10.0
+  },
+  {
+   "id": "weste-dick-daune",
+   "name": "Weste, dick (Daune)",
+   "bereich": "teile",
+   "von": 12.0
+  },
+  {
+   "id": "weste-leder",
+   "name": "Weste, Leder",
+   "bereich": "teile",
+   "von": 20.0,
+   "ab": true
+  },
+  {
+   "id": "bettwasche-eine-garnitur",
+   "name": "Bettwäsche, eine Garnitur",
+   "bereich": "textil",
+   "von": 5.0,
+   "ab": true
+  },
+  {
+   "id": "kissenbezuge",
+   "name": "Kissenbezüge",
+   "bereich": "textil",
+   "von": 3.0,
+   "ab": true
+  },
+  {
+   "id": "tischdecken-je-nach-grosse",
+   "name": "Tischdecken je nach Größe",
+   "bereich": "textil",
+   "von": 4.0,
+   "ab": true
+  },
+  {
+   "id": "tischsets-und-kleine-deckchen",
+   "name": "Tischsets und kleine Deckchen",
+   "bereich": "textil",
+   "von": 1.0,
+   "bis": 3.0
+  },
+  {
+   "id": "handtuch-normale-grosse",
+   "name": "Handtuch, normale Größe",
+   "bereich": "textil",
+   "von": 2.0,
+   "bis": 3.0
+  },
+  {
+   "id": "handtuch-gross",
+   "name": "Handtuch groß",
+   "bereich": "textil",
+   "von": 4.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-top",
+   "name": "Top",
+   "bereich": "vintage",
+   "von": 4.0
+  },
+  {
+   "id": "vintage-t-shirt-polo",
+   "name": "T-Shirt/Polo",
+   "bereich": "vintage",
+   "von": 7.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-bluse-kurz",
+   "name": "Bluse kurz",
+   "bereich": "vintage",
+   "von": 9.0
+  },
+  {
+   "id": "vintage-bluse-lang",
+   "name": "Bluse lang",
+   "bereich": "vintage",
+   "von": 12.0
+  },
+  {
+   "id": "vintage-pullover-dunn",
+   "name": "Pullover dünn",
+   "bereich": "vintage",
+   "von": 14.0,
+   "ab": true,
+   "halbeMarke": true
+  },
+  {
+   "id": "vintage-pullover-dick",
+   "name": "Pullover dick",
+   "bereich": "vintage",
+   "von": 16.0,
+   "ab": true,
+   "halbeMarke": true
+  },
+  {
+   "id": "vintage-trainingsjacke",
+   "name": "Trainingsjacke",
+   "bereich": "vintage",
+   "von": 25.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-jeansjacke",
+   "name": "Jeansjacke",
+   "bereich": "vintage",
+   "von": 27.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-blazer",
+   "name": "Blazer",
+   "bereich": "vintage",
+   "von": 18.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-mantel-dunn",
+   "name": "Mantel dünn",
+   "bereich": "vintage",
+   "von": 25.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-mantel-dick",
+   "name": "Mantel dick",
+   "bereich": "vintage",
+   "von": 30.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-jacke-dunn",
+   "name": "Jacke dünn",
+   "bereich": "vintage",
+   "von": 22.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-jacke-dick",
+   "name": "Jacke dick",
+   "bereich": "vintage",
+   "von": 27.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-rock",
+   "name": "Rock",
+   "bereich": "vintage",
+   "von": 14.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-hose-stoff",
+   "name": "Hose Stoff",
+   "bereich": "vintage",
+   "von": 14.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-hose-jeans",
+   "name": "Hose Jeans",
+   "bereich": "vintage",
+   "von": 18.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-kleid",
+   "name": "Kleid",
+   "bereich": "vintage",
+   "von": 16.0,
+   "ab": true
+  },
+  {
+   "id": "vintage-abendkleid",
+   "name": "Abendkleid",
+   "bereich": "vintage",
+   "von": 25.0,
+   "ab": true
+  }
+ ],
+ "marken": [
+  {
+   "id": "0039-italy",
+   "name": "0039 ITALY",
+   "absprache": true
+  },
+  {
+   "id": "1-un-2-deux-3-trois",
+   "name": "1 Un 2 Deux 3 Trois",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "120-lino",
+   "name": "120 % lino",
+   "absprache": true
+  },
+  {
+   "id": "360-cashmere",
+   "name": "360 Cashmere",
+   "absprache": true
+  },
+  {
+   "id": "7-for-all-mankind",
+   "name": "7 for all mankind",
+   "absprache": true,
+   "notiz": "doppelt im Ordner, höherer Wert bzw. Absprache übernommen"
+  },
+  {
+   "id": "8848-altitude",
+   "name": "8848 Altitude",
+   "absprache": true
+  },
+  {
+   "id": "a-w-dunmore",
+   "name": "A.W.Dunmore",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "aana-cashmere",
+   "name": "Aana Cashmere",
+   "absprache": true
+  },
+  {
+   "id": "abercrombie-fitch",
+   "name": "Abercrombie & Fitch",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "adidas",
+   "name": "Adidas",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "aigner",
+   "name": "Aigner",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "airfield",
+   "name": "Airfield",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "alba-moda",
+   "name": "alba moda",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "alfredo-pauly",
+   "name": "alfredo Pauly",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "alife-kickin",
+   "name": "alife & kickin",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "allstar-convers",
+   "name": "Allstar convers",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "allude-cashmere",
+   "name": "Allude cashmere",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "ambiance",
+   "name": "ambiance",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "ambiente",
+   "name": "Ambiente",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "american-vintage",
+   "name": "American Vintage",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "amy-vermont",
+   "name": "Amy Vermont",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "ana-alcazar",
+   "name": "Ana Alcazar",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "and-1",
+   "name": "AND 1",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "angels",
+   "name": "Angels",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "annette-gortz",
+   "name": "Annette Görtz",
+   "absprache": true
+  },
+  {
+   "id": "apanage",
+   "name": "apanage",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "apriori",
+   "name": "Apriori",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "ara",
+   "name": "ara",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "arena",
+   "name": "arena",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "armani",
+   "name": "Armani",
+   "absprache": true
+  },
+  {
+   "id": "armedangels",
+   "name": "Armedangels",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "asics",
+   "name": "ASICS",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "aust",
+   "name": "Aust",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0,
+    "bis": 20.0
+   }
+  },
+  {
+   "id": "aygills",
+   "name": "Aygills",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "b-c-heine",
+   "name": "B.C. (Heine)",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "balderassini",
+   "name": "Balderassini",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "banana-republic",
+   "name": "Banana Republic",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "barbour",
+   "name": "Barbour",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "basler",
+   "name": "Basler",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "beedees",
+   "name": "BeeDees",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "bench",
+   "name": "Bench",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "benetton",
+   "name": "Benetton",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "bernd-berger",
+   "name": "Bernd Berger",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "betty-co",
+   "name": "Betty & Co.",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "betty-barclay",
+   "name": "Betty Barclay",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "biba",
+   "name": "Biba",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "billabong",
+   "name": "Billabong",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "birkenstock",
+   "name": "Birkenstock",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "black-white",
+   "name": "Black & White",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "black-dress",
+   "name": "Black Dress",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "blonde-no8",
+   "name": "Blonde No8",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "blue-fire-jeans",
+   "name": "Blue Fire Jeans",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "blutgeschwister",
+   "name": "Blutgeschwister",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "boden",
+   "name": "Boden",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "bogetta",
+   "name": "Bogetta",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "bogette",
+   "name": "Bogette",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "bogner",
+   "name": "Bogner",
+   "absprache": true
+  },
+  {
+   "id": "bonita",
+   "name": "Bonita",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "boss-hugo",
+   "name": "Boss, Hugo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "boston-brothers",
+   "name": "Boston Brothers",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "brax",
+   "name": "Brax",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "brioni",
+   "name": "Brioni",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "brodie",
+   "name": "Brodie",
+   "absprache": true
+  },
+  {
+   "id": "bruno-banani",
+   "name": "Bruno Banani",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "buffalo",
+   "name": "Buffalo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "bugatti",
+   "name": "Bugatti",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "bulgary",
+   "name": "Bulgary",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "burberry",
+   "name": "Burberry",
+   "absprache": true
+  },
+  {
+   "id": "baumler",
+   "name": "Bäumler",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "caliban-lodenfrey",
+   "name": "CALIBAN Lodenfrey",
+   "absprache": true
+  },
+  {
+   "id": "calida",
+   "name": "Calida",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "calvin-klein",
+   "name": "Calvin Klein",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "cambio",
+   "name": "Cambio",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "camel",
+   "name": "Camel",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "camp-david",
+   "name": "Camp David",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "campagnolo-cmp",
+   "name": "Campagnolo CMP",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "cappellini",
+   "name": "Cappellini",
+   "absprache": true
+  },
+  {
+   "id": "carhatt",
+   "name": "Carhatt",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "carlo-calluci",
+   "name": "Carlo Calluci",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "caro",
+   "name": "CARO",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "cartoon",
+   "name": "Cartoon",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "casa-moda",
+   "name": "Casa Moda",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "cavaletti-elisa",
+   "name": "Cavaletti, Elisa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "cavalli",
+   "name": "Cavalli",
+   "absprache": false,
+   "aufschlag": {
+    "von": 18.0
+   }
+  },
+  {
+   "id": "cecil",
+   "name": "Cecil",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "cerruti",
+   "name": "Cerruti",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "champion",
+   "name": "Champion",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "chanel",
+   "name": "Chanel",
+   "absprache": true
+  },
+  {
+   "id": "chico",
+   "name": "Chico",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "chiemsee",
+   "name": "Chiemsee",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "chili",
+   "name": "Chili",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "cinque",
+   "name": "Cinque",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "citizen-of-humanit",
+   "name": "Citizen of Humanit",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "clarks",
+   "name": "Clarks",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "class",
+   "name": "Class",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "closed",
+   "name": "Closed",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "cmp",
+   "name": "CMP",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "codello",
+   "name": "Codello",
+   "absprache": true
+  },
+  {
+   "id": "colmar",
+   "name": "Colmar",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "colombo",
+   "name": "Colombo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "colorado-denim",
+   "name": "Colorado Denim",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "columbia",
+   "name": "Columbia",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   },
+   "notiz": "unsicher"
+  },
+  {
+   "id": "comma",
+   "name": "Comma",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "cos",
+   "name": "COS",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "cream",
+   "name": "Cream",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "creation-l",
+   "name": "Creation L",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "creenstone",
+   "name": "Creenstone",
+   "absprache": true
+  },
+  {
+   "id": "crisca",
+   "name": "Crisca",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "crocs",
+   "name": "Crocs",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "cross-denim",
+   "name": "Cross Denim",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "crossfield",
+   "name": "Crossfield",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "daniel-hechter",
+   "name": "Daniel Hechter",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "darling-harbour",
+   "name": "Darling Harbour",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   },
+   "notiz": "handschriftlich korrigiert"
+  },
+  {
+   "id": "day",
+   "name": "Day",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "dear-cashmere",
+   "name": "Dear Cashmere",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "deerberg",
+   "name": "Deerberg",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "deha",
+   "name": "Deha",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "dek-her",
+   "name": "Dek'her",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "dept",
+   "name": "Dept",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "desigual",
+   "name": "Desigual",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "deus",
+   "name": "Deus",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "diane-v-furstenberg",
+   "name": "Diane v. Fürstenberg",
+   "absprache": false,
+   "aufschlag": {
+    "von": 25.0
+   }
+  },
+  {
+   "id": "dibari",
+   "name": "Dibari",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "dickies",
+   "name": "Dickies",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "diesel",
+   "name": "Diesel",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "digel",
+   "name": "Digel",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "disney",
+   "name": "Disney",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "dixi",
+   "name": "Dixi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "dkny",
+   "name": "DKNY",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "dockers",
+   "name": "Dockers",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "dolce-gabana",
+   "name": "Dolce & Gabana",
+   "absprache": true
+  },
+  {
+   "id": "dondup-jeans",
+   "name": "Dondup (Jeans)",
+   "absprache": false,
+   "aufschlag": {
+    "von": 17.0
+   }
+  },
+  {
+   "id": "donna-carolina",
+   "name": "Donna Carolina",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "drykorn",
+   "name": "Drykorn",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "ds-quared-2",
+   "name": "DS Quared 2",
+   "absprache": true
+  },
+  {
+   "id": "dw-shop",
+   "name": "dw-Shop",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "eastpark",
+   "name": "Eastpark",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "edc-by-esprit",
+   "name": "edc by Esprit",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "eddi-bauer",
+   "name": "Eddi Bauer",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "edina-ronay",
+   "name": "Edina Ronay",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "eject",
+   "name": "Eject",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "elefanten",
+   "name": "Elefanten",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "elegance",
+   "name": "Elegance",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "elle",
+   "name": "ELLE",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "emilia-lay",
+   "name": "Emilia Lay",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "emporio-armani",
+   "name": "Emporio Armani",
+   "absprache": false,
+   "aufschlag": {
+    "von": 25.0
+   }
+  },
+  {
+   "id": "engbers",
+   "name": "Engbers",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "engelbert-strauss",
+   "name": "Engelbert Strauss",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "erfo",
+   "name": "Erfo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "ermanno-scervino",
+   "name": "Ermanno Scervino",
+   "absprache": true
+  },
+  {
+   "id": "escada",
+   "name": "Escada",
+   "absprache": true
+  },
+  {
+   "id": "eterna",
+   "name": "Eterna",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "fila",
+   "name": "Fila",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "fillipa-k",
+   "name": "Fillipa K.",
+   "absprache": true
+  },
+  {
+   "id": "finn-comfort",
+   "name": "Finn Comfort",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "finshley-harding",
+   "name": "Finshley & Harding",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "first-b",
+   "name": "First B",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "fjall-raven",
+   "name": "Fjäll Raven",
+   "absprache": true
+  },
+  {
+   "id": "fornarina",
+   "name": "Fornarina",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "fossil",
+   "name": "Fossil",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "frank-walder",
+   "name": "Frank Walder",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "frankwalder",
+   "name": "Frankwälder",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "fred-perry",
+   "name": "Fred Perry",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "frieda-und-freddies",
+   "name": "Frieda und Freddies",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "fritzi-v-preussen",
+   "name": "Fritzi v. Preußen",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "ftc-cashmere",
+   "name": "FTC Cashmere",
+   "absprache": true
+  },
+  {
+   "id": "fuchs-und-schmitt",
+   "name": "Fuchs und Schmitt",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "furla",
+   "name": "Furla",
+   "absprache": true
+  },
+  {
+   "id": "fynch-hatton",
+   "name": "Fynch Hatton",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "g-star-raw",
+   "name": "G-Star + Raw",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "g-w",
+   "name": "G.W.",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "gaastra",
+   "name": "Gaastra",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "gabor",
+   "name": "Gabor",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "gabriele-strehle",
+   "name": "Gabriele Strehle",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "gang",
+   "name": "Gang",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "ganni",
+   "name": "GANNI",
+   "absprache": true
+  },
+  {
+   "id": "gant",
+   "name": "Gant",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "gap",
+   "name": "GAP",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "garcia",
+   "name": "Garcia",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "gardeur",
+   "name": "Gardeur",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "gentryportofino",
+   "name": "Gentryportofino",
+   "absprache": true
+  },
+  {
+   "id": "geox",
+   "name": "Geox",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "gerry-weber",
+   "name": "Gerry Weber",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "gil-bret",
+   "name": "Gil Bret",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "gin-tonic",
+   "name": "Gin Tonic",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "gina-laura",
+   "name": "Gina Laura",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "giorgio-armani",
+   "name": "Giorgio Armani",
+   "absprache": true
+  },
+  {
+   "id": "gipsy",
+   "name": "Gipsy",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "givenchy",
+   "name": "Givenchy",
+   "absprache": true
+  },
+  {
+   "id": "globetrotter",
+   "name": "Globetrotter",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "gloockler",
+   "name": "Glööckler",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "glucksstern",
+   "name": "Glücksstern",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "golfino",
+   "name": "Golfino",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "gucci",
+   "name": "Gucci",
+   "absprache": true
+  },
+  {
+   "id": "gudrun-sjoden",
+   "name": "Gudrun Sjöden",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "guess",
+   "name": "Guess",
+   "absprache": false,
+   "aufschlag": {
+    "von": 18.0,
+    "ab": true
+   }
+  },
+  {
+   "id": "h-i-s-jeans",
+   "name": "H.I.S. Jeans",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "h2o",
+   "name": "H2O",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "haba",
+   "name": "HABA",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "hackett-london",
+   "name": "Hackett London",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "hallhuber",
+   "name": "Hallhuber",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   },
+   "notiz": "handschriftlich überschrieben"
+  },
+  {
+   "id": "han-kjobenhavn",
+   "name": "HAN Kjöbenhavn",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "heine",
+   "name": "Heine",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "helena-vera",
+   "name": "Helena Vera",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "helly-hansen",
+   "name": "Helly Hansen",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "hermes",
+   "name": "Hermes",
+   "absprache": true
+  },
+  {
+   "id": "hero",
+   "name": "Hero",
+   "absprache": true
+  },
+  {
+   "id": "herrlicher",
+   "name": "Herrlicher",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "herzensangelegenheit",
+   "name": "Herzensangelegenheit",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "hess-natur",
+   "name": "Hess Natur",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "high-by-claire-campbell",
+   "name": "High by Claire Campbell",
+   "absprache": true
+  },
+  {
+   "id": "hilfiger-denim",
+   "name": "Hilfiger Denim",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "himmelblau",
+   "name": "Himmelblau",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "hirsch",
+   "name": "Hirsch",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "hollister",
+   "name": "Hollister",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "hopsack",
+   "name": "Hopsack",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "hox",
+   "name": "HOX",
+   "absprache": true
+  },
+  {
+   "id": "hugo-by-hugo-boss",
+   "name": "Hugo by Hugo Boss",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "hunkemoller",
+   "name": "Hunkemöller",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "icepeak",
+   "name": "Icepeak",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "ichi",
+   "name": "Ichi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "imperial",
+   "name": "Imperial",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "inhabit",
+   "name": "Inhabit",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "issa",
+   "name": "ISSA",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "italy-made-in-italy",
+   "name": "Italy (Made in Italy)",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   },
+   "notiz": "doppelt im Ordner, höherer Wert bzw. Absprache übernommen"
+  },
+  {
+   "id": "ivko",
+   "name": "Ivko",
+   "absprache": true
+  },
+  {
+   "id": "j-brandt",
+   "name": "J. Brandt",
+   "absprache": true
+  },
+  {
+   "id": "jack-jones",
+   "name": "Jack & Jones",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "jack-wolfskin",
+   "name": "Jack Wolfskin",
+   "absprache": false,
+   "aufschlag": {
+    "von": 18.0
+   }
+  },
+  {
+   "id": "jacques-britt",
+   "name": "Jacques Britt",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "jake-s",
+   "name": "Jake's",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "jean-paul-gaultier",
+   "name": "Jean Paul Gaultier",
+   "absprache": true
+  },
+  {
+   "id": "jette",
+   "name": "Jette",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "jil-sander",
+   "name": "Jil Sander",
+   "absprache": true
+  },
+  {
+   "id": "jimmy-choo",
+   "name": "Jimmy Choo",
+   "absprache": true
+  },
+  {
+   "id": "joker",
+   "name": "Joker",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "joop",
+   "name": "Joop!",
+   "absprache": true
+  },
+  {
+   "id": "joseph-ribhoff",
+   "name": "Joseph Ribhoff",
+   "absprache": true
+  },
+  {
+   "id": "just-cavalli",
+   "name": "Just Cavalli",
+   "absprache": true
+  },
+  {
+   "id": "kaffe",
+   "name": "Kaffe",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "kangaroos",
+   "name": "Kangaroos",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "kapalua",
+   "name": "Kapalua",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "kappa",
+   "name": "Kappa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "kauf-dich-glucklich",
+   "name": "Kauf dich glücklich",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "kempa",
+   "name": "Kempa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "kenzo",
+   "name": "Kenzo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "khujo",
+   "name": "Khujo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "killtec",
+   "name": "Killtec",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "king-louie",
+   "name": "King Louie",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "kinga-methe",
+   "name": "Kinga Methe",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "kookai",
+   "name": "Kookai",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "kriss-schweden",
+   "name": "Kriss (Schweden)",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "la-bodega",
+   "name": "La Bodega",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "la-martina",
+   "name": "La Martina",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "lacoste",
+   "name": "Lacoste",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "lagerfeld-for-h-m",
+   "name": "Lagerfeld for H&M",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "landsend",
+   "name": "Landsend",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "lareda",
+   "name": "Lareda",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "laurel",
+   "name": "Laurel",
+   "absprache": true
+  },
+  {
+   "id": "lauren-ralph",
+   "name": "Lauren, Ralph",
+   "absprache": true
+  },
+  {
+   "id": "lebek",
+   "name": "Lebek",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "lecomte",
+   "name": "Lecomte",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "lee",
+   "name": "Lee",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "legatte",
+   "name": "Legatte",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "lerros",
+   "name": "Lerros",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "levis",
+   "name": "Levis",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "liberty",
+   "name": "Liberty",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "liebeskind",
+   "name": "Liebeskind",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "lieblingsstuck",
+   "name": "Lieblingsstück",
+   "absprache": false,
+   "aufschlag": {
+    "von": 18.0
+   }
+  },
+  {
+   "id": "longchamp",
+   "name": "Longchamp",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "loro-piana",
+   "name": "Loro Piana",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "louis-ferraud",
+   "name": "Louis Ferraud",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "louis-vuitton",
+   "name": "Louis Vuitton",
+   "absprache": false,
+   "aufschlag": {
+    "von": 30.0,
+    "ab": true
+   }
+  },
+  {
+   "id": "lovely-sisters",
+   "name": "Lovely sisters",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "lowa",
+   "name": "Lowa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "ltb",
+   "name": "LTB",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "ltb-jeans",
+   "name": "LTB Jeans",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "lucia",
+   "name": "Lucia",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "luisa-cerano",
+   "name": "Luisa Cerano",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0,
+    "ab": true
+   }
+  },
+  {
+   "id": "lutha",
+   "name": "Lutha",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "lykkelig",
+   "name": "Lykkelig",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "m-o-d",
+   "name": "M.O.D.",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "mac",
+   "name": "Mac",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "mackinley",
+   "name": "MacKinley",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "maddox",
+   "name": "Maddox",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "madeleine",
+   "name": "Madeleine",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "maerz",
+   "name": "Maerz",
+   "absprache": true
+  },
+  {
+   "id": "maison-1-2-3-paris",
+   "name": "maison 1, 2, 3 paris",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "maison-scotch",
+   "name": "Maison Scotch",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "malvin",
+   "name": "Malvin",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "mammut",
+   "name": "Mammut",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   },
+   "notiz": "doppelt im Ordner, höherer Wert bzw. Absprache übernommen"
+  },
+  {
+   "id": "mango",
+   "name": "Mango",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "manufactum",
+   "name": "Manufactum",
+   "absprache": true
+  },
+  {
+   "id": "marc-aurel",
+   "name": "Marc Aurel",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "marc-cain",
+   "name": "Marc Cain",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "marc-o-polo",
+   "name": "Marc O'Polo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "marciano-guess",
+   "name": "Marciano (Guess)",
+   "absprache": true
+  },
+  {
+   "id": "marie-lund",
+   "name": "Marie Lund",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "mario-barutti",
+   "name": "Mario Barutti",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "marmot",
+   "name": "Marmot",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "mary-s",
+   "name": "Mary's",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "massimo-dutti",
+   "name": "Massimo Dutti",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "mavi",
+   "name": "Mavi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "max-co",
+   "name": "Max & Co",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "max-mara",
+   "name": "Max Mara",
+   "absprache": true
+  },
+  {
+   "id": "mcneal",
+   "name": "McNeal",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "mexx",
+   "name": "Mexx",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "mey",
+   "name": "Mey",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "michael-kors",
+   "name": "Michael Kors",
+   "absprache": true
+  },
+  {
+   "id": "milestone",
+   "name": "Milestone",
+   "absprache": true
+  },
+  {
+   "id": "miracle-od-denim",
+   "name": "Miracle od denim",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "miss-me",
+   "name": "Miss Me",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "miss-sixty",
+   "name": "Miss Sixty",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "missoni",
+   "name": "Missoni",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "miu-miu",
+   "name": "Miu Miu",
+   "absprache": true
+  },
+  {
+   "id": "mng",
+   "name": "MNG",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "monari",
+   "name": "Monari",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "moncler",
+   "name": "Moncler",
+   "absprache": true
+  },
+  {
+   "id": "moorhead",
+   "name": "Moorhead",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "more-more",
+   "name": "More & More",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "morgan",
+   "name": "Morgan",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "moschino",
+   "name": "Moschino",
+   "absprache": true
+  },
+  {
+   "id": "mosh-mosh",
+   "name": "Mosh Mosh",
+   "absprache": true,
+   "notiz": "handschriftlich korrigiert"
+  },
+  {
+   "id": "mulberry",
+   "name": "Mulberry",
+   "absprache": true
+  },
+  {
+   "id": "mustang",
+   "name": "Mustang",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "naf-naf",
+   "name": "Naf Naf",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "naketano",
+   "name": "Naketano",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "napapijri",
+   "name": "Napapijri",
+   "absprache": true
+  },
+  {
+   "id": "nike",
+   "name": "Nike",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "nils-sundstrom",
+   "name": "Nils Sundström",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "nitro",
+   "name": "Nitro",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "no-21",
+   "name": "NO 21",
+   "absprache": true
+  },
+  {
+   "id": "noa-noa",
+   "name": "Noa Noa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 16.0
+   }
+  },
+  {
+   "id": "nolita",
+   "name": "Nolita",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "nordstrikk",
+   "name": "Nordstrikk",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "northface",
+   "name": "Northface",
+   "absprache": true
+  },
+  {
+   "id": "northmik",
+   "name": "Northmik",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "numph",
+   "name": "nümph",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "o-neill",
+   "name": "O'Neill",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "oakley",
+   "name": "Oakley",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "object",
+   "name": "Object",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "ock",
+   "name": "OCK",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "odlo",
+   "name": "Odlo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "oilily",
+   "name": "Oilily",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "oklahoma",
+   "name": "Oklahoma",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "oleana",
+   "name": "Oleana",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "olsen",
+   "name": "Olsen",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "olymp",
+   "name": "Olymp",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "only",
+   "name": "Only",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "opus",
+   "name": "Opus",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "orwell",
+   "name": "Orwell",
+   "absprache": false,
+   "aufschlag": {
+    "von": 3.0
+   }
+  },
+  {
+   "id": "oska",
+   "name": "OSKA",
+   "absprache": true
+  },
+  {
+   "id": "otto-kern",
+   "name": "Otto Kern",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "oui",
+   "name": "Oui",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "paddock-s",
+   "name": "Paddock's",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "paige",
+   "name": "Paige",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "parajumpers",
+   "name": "Parajumpers",
+   "absprache": true
+  },
+  {
+   "id": "passionata",
+   "name": "Passionata",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "patagonia",
+   "name": "Patagonia",
+   "absprache": false,
+   "aufschlag": {
+    "von": 18.0
+   }
+  },
+  {
+   "id": "patrizia-pepe",
+   "name": "Patrizia Pepe",
+   "absprache": true
+  },
+  {
+   "id": "paul-shark",
+   "name": "Paul & Shark",
+   "absprache": true
+  },
+  {
+   "id": "paul-smith",
+   "name": "Paul Smith",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "pellissimo-paris",
+   "name": "Pellissimo Paris",
+   "absprache": true
+  },
+  {
+   "id": "penfield",
+   "name": "Penfield",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "pepe-jeans",
+   "name": "Pepe Jeans",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "peter-fitch",
+   "name": "Peter Fitch",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "peter-hahn",
+   "name": "Peter Hahn",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "petrol-industries",
+   "name": "Petrol Industries",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "peutery",
+   "name": "Peutery",
+   "absprache": true
+  },
+  {
+   "id": "phase-eight",
+   "name": "Phase eight",
+   "absprache": false,
+   "aufschlag": {
+    "von": 16.0
+   }
+  },
+  {
+   "id": "philip-plein",
+   "name": "Philip Plein",
+   "absprache": true
+  },
+  {
+   "id": "pierre-cardin",
+   "name": "Pierre Cardin",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "pioneer",
+   "name": "Pioneer",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "please",
+   "name": "Please",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "pme-legend",
+   "name": "PME Legend",
+   "absprache": true
+  },
+  {
+   "id": "poetry",
+   "name": "Poetry",
+   "absprache": true,
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "polo-ralph-lauren",
+   "name": "Polo Ralph Lauren",
+   "absprache": true
+  },
+  {
+   "id": "pompoos",
+   "name": "Pompöös",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "prada",
+   "name": "Prada",
+   "absprache": true
+  },
+  {
+   "id": "prima-donna",
+   "name": "Prima Donna",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "profuomo",
+   "name": "Profuomo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "promod",
+   "name": "Promod",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "puma",
+   "name": "Puma",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "pure",
+   "name": "Pure",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "q1",
+   "name": "Q1",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "qs-by-s-oliver",
+   "name": "QS by S. Oliver",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "quantum-courage",
+   "name": "Quantum Courage",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "questo",
+   "name": "Questo",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "quicksilver",
+   "name": "Quicksilver",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "quiero",
+   "name": "Quiero",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "rabe",
+   "name": "Rabe",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "rafaello-rossi",
+   "name": "Rafaello Rossi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "ragwear",
+   "name": "Ragwear",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "ralph-lauren",
+   "name": "Ralph Lauren",
+   "absprache": true
+  },
+  {
+   "id": "raphaela-by-brax",
+   "name": "Raphaela by Brax",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "raser",
+   "name": "Raser",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "rath-thomas",
+   "name": "Rath, Thomas",
+   "absprache": true
+  },
+  {
+   "id": "red-valentino",
+   "name": "Red Valentino",
+   "absprache": true
+  },
+  {
+   "id": "redgreen",
+   "name": "Redgreen",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "reiss",
+   "name": "Reiss",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "rene-lezard",
+   "name": "René Lezard",
+   "absprache": true
+  },
+  {
+   "id": "repeat",
+   "name": "Repeat",
+   "absprache": true
+  },
+  {
+   "id": "replay",
+   "name": "Replay",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "riani",
+   "name": "Riani",
+   "absprache": true
+  },
+  {
+   "id": "rich-royal",
+   "name": "Rich & Royal",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "richmond",
+   "name": "Richmond",
+   "absprache": true
+  },
+  {
+   "id": "roberto-cavalli",
+   "name": "Roberto Cavalli",
+   "absprache": true
+  },
+  {
+   "id": "roeckl",
+   "name": "Roeckl",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "roland-mouret",
+   "name": "Roland Mouret",
+   "absprache": true
+  },
+  {
+   "id": "rosamunde-copenhagen",
+   "name": "Rosamunde Copenhagen",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "rosner",
+   "name": "Rosner",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "rossana-diva",
+   "name": "Rossana Diva",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "roy-robson",
+   "name": "Roy Robson",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "rukka",
+   "name": "Rukka",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "s-oliver",
+   "name": "S'Oliver",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "saint-laurent",
+   "name": "Saint Laurent",
+   "absprache": true
+  },
+  {
+   "id": "salewa",
+   "name": "Salewa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "salomon",
+   "name": "Salomon",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "salsa",
+   "name": "Salsa",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "salvatore-ferragamo",
+   "name": "Salvatore Ferragamo",
+   "absprache": true
+  },
+  {
+   "id": "samoon",
+   "name": "Samoon",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "samsoe-samsoe",
+   "name": "Samsoe Samsoe",
+   "absprache": false,
+   "aufschlag": {
+    "von": 9.0
+   }
+  },
+  {
+   "id": "sandwich",
+   "name": "Sandwich",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "sarah-kern",
+   "name": "Sarah Kern",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "sarah-santos",
+   "name": "Sarah Santos",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "scarlett-jones",
+   "name": "Scarlett Jones",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "schiesser",
+   "name": "Schiesser",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "schmuddelwedda",
+   "name": "Schmuddelwedda",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "schumacher-dorothee",
+   "name": "Schumacher, Dorothee",
+   "absprache": true
+  },
+  {
+   "id": "schoffel",
+   "name": "Schöffel",
+   "absprache": true
+  },
+  {
+   "id": "scotch-soda",
+   "name": "Scotch & Soda",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "seidensticker",
+   "name": "Seidensticker",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "selected",
+   "name": "Selected",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "set-deluxe",
+   "name": "SET (deluxe)",
+   "absprache": true
+  },
+  {
+   "id": "sheego",
+   "name": "Sheego",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "signum",
+   "name": "Signum",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "sloggi",
+   "name": "Sloggi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "soccx",
+   "name": "Soccx",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "someday",
+   "name": "Someday",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "soyaconcept",
+   "name": "Soyaconcept",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "sportalm",
+   "name": "Sportalm",
+   "absprache": true
+  },
+  {
+   "id": "spyder",
+   "name": "Spyder",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "st-emile",
+   "name": "St. Emile",
+   "absprache": true
+  },
+  {
+   "id": "stefanel",
+   "name": "Stefanel",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "steffen-schraut",
+   "name": "Steffen Schraut",
+   "absprache": true
+  },
+  {
+   "id": "stehmann",
+   "name": "Stehmann",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "stella-mc-cartney",
+   "name": "Stella Mc Cartney",
+   "absprache": true
+  },
+  {
+   "id": "stiff",
+   "name": "Stiff",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "stone-island",
+   "name": "Stone Island",
+   "absprache": true
+  },
+  {
+   "id": "strandfein",
+   "name": "Strandfein",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "street-one",
+   "name": "Street One",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "strellson",
+   "name": "Strellson",
+   "absprache": true
+  },
+  {
+   "id": "strenesse",
+   "name": "Strenesse",
+   "absprache": true
+  },
+  {
+   "id": "studio-8",
+   "name": "Studio 8",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "sunflair",
+   "name": "Sunflair",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "superdry",
+   "name": "Superdry",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "surplus",
+   "name": "Surplus",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "svb-exquisit",
+   "name": "SvB Exquisit",
+   "absprache": true
+  },
+  {
+   "id": "swing",
+   "name": "Swing",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "susskind",
+   "name": "Süßkind",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "taccini",
+   "name": "Taccini",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "taddy",
+   "name": "taddy",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "taifun",
+   "name": "Taifun",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "talbot-runhof",
+   "name": "Talbot Runhof",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "talence",
+   "name": "Talence",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "talk-about",
+   "name": "talk about",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "ted-baker",
+   "name": "Ted Baker",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "temperley-london",
+   "name": "Temperley London",
+   "absprache": true
+  },
+  {
+   "id": "the-kooples",
+   "name": "The Kooples",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "the-north-face",
+   "name": "The North Face",
+   "absprache": true
+  },
+  {
+   "id": "the-row",
+   "name": "The Row",
+   "absprache": true
+  },
+  {
+   "id": "theory",
+   "name": "Theory",
+   "absprache": true
+  },
+  {
+   "id": "thomas-rath",
+   "name": "Thomas Rath",
+   "absprache": true
+  },
+  {
+   "id": "tiger-of-sweden",
+   "name": "Tiger of Sweden",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "tigha",
+   "name": "tigha",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "timberland",
+   "name": "Timberland",
+   "absprache": true
+  },
+  {
+   "id": "timezone",
+   "name": "Timezone",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "tom-tailor",
+   "name": "Tom Tailor",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "tommy-hilfiger",
+   "name": "Tommy Hilfiger",
+   "absprache": false,
+   "aufschlag": {
+    "von": 18.0
+   }
+  },
+  {
+   "id": "toni",
+   "name": "Toni",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "toni-dress",
+   "name": "Toni Dress",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "toni-gard",
+   "name": "Toni Gard",
+   "absprache": false,
+   "aufschlag": {
+    "von": 16.0
+   }
+  },
+  {
+   "id": "toni-sailer",
+   "name": "toni sailer",
+   "absprache": true
+  },
+  {
+   "id": "tonno-panna",
+   "name": "Tonno & Panna",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "tredy",
+   "name": "Tredy",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "trf",
+   "name": "TRF",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "triangle",
+   "name": "Triangle",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "trigema",
+   "name": "Trigema",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "triumph",
+   "name": "Triumph",
+   "absprache": false,
+   "aufschlag": {
+    "von": 14.0
+   }
+  },
+  {
+   "id": "true-religion",
+   "name": "True Religion",
+   "absprache": true
+  },
+  {
+   "id": "trussardi",
+   "name": "Trussardi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "turn-over",
+   "name": "Turn over",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "tuzzi",
+   "name": "Tuzzi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "twin-set-simo-barbieri",
+   "name": "Twin-Set Simo.Barbieri",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "tziacco",
+   "name": "Tziacco",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "u-s-polo-assn",
+   "name": "U.S. Polo ASSN.",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "ulla-popken",
+   "name": "Ulla Popken",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "uncle-sam",
+   "name": "Uncle Sam",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "under-armour",
+   "name": "Under Armour",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "unique",
+   "name": "Unique",
+   "absprache": true
+  },
+  {
+   "id": "usha",
+   "name": "Usha",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "valentino",
+   "name": "Valentino",
+   "absprache": true
+  },
+  {
+   "id": "van-den-bergh",
+   "name": "Van den Bergh",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "van-laak",
+   "name": "Van Laak",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "vandel",
+   "name": "Vandel",
+   "absprache": true
+  },
+  {
+   "id": "vanilla",
+   "name": "Vanilla",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "vaude",
+   "name": "VAUDE",
+   "absprache": true
+  },
+  {
+   "id": "velvet",
+   "name": "Velvet",
+   "absprache": false,
+   "aufschlag": {
+    "von": 30.0
+   }
+  },
+  {
+   "id": "venice-beach",
+   "name": "Venice Beach",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "vera-mont",
+   "name": "Vera Mont",
+   "absprache": true
+  },
+  {
+   "id": "vera-wang",
+   "name": "Vera Wang",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "vermont",
+   "name": "Vermont",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "versace",
+   "name": "Versace",
+   "absprache": true
+  },
+  {
+   "id": "verse",
+   "name": "Verse",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "vestino",
+   "name": "Vestino",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "vg",
+   "name": "VG",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "via-appia-due",
+   "name": "Via Appia Due",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "victor-rolf",
+   "name": "Victor & Rolf",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "victoria-beckham",
+   "name": "Victoria Beckham",
+   "absprache": true
+  },
+  {
+   "id": "vila",
+   "name": "Vila",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "vince",
+   "name": "Vince",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "visous",
+   "name": "Visous",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "vive-maria",
+   "name": "Vive Maria",
+   "absprache": false,
+   "aufschlag": {
+    "von": 5.0
+   }
+  },
+  {
+   "id": "vivienne-westwood",
+   "name": "Vivienne Westwood",
+   "absprache": true
+  },
+  {
+   "id": "vm",
+   "name": "VM",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "von-zeiten",
+   "name": "Von Zeiten",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "vossen",
+   "name": "Vossen",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "walbusch",
+   "name": "Walbusch",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "waschbar",
+   "name": "Waschbär",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   },
+   "notiz": "handschriftlich"
+  },
+  {
+   "id": "we",
+   "name": "WE",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "weekend-max-mara",
+   "name": "Weekend Max Mara",
+   "absprache": true
+  },
+  {
+   "id": "wellensteyn",
+   "name": "Wellensteyn",
+   "absprache": true
+  },
+  {
+   "id": "whistles",
+   "name": "Whistles",
+   "absprache": false,
+   "aufschlag": {
+    "von": 20.0
+   }
+  },
+  {
+   "id": "white-label",
+   "name": "White Label",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "wildfox",
+   "name": "Wildfox",
+   "absprache": true
+  },
+  {
+   "id": "wilvorst",
+   "name": "Wilvorst",
+   "absprache": false,
+   "aufschlag": {
+    "von": 15.0
+   }
+  },
+  {
+   "id": "wind",
+   "name": "Wind",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "windsor",
+   "name": "Windsor",
+   "absprache": true
+  },
+  {
+   "id": "wolfskin",
+   "name": "Wolfskin",
+   "absprache": true
+  },
+  {
+   "id": "wonderbra",
+   "name": "Wonderbra",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "woolrich",
+   "name": "Woolrich",
+   "absprache": true
+  },
+  {
+   "id": "wrangler",
+   "name": "Wrangler",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "wunderkind",
+   "name": "Wunderkind",
+   "absprache": true
+  },
+  {
+   "id": "y-3",
+   "name": "Y-3",
+   "absprache": true
+  },
+  {
+   "id": "y-a-s",
+   "name": "Y.A.S.",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "yakuza",
+   "name": "Yakuza",
+   "absprache": false,
+   "aufschlag": {
+    "von": 6.0
+   }
+  },
+  {
+   "id": "yippie-hippie",
+   "name": "Yippie Hippie",
+   "absprache": true
+  },
+  {
+   "id": "yoek",
+   "name": "Yoek",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "young-couture-b-schw",
+   "name": "Young Couture (B. Schw.)",
+   "absprache": true
+  },
+  {
+   "id": "yves-salomon",
+   "name": "Yves Salomon",
+   "absprache": true
+  },
+  {
+   "id": "yves-st-laurent",
+   "name": "Yves St. Laurent",
+   "absprache": true
+  },
+  {
+   "id": "zadig-voltaire",
+   "name": "Zadig & Voltaire",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "zaida",
+   "name": "Zaida",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  },
+  {
+   "id": "zara",
+   "name": "Zara",
+   "absprache": false,
+   "aufschlag": {
+    "von": 2.0
+   }
+  },
+  {
+   "id": "zegna",
+   "name": "Zegna",
+   "absprache": true
+  },
+  {
+   "id": "zero",
+   "name": "Zero",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "zerres",
+   "name": "Zerres",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "ziener",
+   "name": "Ziener",
+   "absprache": false,
+   "aufschlag": {
+    "von": 12.0
+   }
+  },
+  {
+   "id": "zimmermann",
+   "name": "Zimmermann",
+   "absprache": true
+  },
+  {
+   "id": "zimtstern",
+   "name": "Zimtstern",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "zizzi",
+   "name": "Zizzi",
+   "absprache": false,
+   "aufschlag": {
+    "von": 4.0
+   }
+  },
+  {
+   "id": "zucchero-milano",
+   "name": "Zucchero milano",
+   "absprache": false,
+   "aufschlag": {
+    "von": 8.0
+   }
+  },
+  {
+   "id": "zuhair-murad",
+   "name": "Zuhair Murad",
+   "absprache": true
+  },
+  {
+   "id": "zwei",
+   "name": "Zwei",
+   "absprache": false,
+   "aufschlag": {
+    "von": 10.0
+   }
+  }
+ ],
+ "materialien": [
+  {
+   "id": "seide",
+   "name": "Seide",
+   "aufschlag": 10
+  },
+  {
+   "id": "cashmere",
+   "name": "Cashmere",
+   "aufschlag": 12
+  },
+  {
+   "id": "leinen",
+   "name": "Leinen",
+   "aufschlag": 8
+  },
+  {
+   "id": "alpaka",
+   "name": "Alpaka",
+   "aufschlag": 8
+  },
+  {
+   "id": "merino",
+   "name": "Merino",
+   "aufschlag": 8
+  },
+  {
+   "id": "daunen",
+   "name": "Daunen",
+   "aufschlag": 10
+  }
+ ],
+ "neuware": [
+  [
+   17.99,
+   6
+  ],
+  [
+   19.99,
+   7
+  ],
+  [
+   22.99,
+   7.5
+  ],
+  [
+   24.99,
+   8
+  ],
+  [
+   25.99,
+   8.5
+  ],
+  [
+   29.99,
+   10
+  ],
+  [
+   34.99,
+   11
+  ],
+  [
+   35.99,
+   12
+  ],
+  [
+   39.99,
+   13
+  ],
+  [
+   45.99,
+   15
+  ],
+  [
+   49.99,
+   16.5
+  ],
+  [
+   55.95,
+   18.5
+  ],
+  [
+   59.99,
+   20
+  ],
+  [
+   62.5,
+   21
+  ],
+  [
+   69.99,
+   23
+  ],
+  [
+   75,
+   25
+  ],
+  [
+   79.99,
+   26
+  ],
+  [
+   85,
+   28
+  ],
+  [
+   89.99,
+   30
+  ],
+  [
+   95.99,
+   32
+  ],
+  [
+   99.99,
+   33
+  ],
+  [
+   109.95,
+   36
+  ],
+  [
+   119.99,
+   39
+  ],
+  [
+   129.99,
+   43
+  ],
+  [
+   139.99,
+   46
+  ],
+  [
+   169.99,
+   56
+  ],
+  [
+   199.99,
+   66
+  ]
+ ]
+}
