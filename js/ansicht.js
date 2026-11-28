@@ -135,11 +135,26 @@ export function initAnsicht(knopf) {
             h('li', {}, 'Hochwertige Materialien vom Etikett mit Anteil eintragen. Baumwolle oder Synthetik einfach überspringen.'),
             h('li', {}, 'Zustand wählen. Der Preis erscheint groß mit Rechenweg.'),
             h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'))),
-        h('div', { class: 'aktionen' },
-          h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => {
-            einstellungen = { ...STANDARD }; speichere(); anwenden(); zeichne();
-          } }, 'Zurücksetzen'),
-          h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Fertig'))));
+        aktionen()));
+  };
+
+  // Zurücksetzen erst nach Rückfrage, direkt im Dialog (confirm() wird nicht überall angezeigt).
+  const aktionen = () => {
+    const zeile = h('div', { class: 'aktionen' });
+    const normal = () => leere(zeile,
+      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: frage }, 'Zurücksetzen'),
+      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Fertig'));
+    const frage = () => {
+      leere(zeile,
+        h('p', { class: 'rueckfrage', role: 'alert' }, 'Wirklich alle Einstellungen auf Standard zurücksetzen?'),
+        h('button', { type: 'button', class: 'knopf knopf-leise', onclick: normal }, 'Abbrechen'),
+        h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => {
+          einstellungen = { ...STANDARD }; speichere(); anwenden(); zeichne();
+        } }, 'Ja, zurücksetzen'));
+      zeile.querySelector('button')?.focus();
+    };
+    normal();
+    return zeile;
   };
 
   knopf.addEventListener('click', () => {

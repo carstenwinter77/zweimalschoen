@@ -627,3 +627,4 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .freude, .freude.weg, .freude-symbol { animation: none; }
   .freude-konfetti { display: none; }
 }
+.rueckfrage { flex: 1 1 100%; margin: 0 0 4px; font-weight: 500; color: var(--pflaume); }
