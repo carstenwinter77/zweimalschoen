@@ -94,7 +94,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
         h('code', {}, `data/ordner/${fid}.json`), ' damit ersetzen, oder die Datei an Claude schicken.'),
       h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen }, 'Entwurf herunterladen'), verwerfen))
     : h('span', { class: 'admin-status', role: 'status' },
-      `Preise wie im Ordner (Stand ${d.stand ?? '03/2025'}).`);
+      `Preise wie im Ordner: ${d.stand ?? 'Stand 03/2025'}.`);
 
   const tabs = [['teile', 'Teile & Grundpreise'], ['marken', 'Marken'], ['material', 'Material & Regeln'], ['neuware', 'Neuware']];
   const inhalt = tab === 'teile' ? teileTab(d, speichern, neuZeichnen)

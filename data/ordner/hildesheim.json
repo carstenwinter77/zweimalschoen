@@ -1,7 +1,7 @@
 {
  "version": 1,
  "titel": "Bewährte Methode (Ordner)",
- "stand": "Preisliste HI, GS, PE vom 14.03.2025, Markenaufschläge Stand 03/2025, mit handschriftlichen Ergänzungen",
+ "stand": "Preisliste HI, GS, PE vom 14.03.2025, Markenaufschläge Stand 03/2025",
  "regeln": {
   "vollerMarkenaufschlagAb": 10,
   "halberFaktor": 0.5,
