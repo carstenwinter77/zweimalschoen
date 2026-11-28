@@ -659,6 +659,13 @@ document.getElementById('logo-link').addEventListener('click', (e) => {
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Neue Fassung gleich beim Start übernehmen, damit niemand zweimal neu laden muss.
+  // Mitten in der Arbeit nicht neu laden: dann gilt die neue Fassung beim nächsten Öffnen.
+  const hatteAlte = !!navigator.serviceWorker.controller;
+  const geladen = Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hatteAlte && Date.now() - geladen < 15000) location.reload();
+  });
 }
 
 start();
