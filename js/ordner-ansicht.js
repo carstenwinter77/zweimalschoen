@@ -190,9 +190,9 @@ function renderTeil(schritt) {
       // Stufe 1: Oberkategorien. Ein Kleidungsstück darf in mehreren stecken.
       leere(ergebnis,
         h('div', { class: 'kacheln ordner-ober' }, [...oberliste].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((o) => u.kachel({
-          titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, unter: `${o.teile.length} Kleidungsstücke`, onclick: () => waehleOber(o.id) }))),
+          titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, onclick: () => waehleOber(o.id) }))),
         h('div', { class: 'kacheln kacheln-schnell ordner-alle' },
-          u.kachel({ titel: 'Alle Kleidungsstücke A–Z', unter: `${teile.length} Stück, ganze Liste`, icon: '🔤', klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
+          u.kachel({ titel: 'Alle Kleidungsstücke A–Z', unter: 'ganze Liste', icon: '🔤', klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
       return;
     }
     const gewaehlt = oberliste.find((o) => o.id === ober);
