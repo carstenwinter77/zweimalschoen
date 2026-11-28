@@ -567,3 +567,12 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .tabelle input[type='text']:not(.zahl) { min-width: 9em; }
 /* Reiter umbrechen statt rechts abgeschnitten zu werden */
 .tabs { flex-wrap: wrap; overflow-x: visible; }
+/* Markenliste in der Preispflege: Buchstaben-Zwischenzeilen, die beim Scrollen oben kleben */
+.tabelle-marken thead th { height: 40px; box-sizing: border-box; }
+.buchstabe-zeile th {
+  position: sticky; top: 40px; z-index: 1;
+  padding: 4px 14px; font-size: 20px; font-weight: 600; letter-spacing: .04em;
+  color: var(--auf-dunkel); background: var(--akzent); text-align: left;
+}
+.abc-admin { margin: 10px 0 12px; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+.abc-admin .abc-knopf { min-height: 44px; font-size: 18px; }

@@ -1,7 +1,7 @@
 // Admin-Bereich: Marken, Grundpreise, Faktoren und feste Preise pflegen, CSV importieren/exportieren.
 import { h, leere } from './dom.js';
 import { TABELLEN, exportiere, importiere, slug, zahl } from './csv.js';
-import { formatEuro } from './pricing.js';
+import { buchstabe, formatEuro } from './pricing.js';
 import { download, ladeStandardDaten, speichereDaten, verwerfeLokaleAenderungen } from './store.js';
 
 const ENTSPERRT = 'zms:admin-entsperrt';
@@ -93,11 +93,40 @@ function zahlFeld(wert, onchange, attrs = {}) {
 function markenTab(ctx, speichern, neuZeichnen) {
   const d = ctx.daten;
   const tabelle = h('tbody');
+  const rahmen = h('div', { class: 'tabelle-scroll' });
+  const leiste = h('div', { class: 'abc abc-admin', role: 'group', 'aria-label': 'Zu Buchstabe springen' });
   const zeichne = () => {
     const q = markenFilter.toLowerCase();
+    // Nach Anfangsbuchstabe gruppiert (wie die A–Z-Leiste), Ziffern und Zeichen am Ende.
+    const rang = (m) => { const x = buchstabe(m.name); return x === '#' ? '~' : x; };
     const liste = d.marken.filter((m) => !q || m.name.toLowerCase().includes(q))
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    leere(tabelle, liste.map((m) => h('tr', {},
+      .sort((a, b) => rang(a).localeCompare(rang(b)) || a.name.localeCompare(b.name, 'de'));
+    // Zwischenzeilen A, B, C … damit man beim Scrollen sieht, wo man ist.
+    const zeilen = [];
+    const vorhanden = new Set();
+    let letzter = null;
+    for (const m of liste) {
+      const b = buchstabe(m.name);
+      if (b !== letzter) {
+        letzter = b; vorhanden.add(b);
+        zeilen.push(h('tr', { class: 'buchstabe-zeile', id: `marken-${b === '#' ? 'ziffer' : b}` },
+          h('th', { colspan: 4, scope: 'colgroup' }, b === '#' ? '0–9 und Zeichen' : b)));
+      }
+      zeilen.push(markenZeile(m));
+    }
+    leere(tabelle, zeilen);
+    leere(leiste, [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map((b) => h('button', {
+      type: 'button', class: 'abc-knopf', disabled: !vorhanden.has(b), 'aria-label': b === '#' ? 'Marken mit Ziffer oder Zeichen' : `Marken mit ${b}`,
+      onclick: () => {
+        const ziel = tabelle.querySelector(`#marken-${b === '#' ? 'ziffer' : b}`);
+        if (!ziel) return;
+        const kopf = rahmen.querySelector('thead')?.offsetHeight ?? 0;
+        rahmen.scrollIntoView({ block: 'nearest' });
+        rahmen.scrollTo({ top: ziel.offsetTop - kopf });
+      },
+    }, b)));
+  };
+  const markenZeile = (m) => (h('tr', {},
       h('td', {}, h('input', { type: 'text', value: m.name, 'aria-label': 'Markenname', onchange: (e) => { m.name = e.target.value.trim() || m.name; speichern(); } })),
       h('td', {}, stufenSelect(d, m.stufe, (v) => { m.stufe = v; speichern(); })),
       h('td', { class: 'mitte' }, h('input', { type: 'checkbox', checked: !!m.haeufig, 'aria-label': 'Häufig', onchange: (e) => { m.haeufig = e.target.checked; speichern(); } })),
@@ -105,8 +134,7 @@ function markenTab(ctx, speichern, neuZeichnen) {
         d.marken = d.marken.filter((x) => x !== m);
         d.produkte = d.produkte.filter((p) => p.marke !== m.id);
         speichern(); zeichne();
-      } }, '✕')))));
-  };
+      } }, '✕'))));
   zeichne();
   const neuName = h('input', { type: 'text', placeholder: 'Neue Marke', 'aria-label': 'Neue Marke' });
   let neuStufe = d.stufen[0].id;
@@ -123,9 +151,10 @@ function markenTab(ctx, speichern, neuZeichnen) {
     } }, neuName, stufenSelect(d, neuStufe, (v) => { neuStufe = v; }), h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
     h('input', { type: 'search', class: 'suchfeld', placeholder: 'Marken filtern', value: markenFilter,
       oninput: (e) => { markenFilter = e.target.value; zeichne(); } }),
-    h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' },
+    leiste,
+    (leere(rahmen, h('table', { class: 'tabelle tabelle-marken' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Marke'), h('th', {}, 'Stufe'), h('th', {}, 'Häufig'), h('th', {}, ''))),
-      tabelle)),
+      tabelle)), rahmen),
   ];
 }
 
