@@ -83,6 +83,8 @@ function gehe(id) {
   u.render();
   window.scrollTo({ top: 0 });
   document.querySelector('.buehne')?.scrollTo?.({ top: 0 });
+  // Vorlesen: die Frage des neuen Schritts (der Preis wird beim Anzeigen selbst vorgelesen).
+  if (id !== 'ergebnis') { const f = schritte().find((x) => x.id === id); if (f) u.sprich(f.titel); }
 }
 
 function naechstesTeil() {

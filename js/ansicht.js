@@ -29,17 +29,25 @@ function anwenden() {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', farbe); m.removeAttribute('media'); });
 }
 
+let sprichtGerade = false;
 /** Liest einen Text vor, wenn "Vorlesen" eingeschaltet ist. */
 export function sprich(text, erzwingen = false) {
   if ((!einstellungen.vorlesen && !erzwingen) || !text || !('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    const sy = window.speechSynthesis;
+    // Mehrere Ansagen aus demselben Tippen (z. B. „Jacke“ und dann „Welche Marke?“) nacheinander sprechen.
+    // Sonst Altes abbrechen, aber nur, wenn wirklich etwas läuft: Safari auf dem iPhone verschluckt
+    // eine Ansage, die direkt nach cancel() kommt.
+    if (!sprichtGerade && (sy.speaking || sy.pending)) sy.cancel();
+    sprichtGerade = true;
+    queueMicrotask(() => { sprichtGerade = false; });
+    sy.resume?.();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'de-DE';
     u.rate = 0.95;
     const stimme = window.speechSynthesis.getVoices().find((v) => v.lang?.startsWith('de'));
     if (stimme) u.voice = stimme;
-    window.speechSynthesis.speak(u);
+    sy.speak(u);
   } catch { /* Vorlesen nicht verfügbar */ }
 }
 
