@@ -1,0 +1,17 @@
+{
+  "name": "Zweimalschön Preisfinder",
+  "short_name": "Preisfinder",
+  "description": "Preisfindung für gebrauchte Kleidung in den Zweimalschön-Filialen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6f8",
+  "theme_color": "#360125",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,3 +1,65 @@
 # Zweimalschön Preisfinder
 
-Web-App zur Preisfindung für gebrauchte Kleidung (Entwurf).
+Web-App zur Preisfindung für gebrauchte Kleidung in den Zweimalschön-Filialen. Sie ersetzt den Papierordner: Man tippt sich durch **Kategorie → Marke → (Modell) → Material → Zustand** und bekommt am Ende einen Ladenpreis samt Rechenweg.
+
+> **Entwurf für die Filiale Hildesheim.** Alle Preise, Marken und Faktoren sind **Platzhalter**, bis die echte Preisliste aus dem Ordner eingepflegt ist.
+
+## So funktioniert die Preisberechnung
+
+```
+Preis = Grundpreis(Kategorie, Preisstufe der Marke) × Materialfaktor × Zustandsfaktor
+        → gerundet auf Ladenpreise
+```
+
+- **Preisstufen**: Jede Marke gehört zu einer Stufe (Günstig, Mittel, Gehoben, Premium & Luxus). Dadurch kostet ein Primark-Kleid etwas anderes als ein Max-Mara-Kleid.
+- **Grundpreis** pro Kategorie und Stufe gilt für Zustand „Sehr gut“ und normales Material.
+- **Material** und **Zustand** sind Faktoren (1,2 = 20 % teurer, 0,5 = halber Preis).
+- **Feste Preise** aus dem Ordner (z. B. „Levi's 501 Jeans = 15 €“) haben Vorrang vor der Formel. Der Zustand wird trotzdem eingerechnet, das Material nicht.
+- **Unbekannte Marken** landen in der Standardstufe (`einstellungen.unbekannteMarkeStufe`). Wer die Marke einschätzen kann, wählt die Stufe direkt.
+- **Rundung**: bis 10 € auf 0,50 €, bis 50 € auf 1 €, darüber auf 5 €. Mindestpreis 1 €. Alles einstellbar.
+- Bei **Luxusmarken** erscheint ein Hinweis, die Echtheit zu prüfen.
+
+## Bedienung
+
+- Läuft auf **Handy, iPad und Desktop**, jeweils im Hoch- und Querformat. Auf breiten Bildschirmen steht die Auswahl links in einer Seitenleiste, auf dem Handy als Leiste oben.
+- Jeder bereits gewählte Schritt lässt sich antippen, um ihn zu ändern.
+- **Auf den Home-Bildschirm legen** (iPad/iPhone: Teilen → „Zum Home-Bildschirm“). Danach funktioniert die App auch **offline**.
+- **Zahnrad oben rechts** öffnet die Preispflege (PIN im Entwurf: `1234`, nur Schutz vor versehentlichen Änderungen).
+
+## Preisliste pflegen
+
+Im Admin-Bereich lassen sich Marken, Grundpreise, Material- und Zustandsfaktoren sowie feste Preise ändern. Jede Tabelle kann als **CSV für Excel** heruntergeladen und wieder importiert werden (Semikolon, Dezimalkomma). Vorlagen mit den Platzhalterdaten liegen in [`vorlagen/`](vorlagen/).
+
+Änderungen im Admin-Bereich werden **nur auf dem jeweiligen Gerät** gespeichert. Damit alle Geräte dieselben Preise haben: im Admin-Bereich „JSON herunterladen“ und die Datei im Repository unter `data/filialen/hildesheim.json` ersetzen.
+
+### Echte Liste aus dem Ordner übernehmen
+
+1. Die Tabellen in `vorlagen/` in Excel öffnen und mit den Werten aus dem Ordner füllen (Marken mit Stufe, Grundpreise, feste Preise).
+2. Im Admin-Bereich unter „Import / Export“ die CSV-Dateien importieren.
+3. „JSON herunterladen“ und ins Repository übernehmen, dabei `"platzhalter": true` auf `false` setzen. Dann verschwindet auch der gelbe Hinweis.
+
+## Weitere Filialen
+
+Jede Filiale hat eine eigene Datei `data/filialen/<id>.json` mit eigenen Preisen, Stufen und Marken. Eine neue Filiale bekommt eine Kopie der Hildesheimer Datei und einen Eintrag in `data/filialen.json`. Eine Filialauswahl in der Oberfläche fehlt im Entwurf noch bewusst.
+
+## Technik
+
+- Reines HTML, CSS und JavaScript (ES-Module), kein Build-Schritt, keine Abhängigkeiten.
+- PWA mit Service Worker (`sw.js`) für den Offline-Betrieb. Bei Änderungen an App-Dateien `VERSION` in `sw.js` erhöhen.
+- Design nach zweimalschoen.de: Pflaume `#360125`, Beere `#852767`, Schrift Fira Sans. Die Wortmarke ist vorläufig in Kaushan Script gesetzt, bis das Original-Logo eingebunden wird.
+
+```bash
+npm start   # lokaler Server auf http://localhost:8080
+npm test    # Tests für Preislogik und CSV-Import (Node 20+)
+```
+
+Für den Einsatz im Laden reicht ein beliebiger statischer Webspace mit HTTPS (z. B. GitHub Pages, Netlify oder der Webspace von zweimalschoen.de).
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/pricing.js` | Preislogik (ohne Oberfläche, getestet) |
+| `js/app.js` | Klick-Ablauf |
+| `js/admin.js` | Preispflege |
+| `js/csv.js` | CSV-Import und -Export |
+| `js/store.js` | Laden und lokales Speichern der Preisliste |
+| `data/filialen/hildesheim.json` | Preisliste Hildesheim (Platzhalter) |

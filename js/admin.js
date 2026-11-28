@@ -1,0 +1,244 @@
+// Admin-Bereich: Marken, Grundpreise, Faktoren und feste Preise pflegen, CSV importieren/exportieren.
+import { h, leere } from './dom.js';
+import { TABELLEN, exportiere, importiere, slug, zahl } from './csv.js';
+import { formatEuro } from './pricing.js';
+import { download, ladeStandardDaten, speichereDaten, verwerfeLokaleAenderungen } from './store.js';
+
+const ENTSPERRT = 'zms:admin-entsperrt';
+let tab = 'marken';
+let markenFilter = '';
+
+function istEntsperrt() {
+  try { return sessionStorage.getItem(ENTSPERRT) === '1'; } catch { return false; }
+}
+function entsperre() {
+  try { sessionStorage.setItem(ENTSPERRT, '1'); } catch { /* egal */ }
+}
+
+export function zeigeAdmin(app, ctx, schliessen) {
+  if (!istEntsperrt()) {
+    leere(app, pinMaske(ctx, () => zeigeAdmin(app, ctx, schliessen), schliessen));
+    return;
+  }
+  const neuZeichnen = () => zeigeAdmin(app, ctx, schliessen);
+  const speichern = () => {
+    speichereDaten(ctx.filiale.id, ctx.daten);
+    ctx.lokalGeaendert = true;
+    status.textContent = 'Gespeichert auf diesem Gerät.';
+  };
+  const status = h('span', { class: 'admin-status', role: 'status' },
+    ctx.lokalGeaendert ? 'Dieses Gerät nutzt eigene, geänderte Preise.' : 'Standard-Preisliste aus dem Repository.');
+
+  const tabs = [
+    ['marken', 'Marken'],
+    ['grundpreise', 'Grundpreise'],
+    ['faktoren', 'Material & Zustand'],
+    ['produkte', 'Feste Preise'],
+    ['daten', 'Import / Export'],
+  ];
+
+  let inhalt;
+  if (tab === 'marken') inhalt = markenTab(ctx, speichern, neuZeichnen);
+  else if (tab === 'grundpreise') inhalt = grundpreiseTab(ctx, speichern);
+  else if (tab === 'faktoren') inhalt = faktorenTab(ctx, speichern, neuZeichnen);
+  else if (tab === 'produkte') inhalt = produkteTab(ctx, speichern, neuZeichnen);
+  else inhalt = datenTab(ctx, neuZeichnen);
+
+  leere(app, h('div', { class: 'admin' },
+    h('div', { class: 'admin-kopf' },
+      h('h2', {}, `Preisliste verwalten · ${ctx.daten.filiale?.name ?? ''}`),
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: schliessen }, 'Fertig')),
+    status,
+    h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, name]) =>
+      h('button', { type: 'button', role: 'tab', class: `tab${tab === id ? ' aktiv' : ''}`, 'aria-selected': String(tab === id),
+        onclick: () => { tab = id; neuZeichnen(); } }, name))),
+    h('div', { class: 'tab-inhalt' }, inhalt)));
+}
+
+function pinMaske(ctx, weiter, abbrechen) {
+  const feld = h('input', { type: 'password', inputmode: 'numeric', class: 'suchfeld pin', autocomplete: 'off', 'aria-label': 'PIN' });
+  const meldung = h('p', { class: 'warnung', hidden: true }, 'PIN falsch.');
+  const pruefe = (e) => {
+    e.preventDefault();
+    if (feld.value === String(ctx.daten.einstellungen.adminPin ?? '')) { entsperre(); weiter(); }
+    else { meldung.hidden = false; feld.select(); }
+  };
+  setTimeout(() => feld.focus(), 50);
+  return h('form', { class: 'pin-maske', onsubmit: pruefe },
+    h('h2', {}, 'Preisliste verwalten'),
+    h('p', { class: 'erklaerung' }, 'Bitte PIN eingeben. Die PIN schützt nur vor versehentlichen Änderungen.'),
+    feld, meldung,
+    h('div', { class: 'aktionen' },
+      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Öffnen'),
+      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: abbrechen }, 'Abbrechen')));
+}
+
+function stufenSelect(d, wert, onchange) {
+  return h('select', { onchange: (e) => onchange(e.target.value), 'aria-label': 'Preisstufe' },
+    d.stufen.map((s) => h('option', { value: s.id, selected: s.id === wert }, s.name)));
+}
+
+function zahlFeld(wert, onchange, attrs = {}) {
+  return h('input', {
+    type: 'text', inputmode: 'decimal', class: 'zahl', value: String(wert ?? '').replace('.', ','),
+    onchange: (e) => {
+      const z = zahl(e.target.value);
+      if (Number.isFinite(z) && z >= 0) { e.target.classList.remove('ungueltig'); onchange(z); }
+      else e.target.classList.add('ungueltig');
+    },
+    ...attrs,
+  });
+}
+
+function markenTab(ctx, speichern, neuZeichnen) {
+  const d = ctx.daten;
+  const tabelle = h('tbody');
+  const zeichne = () => {
+    const q = markenFilter.toLowerCase();
+    const liste = d.marken.filter((m) => !q || m.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    leere(tabelle, liste.map((m) => h('tr', {},
+      h('td', {}, h('input', { type: 'text', value: m.name, 'aria-label': 'Markenname', onchange: (e) => { m.name = e.target.value.trim() || m.name; speichern(); } })),
+      h('td', {}, stufenSelect(d, m.stufe, (v) => { m.stufe = v; speichern(); })),
+      h('td', { class: 'mitte' }, h('input', { type: 'checkbox', checked: !!m.haeufig, 'aria-label': 'Häufig', onchange: (e) => { m.haeufig = e.target.checked; speichern(); } })),
+      h('td', {}, h('button', { type: 'button', class: 'loeschen', 'aria-label': `${m.name} löschen`, onclick: () => {
+        d.marken = d.marken.filter((x) => x !== m);
+        d.produkte = d.produkte.filter((p) => p.marke !== m.id);
+        speichern(); zeichne();
+      } }, '✕')))));
+  };
+  zeichne();
+  const neuName = h('input', { type: 'text', placeholder: 'Neue Marke', 'aria-label': 'Neue Marke' });
+  let neuStufe = d.stufen[0].id;
+  return [
+    h('p', { class: 'erklaerung' }, '„Häufig“ zeigt die Marke direkt als Kachel an, ohne Suche.'),
+    h('form', { class: 'zeile-neu', onsubmit: (e) => {
+      e.preventDefault();
+      const name = neuName.value.trim();
+      if (!name) return;
+      let id = slug(name);
+      while (d.marken.some((m) => m.id === id)) id += '-2';
+      d.marken.push({ id, name, stufe: neuStufe, haeufig: false });
+      speichern(); markenFilter = ''; neuZeichnen();
+    } }, neuName, stufenSelect(d, neuStufe, (v) => { neuStufe = v; }), h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
+    h('input', { type: 'search', class: 'suchfeld', placeholder: 'Marken filtern', value: markenFilter,
+      oninput: (e) => { markenFilter = e.target.value; zeichne(); } }),
+    h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Marke'), h('th', {}, 'Stufe'), h('th', {}, 'Häufig'), h('th', {}, ''))),
+      tabelle)),
+  ];
+}
+
+function grundpreiseTab(ctx, speichern) {
+  const d = ctx.daten;
+  return [
+    h('p', { class: 'erklaerung' }, 'Grundpreis in Euro für ein Teil im Zustand „Sehr gut“ mit Standardmaterial.'),
+    h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Kategorie'), d.stufen.map((s) => h('th', {}, s.name)))),
+      h('tbody', {}, d.kategorien.map((k) => h('tr', {},
+        h('th', { scope: 'row' }, `${k.icon ?? ''} ${k.name}`),
+        d.stufen.map((s) => h('td', {}, zahlFeld(k.grundpreise[s.id], (v) => { k.grundpreise[s.id] = v; speichern(); },
+          { 'aria-label': `${k.name}, ${s.name}` })))))))),
+    rundungsInfo(d),
+  ];
+}
+
+function rundungsInfo(d) {
+  const r = d.einstellungen.rundung;
+  return h('p', { class: 'erklaerung' }, 'Rundung: ', r.map((x) => x.bis == null
+    ? `darüber auf ${formatEuro(x.schritt)}`
+    : `bis ${formatEuro(x.bis)} auf ${formatEuro(x.schritt)}`).join(', '), `. Mindestpreis ${formatEuro(d.einstellungen.mindestpreis)}.`);
+}
+
+function faktorenTab(ctx, speichern) {
+  const d = ctx.daten;
+  const liste = (schluessel, titel) => h('div', { class: 'faktor-block' },
+    h('h3', {}, titel),
+    h('table', { class: 'tabelle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Faktor'))),
+      h('tbody', {}, d[schluessel].map((x) => h('tr', {},
+        h('td', {}, x.name),
+        h('td', {}, zahlFeld(x.faktor, (v) => { x.faktor = v; speichern(); }, { 'aria-label': `Faktor ${x.name}` })))))));
+  return [
+    h('p', { class: 'erklaerung' }, 'Faktor 1 = keine Änderung, 1,2 = 20 % teurer, 0,8 = 20 % günstiger.'),
+    h('div', { class: 'faktoren' }, liste('materialien', 'Material'), liste('zustaende', 'Zustand')),
+  ];
+}
+
+function produkteTab(ctx, speichern, neuZeichnen) {
+  const d = ctx.daten;
+  const name = (list, id) => list.find((x) => x.id === id)?.name ?? id;
+  const markeSel = h('select', { 'aria-label': 'Marke' }, [...d.marken].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((m) => h('option', { value: m.id }, m.name)));
+  const katSel = h('select', { 'aria-label': 'Kategorie' }, d.kategorien.map((k) => h('option', { value: k.id }, k.name)));
+  const prodName = h('input', { type: 'text', placeholder: 'Modell, z. B. 501 Jeans', 'aria-label': 'Modell' });
+  const preis = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'Preis', 'aria-label': 'Preis' });
+  return [
+    h('p', { class: 'erklaerung' }, 'Feste Preise haben Vorrang vor der Formel. Der Zustand wird trotzdem eingerechnet.'),
+    h('form', { class: 'zeile-neu', onsubmit: (e) => {
+      e.preventDefault();
+      const p = zahl(preis.value);
+      if (!prodName.value.trim() || !Number.isFinite(p)) return;
+      d.produkte.push({ id: slug(`${markeSel.value}-${prodName.value}`) + '-' + Date.now().toString(36), marke: markeSel.value, kategorie: katSel.value, name: prodName.value.trim(), preis: p });
+      speichern(); neuZeichnen();
+    } }, markeSel, katSel, prodName, preis, h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
+    h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Marke'), h('th', {}, 'Kategorie'), h('th', {}, 'Modell'), h('th', {}, 'Preis'), h('th', {}, ''))),
+      h('tbody', {}, d.produkte.map((p) => h('tr', {},
+        h('td', {}, name(d.marken, p.marke)),
+        h('td', {}, name(d.kategorien, p.kategorie)),
+        h('td', {}, p.name),
+        h('td', {}, zahlFeld(p.preis, (v) => { p.preis = v; speichern(); }, { 'aria-label': `Preis ${p.name}` })),
+        h('td', {}, h('button', { type: 'button', class: 'loeschen', 'aria-label': `${p.name} löschen`, onclick: () => {
+          d.produkte = d.produkte.filter((x) => x !== p); speichern(); neuZeichnen();
+        } }, '✕'))))))),
+  ];
+}
+
+function datenTab(ctx, neuZeichnen) {
+  const d = ctx.daten;
+  const fid = ctx.filiale.id;
+  const meldung = h('div', { class: 'import-meldung', role: 'status' });
+  const zeilen = Object.entries(TABELLEN).map(([id, t]) => {
+    const datei = h('input', { type: 'file', accept: '.csv,text/csv,text/plain', hidden: true, onchange: async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const text = await f.text();
+      const r = importiere(ctx.daten, id, text);
+      e.target.value = '';
+      if (!r.anzahl) {
+        leere(meldung, h('p', { class: 'warnung' }, `${t.titel}: nichts importiert.`), r.fehler.map((x) => h('p', {}, x)));
+        return;
+      }
+      ctx.daten = r.daten;
+      speichereDaten(fid, ctx.daten);
+      ctx.lokalGeaendert = true;
+      neuZeichnen();
+      const neu = document.querySelector('.import-meldung');
+      if (neu) leere(neu, h('p', { class: 'ok' }, `${t.titel}: ${r.anzahl} Einträge übernommen.`),
+        r.fehler.length && h('p', { class: 'warnung' }, `${r.fehler.length} Zeilen übersprungen:`), r.fehler.map((x) => h('p', {}, x)));
+    } });
+    return h('tr', {},
+      h('th', { scope: 'row' }, t.titel),
+      h('td', {}, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => download(`${fid}-${id}.csv`, exportiere(ctx.daten, id)) }, 'CSV herunterladen')),
+      h('td', {}, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => datei.click() }, 'CSV importieren'), datei));
+  });
+  return [
+    h('p', { class: 'erklaerung' },
+      'CSV-Dateien lassen sich in Excel öffnen und bearbeiten (Speichern als „CSV UTF-8, Semikolon“). Ein Import ersetzt die jeweilige Tabelle komplett. Am besten erst herunterladen, bearbeiten und dann wieder importieren.'),
+    h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle' }, h('tbody', {}, zeilen))),
+    meldung,
+    h('h3', {}, 'Gesamte Preisliste'),
+    h('p', { class: 'erklaerung' },
+      'Änderungen werden nur auf diesem Gerät gespeichert. Damit alle Geräte der Filiale dieselben Preise nutzen, die JSON-Datei herunterladen und im Repository unter ',
+      h('code', {}, `data/filialen/${fid}.json`), ' ersetzen.'),
+    h('div', { class: 'aktionen' },
+      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => download(`${fid}.json`, JSON.stringify(d, null, 2) + '\n', 'application/json') }, 'JSON herunterladen'),
+      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: async () => {
+        if (!confirm('Alle Änderungen auf diesem Gerät verwerfen und die Standard-Preisliste laden?')) return;
+        verwerfeLokaleAenderungen(fid);
+        ctx.daten = await ladeStandardDaten(fid);
+        ctx.lokalGeaendert = false;
+        neuZeichnen();
+      } }, 'Änderungen verwerfen')),
+  ];
+}
