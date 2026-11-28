@@ -310,7 +310,7 @@ function renderMarke(schritt, index) {
   };
 
   const suche = h('input', {
-    type: 'search', class: 'suchfeld', placeholder: 'Marke suchen oder Buchstaben antippen', value: suchtext,
+    type: 'search', class: 'suchfeld', placeholder: 'Marke suchen', value: suchtext,
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterkeyhint: 'search', 'aria-label': 'Marke suchen',
     oninput: (e) => {
       suchtext = e.target.value;
@@ -482,7 +482,7 @@ function renderNeupreis(schritt, index, lens) {
   };
   const preisFeld = h('input', {
     type: 'text', inputmode: 'decimal', class: 'neupreis-feld', id: 'neupreis-feld', autocomplete: 'off', size: 6,
-    placeholder: 'z. B. 79,95', value: sel.neupreis ? String(sel.neupreis).replace('.', ',') : '',
+    placeholder: '0,00', value: sel.neupreis ? String(sel.neupreis).replace('.', ',') : '',
     oninput: (e) => { sel.neupreis = lesen(e.target.value); sel.angepasst = null; zeichneAnpassen(); aktualisiere(); },
   });
   const leeren = h('button', { type: 'button', class: 'feld-leeren', 'aria-label': 'Neupreis löschen', onclick: () => {
@@ -511,7 +511,7 @@ function renderNeupreis(schritt, index, lens) {
     feld.focus();
   };
   const markeFeld = h('input', {
-    type: 'text', class: 'suchfeld', id: 'lens-marke', autocomplete: 'off', placeholder: 'z. B. Hessnatur', value: sel.lensMarke,
+    type: 'text', class: 'suchfeld', id: 'lens-marke', autocomplete: 'off', placeholder: 'z. B. Esprit', value: sel.lensMarke,
     oninput: (e) => { sel.lensMarke = e.target.value; aktualisiere(); },
   });
   zeichneAnpassen();
