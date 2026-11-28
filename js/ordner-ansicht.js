@@ -330,12 +330,16 @@ function renderMaterial(schritt) {
     // Schnellwahl von klein nach groß. Ein zweiter Tipp auf den gewählten Wert setzt wieder auf 0 %.
     const knoepfe = [20, 50, 80, 100].map((a) => h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', 'aria-pressed': 'false', onclick: () => {
       regler.value = Number(regler.value) === a ? 0 : a; regler.dispatchEvent(new Event('input'));
+      sage();
     } }, `${a} %`));
     const markiere = (a) => knoepfe.forEach((k) => {
       const an = k.textContent === `${a} %`;
       k.classList.toggle('aktiv', an); k.setAttribute('aria-pressed', String(an));
     });
+    // Vorlesen: den gewählten Anteil einmal ansagen (beim Regler erst nach dem Loslassen).
+    const sage = () => u.sprich(`${regler.value} Prozent ${m.name}`);
     const regler = h('input', {
+      onchange: () => sage(),
       type: 'range', min: 0, max: 100, step: 10, value: s.materialien[m.id] ?? 0, 'aria-label': `Anteil ${m.name} in Prozent`,
       oninput: (e) => {
         const a = Number(e.target.value);
