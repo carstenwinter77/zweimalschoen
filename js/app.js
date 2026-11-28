@@ -40,7 +40,6 @@ function schritte() {
     // Google Lens direkt von der Startseite: Neupreis suchen, dann Zustand.
     return [
       { id: 'neupreis', titel: 'Neupreis mit Google Lens finden', kurz: 'Neupreis', fertig: sel.neupreis > 0, wert: sel.neupreis > 0 ? formatEuro(sel.neupreis) : null },
-      { id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name },
       { id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false },
     ];
   }
@@ -57,7 +56,7 @@ function schritte() {
   if (!sel.lens && !sel.produkt && (!sel.art || materialienFuer(d, sel.kategorie, sel.art).length)) {
     liste.push({ id: 'material', titel: 'Welches Material?', kurz: 'Material', fertig: sel.materialGesetzt, wert: materialText() });
   }
-  liste.push({ id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name });
+  if (!sel.lens) liste.push({ id: 'zustand', titel: 'Wie ist der Zustand?', kurz: 'Zustand', fertig: !!sel.zustand, wert: byId(d.zustaende, sel.zustand)?.name });
   liste.push({ id: 'ergebnis', titel: 'Preis', kurz: 'Preis', fertig: false });
   return liste;
 }
@@ -453,20 +452,19 @@ function lensKnopf() {
 function renderNeupreis(schritt, index, lens) {
   const d = ctx.daten;
   const anteil = d.einstellungen.neupreisAnteil ?? 100 / 3;
-  const danach = lens ? ', danach kommt der Zustand dazu.' : '.';
   const lesen = (text) => {
     const z = Number(String(text).replace(/[^0-9,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
     return Number.isFinite(z) && z > 0 ? Math.round(z * 100) / 100 : null;
   };
   const vorschau = h('p', { class: 'neupreis-vorschau', 'aria-live': 'polite' });
   const shopping = h('a', { class: 'knopf knopf-leise', target: '_blank', rel: 'noopener' }, 'Neupreis bei Google Shopping suchen');
-  const weiterKnopf = h('button', { type: 'submit', class: 'knopf knopf-haupt' }, lens ? 'Weiter zum Zustand' : 'Preis berechnen');
+  const weiterKnopf = h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Preis berechnen');
   const aktualisiere = () => {
     const ok = sel.neupreis > 0;
     weiterKnopf.disabled = !ok;
     leere(vorschau, ok
-      ? [`${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)} = `, h('strong', {}, formatEuro(sel.neupreis * neupreisFaktor(anteil))), danach]
-      : `Der Gebrauchtpreis ist ${formatAnteil(anteil)} vom Neupreis${danach}`);
+      ? [`${formatAnteil(anteil)} von ${formatEuro(sel.neupreis)} = `, h('strong', {}, formatEuro(sel.neupreis * neupreisFaktor(anteil))), '.']
+      : `Der Gebrauchtpreis ist ${formatAnteil(anteil)} vom Neupreis.`);
     const begriff = [sel.lensMarke.trim(), artObjekt()?.name ?? byId(d.kategorien, sel.kategorie)?.name].filter(Boolean).join(' ') || 'Kleidung';
     shopping.href = `https://www.google.com/search?tbm=shop&q=${encodeURIComponent(begriff)}`;
   };
@@ -489,7 +487,6 @@ function renderNeupreis(schritt, index, lens) {
   if (!lens) {
     setTimeout(() => preisFeld.focus({ preventScroll: true }));
     return [kopfzeile(schritt, index),
-      h('p', { class: 'erklaerung' }, 'Für Teile mit Preisschild oder bekanntem Neupreis. Marke, Material und Zustand sind dann nicht nötig.'),
       formular];
   }
   return [kopfzeile(schritt, index),

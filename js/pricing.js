@@ -123,16 +123,16 @@ export function berechnePreis(data, auswahl) {
     if (markenProzent || mat.prozent) posten.push({ label: 'Mit Aufschlägen', wert: formatEuro(rohwert) });
   }
 
-  if (zustand.faktor !== 1) {
-    posten.push({ label: `Zustand: ${zustand.name}`, wert: formatFaktor(zustand.faktor) });
+  // Beim Neupreis-Weg zählt nur das Drittel, ohne Zustand.
+  if (!neupreis) {
+    if (zustand.faktor !== 1) posten.push({ label: `Zustand: ${zustand.name}`, wert: formatFaktor(zustand.faktor) });
+    rohwert *= zustand.faktor;
   }
-  rohwert *= zustand.faktor;
   const preis = roundPrice(rohwert, data.einstellungen.rundung, data.einstellungen.mindestpreis);
   if (Math.abs(preis - rohwert) >= 0.005) {
     posten.push({ label: `Gerundet von ${formatEuro(rohwert)}`, wert: formatEuro(preis) });
   }
 
-  if (neupreis && auswahl.neupreisQuelle === 'lens') hinweise.push('Preis aus dem Neupreis berechnet. Bitte kurz prüfen, ob der Treffer bei Google Lens wirklich dasselbe Teil ist.');
   if (stufe.pruefen && !neupreis) hinweise.push('Luxusmarke: Bitte Echtheit prüfen und im Zweifel die Filialleitung fragen.');
   if (!marke && !auswahl.stufe && !produkt && !neupreis) hinweise.push('Marke unbekannt, daher ohne Markenaufschlag berechnet.');
 

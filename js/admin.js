@@ -223,7 +223,7 @@ function faktorenTab(ctx, speichern, neuZeichnen) {
         h('h3', {}, 'Neupreis bekannt / Google Lens'),
         h('label', { class: 'feld-zeile' }, 'Gebrauchtpreis in % vom Neupreis ',
           zahlFeld(d.einstellungen.neupreisAnteil ?? 33.33, (v) => { d.einstellungen.neupreisAnteil = v; speichern(); }, { 'aria-label': 'Gebrauchtpreis in Prozent vom Neupreis' })),
-        h('p', { class: 'erklaerung' }, 'Gilt, wenn der Neupreis bekannt ist (Preisschild) oder über Google Lens gefunden wird. 33,33 zählt als genau ein Drittel: 30 € Neupreis ergeben 10 €. Beim Weg über Google Lens wird danach der Zustand eingerechnet.'))),
+        h('p', { class: 'erklaerung' }, 'Gilt, wenn der Neupreis bekannt ist (Preisschild) oder über Google Lens gefunden wird. 33,33 zählt als genau ein Drittel: 30 € Neupreis ergeben 10 €. Ohne Aufschläge und ohne Zustand.'))),
   ];
 }
 

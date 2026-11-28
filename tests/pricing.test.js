@@ -148,12 +148,13 @@ test('Neupreis bekannt: ein Drittel als Gebrauchtpreis, ohne Kategorie', () => {
   assert.equal(berechnePreis(daten, { neupreis: 59.95 }).preis, 20);
 });
 
-test('Neupreis über Google Lens: Drittel mal Zustand, Marke und Material zählen nicht extra', () => {
+test('Neupreis über Google Lens: stumpf 1/3, ohne Marke, Material und Zustand', () => {
   const zustand = daten.zustaende.find((z) => z.faktor !== 1);
   const r = berechnePreis(daten, { kategorie: 'jacke', art: daten.kategorien.find((k) => k.id === 'jacke').arten[0].id,
     stufe: 'luxus', materialien: { wolle: 100 }, neupreis: 90, neupreisQuelle: 'lens', zustand: zustand.id });
-  assert.equal(r.rohwert, 30 * zustand.faktor);
-  assert.ok(r.hinweise.some((t) => t.includes('Google Lens')));
+  assert.equal(r.rohwert, 30);
+  assert.equal(r.preis, 30);
+  assert.equal(r.hinweise.length, 0);
 });
 
 test('Anderer Anteil vom Neupreis lässt sich einstellen', () => {
