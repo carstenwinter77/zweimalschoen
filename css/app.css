@@ -673,8 +673,17 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 /* Bewährte Methode */
 .ordner-schnell { margin-bottom: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ordner-bereiche { margin: 12px 0 4px; }
-.ordner-kein-material { grid-template-columns: 1fr; margin-bottom: 6px; }
-.ordner-kein-material .kachel-unter { display: block; }
+.ordner-kein-material {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin: 0 0 10px; padding: 12px 18px;
+  border: 0; border-radius: var(--radius); background: var(--akzent); color: var(--auf-dunkel); text-align: left; cursor: pointer;
+  box-shadow: 0 3px 10px rgb(54 1 37 / .22);
+}
+.ordner-kein-material:active { transform: scale(.98); }
+.ordner-kein-material:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ordner-kein-material-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ordner-kein-material-text strong { font-size: 21px; font-weight: 600; line-height: 1.2; }
+.ordner-kein-material-text span { font-size: 15px; opacity: .9; }
+.ordner-kein-material-pfeil { font-size: 30px; line-height: 1; }
 .segment-knopf {
   flex: 1 1 110px; min-height: 46px; padding: 6px 12px; border-radius: 12px;
   border: var(--rand-breite) solid var(--beere-rand); background: var(--flaeche); color: var(--text);

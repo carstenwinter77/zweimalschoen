@@ -304,8 +304,9 @@ function renderMaterial(schritt) {
   const keins = () => { s.materialien = {}; s.materialGesetzt = true; gehe('ergebnis'); };
   return [kopf(schritt, () => gehe('marke')),
     // Der häufigste Fall zuerst: ein Tipp, und es geht direkt zum Preis.
-    h('div', { class: 'kacheln kacheln-schnell ordner-kein-material' },
-      u.kachel({ titel: 'Kein besonderes Material', unter: 'direkt zum Preis', klasse: 'kachel-neutral', onclick: keins })),
+    h('button', { type: 'button', class: 'ordner-kein-material', onclick: keins },
+      h('span', { class: 'ordner-kein-material-text' }, h('strong', {}, 'Kein besonderes Material'), h('span', {}, 'Tippen und direkt zum Preis')),
+      h('span', { class: 'ordner-kein-material-pfeil', 'aria-hidden': 'true' }, '→')),
     h('p', { class: 'erklaerung' }, 'Nur bei Seide, Cashmere, Leinen, Alpaka, Merino oder Daunen. Steht weniger als 100 % auf dem Etikett, zählt der Aufschlag anteilig.'),
     h('div', { class: 'ordner-materialien' }, zeilen),
     summe,
