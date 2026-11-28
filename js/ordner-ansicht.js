@@ -130,7 +130,12 @@ function renderTeil(schritt) {
     u.sprich(t.name);
     gehe(s.markeGesetzt ? (s.materialGesetzt ? 'ergebnis' : 'material') : 'marke');
   };
-  const tile = (t) => u.kachel({ titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`, unter: spanne(t.von, t.bis, t.ab), aktiv: s.teil?.id === t.id, klasse: 'kachel-ordner', onclick: () => waehle(t) });
+  const tile = (t) => {
+    const k = u.kachel({ titel: umbruch(t.name), icon: `icons/ordner/${t.id}.svg`, unter: spanne(t.von, t.bis, t.ab), aktiv: s.teil?.id === t.id, klasse: 'kachel-ordner', onclick: () => waehle(t) });
+    // Neu angelegte Teile haben noch kein Bild: dann ohne Bild zeigen.
+    k.querySelector('img')?.addEventListener('error', (e) => e.target.closest('.kachel-icon')?.remove());
+    return k;
+  };
   const zeichne = () => {
     if (teilSuche) {
       const treffer = sucheOrdner(daten.teile, teilSuche);

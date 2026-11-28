@@ -3,8 +3,9 @@ import { anteilSumme, berechnePreis, buchstabe, formatAnteil, formatAufschlag, n
 import { haptik, initAnsicht, sprich } from './ansicht.js';
 import { aktiveFiliale, ladeDaten, ladeFilialen, raeumeAlteLokaleDatenAuf } from './store.js';
 import { zeigeAdmin } from './admin.js';
+import { zeigeOrdnerAdmin } from './ordner-admin.js';
 import { begruesse, feiereFund } from './freude.js';
-import { ladeOrdner, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
+import { ladeOrdner, ordnerDaten, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
 
 // Zwei Reiter: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
 const METHODE_KEY = 'zms:methode';
@@ -127,7 +128,10 @@ function neuesTeil() {
 // ---------- Rendering ----------
 function render() {
   if (location.hash === '#admin') {
-    zeigeAdmin(app, ctx, () => { location.hash = ''; });
+    // Oben rechts „Preisliste“: immer die Liste der Methode, die gerade gewählt ist.
+    if (methode === 'ordner') {
+      zeigeOrdnerAdmin(app, { filialeId: ctx.filiale.id, filialeName: ctx.daten.filiale?.name ?? ctx.filiale.name, daten: ordnerDaten(), schliessen: () => { location.hash = ''; } });
+    } else zeigeAdmin(app, ctx, () => { location.hash = ''; });
     return;
   }
   if (methode === 'ordner') {

@@ -90,7 +90,7 @@ export function zeigeAdmin(app, ctx, schliessenAussen) {
 
   leere(app, h('div', { class: 'admin' },
     h('div', { class: 'admin-kopf' },
-      h('h2', {}, `Preisliste verwalten · ${ctx.daten.filiale?.name ?? ''}`),
+      h('h2', {}, `Preisliste · Neue Methode · ${ctx.daten.filiale?.name ?? ''}`),
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: schliessen }, 'Fertig')),
     status,
     h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, name]) =>
