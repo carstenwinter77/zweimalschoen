@@ -499,7 +499,7 @@ function renderTeil(schritt) {
           : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Anders schreiben oder über die Liste wählen. Bei besonderen Kleidungsstücken den Preis bitte nach fachkundiger Beurteilung festlegen.'));
       return;
     }
-    const oberliste = mitOber && daten.oberkategorien?.length ? [...daten.oberkategorien].sort((a, b) => a.name.localeCompare(b.name, 'de')).concat(sonder) : [];
+    const oberliste = mitOber && daten.oberkategorien?.length ? [...daten.oberkategorien, ...sonder].sort((a, b) => a.name.localeCompare(b.name, 'de')) : [];
     const zurUebersicht = () => h('button', { type: 'button', class: 'knopf knopf-leise ober-zurueck', onclick: () => waehleOber(null) }, '‹ Alle Kategorien');
     const oft = haeufigAn() && bereich === 'teile' && !ober ? haeufig(daten.teile, 'teile', 6) : [];
     const oftZeile = oft.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Häufig bei dir'), h('div', { class: 'kacheln kacheln-kompakt ordner-haeufig' }, oft.map(tile))];
