@@ -580,7 +580,7 @@ def ober_svg(name, hinten, vorne):
 
 
 def main():
-    daten = json.loads((WURZEL / 'data' / 'ordner' / 'hildesheim.json').read_text())
+    daten = json.loads((WURZEL / 'data' / 'preisliste.json').read_text())
     ZIEL.mkdir(parents=True, exist_ok=True)
     gesehen = {}
     fehlend = []

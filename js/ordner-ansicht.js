@@ -1,5 +1,5 @@
 // Reiter „Bewährte Methode“: Preisfindung wie im Ordner (feste Euro-Beträge).
-// Eigener Zustand und eigene Daten (data/ordner/<filiale>.json), die neue Methode bleibt unberührt.
+// Eigener Zustand und eigene Daten (data/preisliste.json, eine Preisliste für alle Filialen), die neue Methode bleibt unberührt.
 import { h, leere } from './dom.js';
 import { berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.js';
 import { einfach, erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
@@ -22,10 +22,14 @@ let ober = null;
 let mitOber = oberkategorienAn();
 let markenSuche = '';
 
-export async function ladeOrdner(filialeId) {
+// Eine überregionale Preisliste für alle Filialen (Carsten 29.11.2026), deshalb ohne Filial-Namen in der Datei.
+export const PREISLISTE = 'data/preisliste.json';
+export const PREISLISTE_DATEI = 'preisliste.json';
+
+export async function ladeOrdner() {
   try {
-    const res = await fetch(`data/ordner/${filialeId}.json`, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(res.status === 404 ? 'Für diese Filiale gibt es noch keine Ordner-Preisliste.' : `Fehler ${res.status}`);
+    const res = await fetch(PREISLISTE, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(res.status === 404 ? 'Die Preisliste (data/preisliste.json) fehlt.' : `Fehler ${res.status}`);
     const neueDaten = await res.json();
     const geaendert = JSON.stringify(neueDaten) !== JSON.stringify(daten);
     daten = neueDaten;

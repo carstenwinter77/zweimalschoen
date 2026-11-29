@@ -1,10 +1,11 @@
 // Preisliste (Ordner-Methode) pflegen: ansehen und als Entwurf ändern.
-// Gültig ist die Datei data/ordner/<filiale>.json im GitHub-Repository. Änderungen hier sind ein Entwurf
-// auf diesem Gerät, bis die Datei in GitHub ersetzt wird. Die Preisliste der neuen Methode bleibt unberührt.
+// Gültig ist die Datei data/preisliste.json (eine Liste für alle Filialen). Änderungen hier sind ein Entwurf
+// auf diesem Gerät, bis die Datei auf dem Server ersetzt wird. Die Preisliste der neuen Methode bleibt unberührt.
 //
 // Jeder Bereich erklärt sich selbst (Carsten 29.11.2026): oben „Was du hier änderst“ und „So wirkt es auf den Preis“,
 // beim Antippen einer Zeile ein Rechenbeispiel, das sich beim Tippen sofort mitändert, und „?“-Hilfen.
 // Gerechnet wird immer mit berechneOrdnerPreis, also genau wie im Laden.
+import { PREISLISTE, PREISLISTE_DATEI } from './ordner-ansicht.js';
 import { h, leere } from './dom.js';
 import { slug, zahl } from './csv.js';
 import { buchstabe } from './pricing.js';
@@ -216,12 +217,12 @@ function zeigeStatusInhalt() {
   zeigeStatus.offen = new Set([...statusBox.querySelectorAll('details[open] > summary')].map((x) => x.textContent));
   const liste = geaendert ? aenderungen() : [];
   if (geaendert && liste.length === 0) { sichere(fid, null); geaendert = false; }
-  const herunterladen = () => download(`${fid}.json`, JSON.stringify(d, null, 2) + '\n', 'application/json');
+  const herunterladen = () => download(PREISLISTE_DATEI, JSON.stringify(d, null, 2) + '\n', 'application/json');
   const schritte = hilfe('Wie gelten Änderungen für alle Geräte?',
     h('ol', {},
       h('li', {}, 'Hier die Preise ändern. Das ist erst ein Entwurf, nur auf diesem Gerät.'),
-      h('li', {}, '„Entwurf herunterladen“ tippen. Es entsteht die Datei ', h('code', {}, `${fid}.json`), '.'),
-      h('li', {}, 'Die Datei in GitHub unter ', h('code', {}, `data/ordner/${fid}.json`), ' ersetzen oder an Claude schicken.'),
+      h('li', {}, '„Entwurf herunterladen“ tippen. Es entsteht die Datei ', h('code', {}, PREISLISTE_DATEI), '.'),
+      h('li', {}, 'Die Datei ', h('code', {}, PREISLISTE), ' damit ersetzen (heute in GitHub, nach dem Umzug auf dem Webspace).'),
       h('li', {}, 'Danach laden alle Geräte die neuen Preise von selbst, spätestens nach einer Minute.')));
   if (!geaendert) {
     leere(statusBox, h('div', { class: 'pflege-status' },

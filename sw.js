@@ -1,6 +1,6 @@
 // Service Worker: macht den Preisfinder offline nutzbar.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'v108';
+const VERSION = 'v109';
 const CACHE = `preisfinder-${VERSION}`;
 const DATEIEN = [
   './',
@@ -23,7 +23,7 @@ const DATEIEN = [
   'js/installieren.js',
   'data/filialen.json',
   'data/filialen/hildesheim.json',
-  'data/ordner/hildesheim.json',
+  'data/preisliste.json',
   'fonts/fira-sans-latin-300-normal.woff2',
   'fonts/fira-sans-latin-400-normal.woff2',
   'fonts/fira-sans-latin-600-normal.woff2',

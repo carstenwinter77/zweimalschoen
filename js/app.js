@@ -608,7 +608,7 @@ async function pruefeNeuePreise() {
   pruefungLaeuft = true;
   try {
     // Ordner-Preisliste: nur neu zeichnen, wenn gerade nichts ausgewählt ist.
-    if (await ladeOrdner(ctx.filiale.id) && methode === 'ordner' && !ordnerMittenDrin() && location.hash !== '#admin') render();
+    if (await ladeOrdner() && methode === 'ordner' && !ordnerMittenDrin() && location.hash !== '#admin') render();
     const neu = await ladeDaten(ctx.filiale.id);
     if (JSON.stringify(neu) === JSON.stringify(ctx.wartend ?? ctx.daten)) return;
     ctx.wartend = neu;
@@ -630,7 +630,7 @@ async function start() {
     ctx.filiale = aktiveFiliale(ctx.filialen);
     raeumeAlteLokaleDatenAuf();
     ctx.daten = await ladeDaten(ctx.filiale.id);
-    await ladeOrdner(ctx.filiale.id);
+    await ladeOrdner();
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
     // Hinweis „Als App auf den Home-Bildschirm“ oben, bis er weggeklickt oder die App installiert ist.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { berechneOrdnerPreis, neuwarePreis, spanne, sucheOrdner } from '../js/ordner.js';
 
-const d = JSON.parse(readFileSync(new URL('../data/ordner/hildesheim.json', import.meta.url)));
+const d = JSON.parse(readFileSync(new URL('../data/preisliste.json', import.meta.url)));
 const teil = (name) => d.teile.find((t) => t.name === name) ?? assert.fail(`Teil fehlt: ${name}`);
 const marke = (name) => d.marken.find((m) => m.name === name) ?? assert.fail(`Marke fehlt: ${name}`);
 

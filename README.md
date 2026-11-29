@@ -68,9 +68,14 @@ Für den Einsatz im Laden reicht ein beliebiger statischer Webspace mit HTTPS (z
 | `js/admin.js` | Preispflege |
 | `js/csv.js` | CSV-Import und -Export |
 | `js/store.js` | Laden der Preisliste aus dem Repository |
-| `data/filialen/hildesheim.json` | Preisliste Hildesheim (Platzhalter) |
+| `data/preisliste.json` | **Gültige Preisliste (Ordner-Methode) für alle Filialen** |
+| `data/filialen/hildesheim.json` | Preisliste Hildesheim (Platzhalter) | (ausgeblendete neue Methode)
 
 ## Eine Preisliste für alle Geräte
+
+Die App nutzt die Ordner-Methode mit **einer überregionalen Preisliste für alle Filialen**: `data/preisliste.json`. Es gibt keine Listen pro Ort. In der Preisliste-Pflege heißt der Download ebenfalls `preisliste.json`.
+
+Geschützter Betrieb hinter einem Verzeichnisschutz (HTTP Basic Auth) ist vorbereitet: Das Manifest wird mit `crossorigin="use-credentials"` geladen, damit Android die App auch mit Passwort installieren kann.
 
 Gültig ist immer die Datei `data/filialen/<filiale>.json` in diesem Repository. Alle Geräte laden sie beim Start und prüfen jede Minute (und beim Zurückkehren in die App) auf eine neue Fassung. Mitten in einer Preisermittlung wird nicht getauscht, erst beim nächsten Teil. Offline gilt die zuletzt geladene Fassung.
 
