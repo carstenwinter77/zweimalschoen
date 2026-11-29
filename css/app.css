@@ -1010,17 +1010,26 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 .ordner-teile .kachel-unter { font-size: 15.5px; line-height: 1.15; }
 .ordner-teile .kachel-bild { width: 42px; height: 42px; }
 .ordner-schnell { gap: 8px; }
-/* Neuware und Google Lens: flache Knöpfe, kleines Bild links (Carsten 29.11.) */
-.ordner-schnell .kachel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 8px; row-gap: 0;
-  text-align: left; justify-items: start; min-height: 52px; padding: 5px 8px; }
-.ordner-schnell .kachel-icon { grid-row: 1 / span 2; align-self: center; font-size: 24px; line-height: 1; }
-.ordner-schnell .kachel-titel, .ordner-schnell .kachel-unter { grid-column: 2; max-width: 100%; }
-.ordner-schnell .kachel-titel { font-size: 16.5px; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
-.ordner-schnell .kachel-unter { font-size: 14px; line-height: 1.2; }
+/* Neuware und Google Lens: flache Knöpfe, kleines Bild links, Text immer in einer Zeile (Carsten 29.11.).
+   Die Schrift richtet sich nach der Breite (cqi = Breite der Bühne). Ist es für zwei nebeneinander zu eng,
+   stehen sie als flache Zeilen untereinander, damit die Schrift gut lesbar bleibt. */
 .buehne { container-type: inline-size; min-width: 0; }
-@container (max-width: 300px) { .ordner-schnell .kachel { column-gap: 6px; padding: 5px 6px; } .ordner-schnell .kachel-icon { font-size: 20px; } .ordner-schnell .kachel-titel { font-size: 15.5px; hyphens: manual; } }
-/* Sehr schmal (kleines Handy mit großer Schrift): untereinander, je eine flache Zeile */
-@container (max-width: 279px) { .ordner-schnell { grid-template-columns: 1fr; gap: 6px; } .ordner-schnell .kachel { min-height: 44px; } }
+.ordner-schnell { gap: 6px; grid-template-columns: 1fr; }
+.ordner-schnell .kachel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 8px; row-gap: 0;
+  text-align: left; justify-items: start; min-height: 46px; padding: 4px 8px; }
+.ordner-schnell .kachel-icon { grid-row: 1 / span 2; align-self: center; font-size: 22px; line-height: 1; }
+.ordner-schnell .kachel-titel, .ordner-schnell .kachel-unter { grid-column: 2; max-width: 100%; white-space: nowrap; }
+.ordner-schnell .kachel-titel { font-size: min(17.5px, calc((100cqi - 60px) / 10.8)); line-height: 1.2; letter-spacing: 0; }
+.ordner-schnell .kachel-unter { display: none; font-size: 14px; line-height: 1.2; }
+@container (min-width: 460px) {
+  .ordner-schnell { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ordner-schnell .kachel { column-gap: 6px; padding: 4px 6px; min-height: 50px; }
+  .ordner-schnell .kachel-icon { font-size: 20px; }
+  .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 56px) / 10.8)); }
+}
+@container (min-width: 520px) {
+  .ordner-schnell .kachel-unter { display: block; }
+}
 .ordner-alle .kachel { padding: 8px 6px; }
 .ordner-alle .kachel-titel { font-size: 17.5px; line-height: 1.12; }
 .ordner-teile .kachel-titel { hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
