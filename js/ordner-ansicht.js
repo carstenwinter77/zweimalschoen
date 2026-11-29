@@ -454,7 +454,9 @@ function oeffneSuche({ sprechen = false } = {}) {
     const alt = hoerer; hoerer = null; hoertWirklich = false; d.classList.remove('hoert');
     // Gibt das Mikrofon sicher frei, damit der nächste Tipp sauber startet.
     // Sofort abbrechen, nie erst nach dem nächsten Start: sonst würgt das alte Abbrechen die neue Erkennung ab.
-    if (alt && !alt.zuEnde) { alt.zuEnde = true; try { alt.abort(); } catch { /* egal */ } }
+    // Auch eine schon beendete Erkennung noch einmal abbrechen: Auf dem iPhone bleibt nach einem normalen Ende
+    // sonst etwas hängen, und der nächste Start hört nichts (im Video von Carsten: jeder zweite Versuch stumm).
+    if (alt) { try { alt.abort(); } catch { /* egal */ } }
   };
   // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
   function hoere(automatisch = false) {
@@ -473,6 +475,8 @@ function oeffneSuche({ sprechen = false } = {}) {
       feld.focus();
       return;
     }
+    // Neuer Versuch: altes Ergebnis leeren, damit man sieht, ob etwas Neues ankommt.
+    if (!automatisch) { feld.value = ''; alternativen = []; zeichne(); }
     let r = erkenner(true);
     hoerer = r;
     d.classList.add('hoert');
@@ -501,7 +505,10 @@ function oeffneSuche({ sprechen = false } = {}) {
         alternativen = Array.from({ length: res.length }, (_, i) => res[i].transcript);
         status.textContent = `Verstanden: „${res[0].transcript}“`;
         fertig = true;
-        try { r.stop(); } catch { /* egal */ }
+        // Ergebnis ist da: hart beenden statt stop(), damit der nächste Start sauber beginnt.
+        try { r.abort(); } catch { /* egal */ }
+        // Falls Safari danach kein Ende meldet, selbst abschließen.
+        setTimeout(() => { if (hoerer === r) r.onend?.(); }, 800);
       }
       zeichne();
     };
