@@ -1,17 +1,9 @@
 // Kurze Einführung beim ersten Start: wenige Karten, jederzeit überspringbar.
-// Danach der Hinweis, wie man den Preisfinder als App auf den Home-Bildschirm legt.
+// Wie man den Preisfinder als App installiert, steht im Hinweis oben (installieren.js).
 import { h, leere } from './dom.js';
+import { alsApp } from './installieren.js';
 
 const SCHLUESSEL = 'zms:einfuehrung';
-let installieren = null; // Android/Chrome: eigenes Installieren-Fenster
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installieren = e; });
-
-const istIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const alsApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-
-// Android: Chrome bietet meist einen eigenen Installieren-Knopf an (siehe oben). Sonst geht es über das Menü.
-const ANDROID_ANLEITUNG = 'Im Browser oben rechts auf das Menü (⋮) tippen, dann „Zum Startbildschirm hinzufügen“ oder „App installieren“.';
-
 function karten() {
   const liste = [
     { symbol: '👋', titel: 'Willkommen beim Preisfinder', text: 'Mit wenigen Klicks zum richtigen Preis.' },
@@ -21,11 +13,6 @@ function karten() {
     { symbol: '🔍', titel: 'Suchen', text: 'Unten auf „Suchen“ tippen und zum Beispiel „Esprit Bluse“ schreiben. Ungefähre Namen und Tippfehler versteht die Suche auch.' },
     { symbol: '👈', titel: 'Zurück mit einem Wisch', text: 'Vom linken Rand nach rechts wischen, und du bist eine Seite zurück. Oder unten auf „Zurück“.' },
   ];
-  if (!alsApp()) {
-    liste.push(istIOS
-      ? { symbol: '📲', titel: 'Als App auf dem Home-Bildschirm', text: 'Im Browser unten auf Teilen tippen (das Quadrat mit dem Pfeil nach oben), dann „Zum Home-Bildschirm“. So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.' }
-      : { symbol: '📲', titel: 'Als App auf dem Home-Bildschirm', text: 'So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.', installieren: true });
-  }
   return liste;
 }
 
@@ -59,8 +46,7 @@ export function zeigeEinfuehrung(erzwingen = false) {
     leere(d, h('div', { class: 'einf-inhalt' },
       h('div', { class: 'einf-symbol', 'aria-hidden': 'true' }, k.symbol),
       h('h2', { id: 'einf-titel' }, k.titel),
-      h('p', {}, k.installieren && !installieren ? `${ANDROID_ANLEITUNG} ${k.text}` : k.text),
-      k.installieren && installieren && h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: async () => { installieren.prompt(); await installieren.userChoice.catch(() => {}); installieren = null; fertig(); } }, 'Jetzt installieren'),
+      h('p', {}, k.text),
       h('div', { class: 'einf-punkte', 'aria-hidden': 'true' }, liste.map((_, n) => h('span', { class: n === i ? 'an' : '' }))),
       h('p', { class: 'einf-zaehler' }, `${i + 1} von ${liste.length}`),
       h('div', { class: 'einf-knoepfe' },

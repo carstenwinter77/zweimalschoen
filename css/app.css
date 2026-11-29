@@ -263,7 +263,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 /* ---------- Ansicht-Dialog ---------- */
 .ansicht-dialog {
   /* Der Dialog sitzt im gezoomten body: Viewport-Maße durch den Zoom teilen. */
-  width: min(560px, calc((100vw - 24px) / var(--zoom))); max-height: calc((100dvh - 24px) / var(--zoom)); overflow: auto;
+  width: min(560px, calc((100vw - 16px) / var(--zoom))); max-width: none; max-height: calc((100dvh - 24px) / var(--zoom)); overflow: auto;
   border: var(--rand-breite) solid var(--pflaume); border-radius: calc(var(--radius) + 4px);
   padding: 0; background: var(--flaeche); color: var(--text);
 }
@@ -1054,3 +1054,82 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 .preisleiste { bottom: calc(56px + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) and (min-height: 521px) { :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
 @media (min-width: 1150px) and (min-height: 521px) { :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
+
+/* ---------- Hinweis „Als App auf den Home-Bildschirm“ (Carsten 29.11.2026) ---------- */
+.install-hinweis {
+  max-width: 1320px; margin: 10px auto 0; padding: 0 var(--abstand);
+  display: flex; align-items: stretch; gap: 6px;
+}
+.install-hinweis-knopf {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 12px;
+  background: var(--beere-hell); color: var(--text); font: inherit;
+}
+.install-hinweis-symbol { font-size: 22px; line-height: 1; flex-shrink: 0; }
+.install-hinweis-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.install-hinweis-text strong { font-weight: 600; color: var(--pflaume); font-size: 16px; }
+.install-hinweis-text small { font-size: 14px; color: var(--text-leise); }
+.install-hinweis-pfeil { margin-left: auto; font-size: 26px; line-height: 1; color: var(--beere); flex-shrink: 0; }
+.install-hinweis-weg {
+  flex: 0 0 46px; min-height: 46px; display: grid; place-items: center; cursor: pointer;
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 12px;
+  background: var(--flaeche); color: var(--text); font-size: 18px;
+}
+.install-hinweis-knopf:focus-visible, .install-hinweis-weg:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .install-hinweis-knopf:hover, .install-hinweis-weg:hover { border-color: var(--beere); } }
+.install-hinweis + .inhalt { padding-top: 10px; }
+.install-anleitung { display: grid; gap: 12px; }
+.install-geraet { margin: 0; font-size: 15px; color: var(--text-leise); }
+.install-oder { margin: 0; font-size: 15px; color: var(--text-leise); }
+.install-schritte { margin: 0; padding: 0; list-style: none; counter-reset: schritt; display: grid; gap: 10px; }
+.install-schritte li {
+  counter-increment: schritt; position: relative; padding: 10px 12px 10px 48px; min-height: 48px;
+  border-radius: 12px; background: var(--flaeche); border: var(--rand-breite, 1px) solid var(--beere-rand); font-size: 16px; line-height: 1.35;
+}
+.install-schritte li::before {
+  content: counter(schritt); position: absolute; left: 10px; top: 10px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--akzent); color: var(--auf-dunkel); font-weight: 700; font-size: 15px;
+}
+.install-ok { margin: 0; font-size: 17px; }
+.install-anleitung .erklaerung { margin: 0; }
+
+/* ---------- Einstellungen in Bereichen (Carsten 29.11.2026) ---------- */
+.ansicht-kopf { gap: 8px; }
+.ansicht-kopf h2 { flex: 1 1 auto; min-width: 0; font-size: 22px; line-height: 1.2; }
+.ansicht-zurueck {
+  flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 12px; background: var(--flaeche);
+  color: var(--pflaume); font-size: 28px; line-height: 1; padding: 0 0 3px;
+}
+.ansicht-bereiche { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ansicht-bereich {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; cursor: pointer;
+  text-align: left; font: inherit; color: var(--text);
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 14px; background: var(--flaeche);
+}
+.ansicht-bereich-symbol { font-size: 24px; line-height: 1; flex-shrink: 0; width: 30px; text-align: center; }
+.ansicht-bereich-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ansicht-bereich-titel { color: var(--pflaume); font-weight: 600; overflow-wrap: break-word; }
+.ansicht-bereich-unter { font-size: 14px; color: var(--text-leise); overflow-wrap: break-word; }
+.ansicht-bereich-pfeil { margin-left: auto; font-size: 26px; line-height: 1; color: var(--beere); flex-shrink: 0; }
+.ansicht-bereich:focus-visible, .ansicht-zurueck:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .ansicht-bereich:hover, .ansicht-zurueck:hover { border-color: var(--beere); } }
+.ansicht-reset { justify-content: center; }
+.ansicht-sofort { margin: 0; font-size: 14px; text-align: center; }
+.hilfe-liste { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 16px; }
+.ansicht-knoepfe { display: grid; gap: 8px; }
+.ansicht-knoepfe .knopf { width: 100%; }
+.ansicht-bereiche, .ansicht-inhalt > * { min-width: 0; }
+.ansicht-bereiche { grid-template-columns: minmax(0, 1fr); }
+.ansicht-bereich-titel, .ansicht-bereich-unter, .ansicht-kopf h2 { hyphens: auto; overflow-wrap: anywhere; }
+.ansicht-reset .knopf { flex: 1 1 auto; min-width: 0; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+/* Schmale Dialoge (z. B. iPhone SE mit sehr großer Schrift): weniger Rand, kein Symbol. */
+.ansicht-dialog { container-type: inline-size; }
+@container (max-width: 330px) {
+  .ansicht-inhalt { padding: 14px 12px 16px; gap: 14px; }
+  .ansicht-bereich { padding: 8px 10px; gap: 8px; }
+  .ansicht-bereich-symbol { display: none; }
+  .ansicht-bereich-pfeil { font-size: 22px; }
+  .ansicht-kopf h2 { font-size: 20px; }
+}

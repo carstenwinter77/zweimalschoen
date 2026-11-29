@@ -6,6 +6,7 @@ import { zeigeAdmin } from './admin.js';
 import { zeigeOrdnerAdmin } from './ordner-admin.js';
 import { begruesse, feiereFund } from './freude.js';
 import { zeigeEinfuehrung } from './einfuehrung.js';
+import { installHinweis } from './installieren.js';
 import { ladeOrdner, ordnerDaten, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
 
 // Zwei Methoden: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
@@ -632,6 +633,9 @@ async function start() {
     await ladeOrdner(ctx.filiale.id);
     filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
+    // Hinweis „Als App auf den Home-Bildschirm“ oben, bis er weggeklickt oder die App installiert ist.
+    const hinweis = installHinweis();
+    if (hinweis) document.querySelector('.kopf').after(hinweis);
     // Beim allerersten Start die Einführung, sonst der Gruß des Tages.
     if (!zeigeEinfuehrung()) begruesse();
   } catch (e) {

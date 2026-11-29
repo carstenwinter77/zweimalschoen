@@ -1,7 +1,8 @@
-// Einstellungen: Oberkategorien, größere Schrift, mehr Kontrast, Vorlesen, weniger Bewegung, Haptik.
+// Einstellungen in Bereichen: Darstellung, Kleidungsstücke, Vorlesen/Haptik/Animation, Als App installieren, Hilfe.
 // Die Einstellungen gelten pro Gerät und werden lokal gespeichert.
 import { h, leere } from './dom.js';
 import { zeigeEinfuehrung } from './einfuehrung.js';
+import { alsApp, anleitungInhalt } from './installieren.js';
 
 const SCHLUESSEL = 'zms:ansicht';
 const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true, haeufig: false };
@@ -120,61 +121,85 @@ export function initAnsicht(knopf, { geaendert } = {}) {
   const dialog = h('dialog', { class: 'ansicht-dialog', 'aria-labelledby': 'ansicht-titel' });
   document.body.append(dialog);
 
-  const zeichne = () => {
-    const setze = (k, v) => { einstellungen[k] = v; speichere(); anwenden(); };
-    leere(dialog,
-      h('form', { method: 'dialog', class: 'ansicht-inhalt' },
-        h('div', { class: 'ansicht-kopf' },
-          h('h2', { id: 'ansicht-titel' }, 'Einstellungen'),
-          h('button', { type: 'submit', class: 'loeschen', 'aria-label': 'Schließen' }, '✕')),
-        schalter('Oberkategorien', 'An: erst die Warengruppe wählen (z. B. Jacken & Mäntel), dann das Kleidungsstück. Aus: alle Kleidungsstücke in einer langen Liste A–Z.', oberkategorienAn(), (v) => {
-          setze('oberkategorien', v);
-          geaendert?.();
-        }),
-        schalter('Häufige Kleidungsstücke anzeigen', 'Zeigt oben die Kleidungsstücke und Marken, die auf diesem Gerät am häufigsten gewählt wurden.', haeufigAn(), (v) => {
-          setze('haeufig', v);
-          geaendert?.();
-        }),
-        h('h3', { class: 'ansicht-zwischentitel' }, 'Ansicht und Hilfe'),
-        auswahlGruppe('Farbschema', 'modus', MODUS, einstellungen.modus, (v) => setze('modus', v)),
+  // Carsten 29.11.2026: übersichtlich in Bereichen zum Hineintippen, ohne Speichern-Knopf.
+  // Jede Änderung gilt sofort und bleibt auf diesem Gerät gemerkt.
+  const setze = (k, v) => { einstellungen[k] = v; speichere(); anwenden(); };
+  const name = (liste, id) => liste.find(([w]) => w === id)?.[1] ?? '';
+  const anAus = (v) => (v ? 'an' : 'aus');
+
+  const BEREICHE = [
+    { id: 'darstellung', symbol: '🎨', titel: 'Darstellung', unter: () => `${name(SCHRIFT, einstellungen.schrift)}e Schrift, ${einstellungen.kontrast === 'normal' ? `Farben ${name(MODUS, einstellungen.modus).replace(' (wie Gerät)', '').toLowerCase()}` : 'hoher Kontrast'}`,
+      inhalt: () => [
         auswahlGruppe('Schriftgröße', 'schrift', SCHRIFT, einstellungen.schrift, (v) => setze('schrift', v)),
+        auswahlGruppe('Farbschema', 'modus', MODUS, einstellungen.modus, (v) => setze('modus', v)),
         auswahlGruppe('Kontrast', 'kontrast', KONTRAST, einstellungen.kontrast, (v) => setze('kontrast', v)),
         h('p', { class: 'erklaerung ansicht-notiz' }, 'Hoher Kontrast hat Vorrang vor dem Farbschema.'),
-        schalter('Vorlesen', 'Liest jede Frage und den Preis laut vor.', einstellungen.vorlesen, (v) => {
-          setze('vorlesen', v);
-          if (v) sprich('Vorlesen ist eingeschaltet.');
-        }),
-        schalter('Begrüßung und schöne Funde', 'Ein kurzes Hallo beim ersten Start am Tag und eine Nachricht bei Premium- und Luxusmarken.', einstellungen.freude, (v) => setze('freude', v)),
-        schalter('Weniger Bewegung', 'Schaltet Animationen ab, auch das Konfetti.', einstellungen.ruhig, (v) => setze('ruhig', v)),
+      ] },
+    { id: 'liste', symbol: '👕', titel: 'Kleidungsstücke', unter: () => `Oberkategorien ${anAus(oberkategorienAn())}, Häufige ${anAus(haeufigAn())}`,
+      inhalt: () => [
+        schalter('Oberkategorien', 'An: erst die Warengruppe wählen (z. B. Jacken & Mäntel), dann das Kleidungsstück. Aus: alle Kleidungsstücke in einer langen Liste A–Z.', oberkategorienAn(), (v) => { setze('oberkategorien', v); geaendert?.(); }),
+        schalter('Häufige Kleidungsstücke anzeigen', 'Zeigt oben die Kleidungsstücke und Marken, die auf diesem Gerät am häufigsten gewählt wurden.', haeufigAn(), (v) => { setze('haeufig', v); geaendert?.(); }),
+      ] },
+    { id: 'gefuehl', symbol: '✨', titel: 'Vorlesen, Haptik und Animation', unter: () => `Vorlesen ${anAus(einstellungen.vorlesen)}, Haptik ${anAus(einstellungen.haptik)}`,
+      inhalt: () => [
+        schalter('Vorlesen', 'Liest jede Frage und den Preis laut vor.', einstellungen.vorlesen, (v) => { setze('vorlesen', v); if (v) sprich('Vorlesen ist eingeschaltet.'); }),
         schalter('Haptik', haptikVerfuegbar
           ? 'Sanftes Antippen-Gefühl bei jedem Knopf und wenn der Preis erscheint.'
           : 'Auf diesem Gerät nicht verfügbar (nur Handy und Tablet).', einstellungen.haptik, (v) => setze('haptik', v)),
-        h('details', { class: 'hilfe' },
-          h('summary', {}, 'So funktioniert der Preisfinder'),
-          h('ol', {},
-            h('li', {}, 'Kleidungsstück wählen: über die Oberkategorie, die Liste A–Z oder die Suche.'),
-            h('li', {}, 'Marke suchen oder über die Buchstaben A bis Z finden. Unbekannte Marken über „Ohne Marke / unbekannt“.'),
-            h('li', {}, 'Edles Material vom Etikett mit Anteil eintragen, sonst „Kein besonderes Material“.'),
-            h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
-            h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'),
-            h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.'),
-            h('li', {}, 'Suchen: unten auf „Suchen“ tippen und z. B. „Esprit Bluse“ schreiben. Tippfehler und ungefähre Namen findet die Suche auch.')),
-          h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { dialog.close(); zeigeEinfuehrung(true); } }, 'Einführung noch einmal ansehen')),
-        aktionen()));
+        schalter('Begrüßung und schöne Funde', 'Ein kurzes Hallo beim ersten Start am Tag und eine Nachricht bei Premium- und Luxusmarken.', einstellungen.freude, (v) => setze('freude', v)),
+        schalter('Weniger Bewegung', 'Schaltet Animationen ab, auch das Konfetti.', einstellungen.ruhig, (v) => setze('ruhig', v)),
+      ] },
+    { id: 'app', symbol: '📲', titel: 'Als App installieren', unter: () => (alsApp() ? 'Schon installiert' : 'So kommt der Preisfinder auf den Home-Bildschirm'),
+      inhalt: () => [anleitungInhalt(() => zeichne('app'))] },
+    { id: 'hilfe', symbol: '❓', titel: 'Hilfe', unter: () => 'So funktioniert der Preisfinder',
+      inhalt: () => [
+        h('ol', { class: 'hilfe-liste' },
+          h('li', {}, 'Kleidungsstück wählen: über die Oberkategorie, die Liste A–Z oder die Suche.'),
+          h('li', {}, 'Marke suchen oder über die Buchstaben A bis Z finden. Unbekannte Marken über „Ohne Marke / unbekannt“.'),
+          h('li', {}, 'Edles Material vom Etikett mit Anteil eintragen, sonst „Kein besonderes Material“.'),
+          h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
+          h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'),
+          h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.'),
+          h('li', {}, 'Suchen: unten auf „Suchen“ tippen und z. B. „Esprit Bluse“ schreiben. Tippfehler und ungefähre Namen findet die Suche auch.')),
+        h('div', { class: 'ansicht-knoepfe' },
+          h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { dialog.close(); zeigeEinfuehrung(true); } }, 'Einführung noch einmal ansehen'),
+          h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => zeichne('app') }, 'Als App installieren: Anleitung')),
+      ] },
+  ];
+
+  const zeichne = (seite = null) => {
+    const b = BEREICHE.find((x) => x.id === seite);
+    leere(dialog,
+      h('form', { method: 'dialog', class: 'ansicht-inhalt' },
+        h('div', { class: 'ansicht-kopf' },
+          b && h('button', { type: 'button', class: 'ansicht-zurueck', 'aria-label': 'Zurück zu allen Einstellungen', onclick: () => zeichne() }, '‹'),
+          h('h2', { id: 'ansicht-titel' }, b ? b.titel : 'Einstellungen'),
+          h('button', { type: 'submit', class: 'loeschen', 'aria-label': 'Schließen' }, '✕')),
+        b ? b.inhalt() : [
+          h('ul', { class: 'ansicht-bereiche' }, BEREICHE.map((x) => h('li', {},
+            h('button', { type: 'button', class: 'ansicht-bereich', onclick: () => zeichne(x.id) },
+              h('span', { class: 'ansicht-bereich-symbol', 'aria-hidden': 'true' }, x.symbol),
+              h('span', { class: 'ansicht-bereich-text' }, h('span', { class: 'ansicht-bereich-titel' }, x.titel), h('span', { class: 'ansicht-bereich-unter' }, x.unter())),
+              h('span', { class: 'ansicht-bereich-pfeil', 'aria-hidden': 'true' }, '›'))))),
+          zuruecksetzen(),
+        ],
+        h('p', { class: 'erklaerung ansicht-sofort' }, 'Änderungen gelten sofort und bleiben auf diesem Gerät gemerkt.')));
+    dialog.scrollTop = 0;
+    dialog.querySelector('.ansicht-inhalt')?.scrollTo?.(0, 0);
+    (dialog.querySelector('.ansicht-zurueck') ?? dialog.querySelector('.ansicht-bereich'))?.focus();
   };
 
   // Zurücksetzen erst nach Rückfrage, direkt im Dialog (confirm() wird nicht überall angezeigt).
-  const aktionen = () => {
-    const zeile = h('div', { class: 'aktionen' });
+  const zuruecksetzen = () => {
+    const zeile = h('div', { class: 'aktionen ansicht-reset' });
     const normal = () => leere(zeile,
-      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: frage }, 'Zurücksetzen'),
-      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Fertig'));
+      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: frage }, 'Alles zurücksetzen'));
     const frage = () => {
       leere(zeile,
         h('p', { class: 'rueckfrage', role: 'alert' }, 'Wirklich alle Einstellungen auf Standard zurücksetzen?'),
         h('button', { type: 'button', class: 'knopf knopf-leise', onclick: normal }, 'Abbrechen'),
         h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => {
-          einstellungen = { ...STANDARD }; speichere(); anwenden(); zeichne();
+          einstellungen = { ...STANDARD }; speichere(); anwenden(); geaendert?.(); zeichne();
         } }, 'Ja, zurücksetzen'));
       zeile.querySelector('button')?.focus();
     };
