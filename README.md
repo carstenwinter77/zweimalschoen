@@ -46,7 +46,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
 - **Marke**: 564 Marken aus dem Ordner, per Suche oder Buchstabenleiste A–Z. „Ohne Marke“ ist immer möglich.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
-- **Ergebnis**: großer Preis, darüber grau die Kalenderwoche („KW nn“, freitags und samstags schon die folgende),
+- **Ergebnis**: großer Preis mit Kalenderwoche („KW nn“, freitags und samstags schon die folgende; am Handy grau über
+  dem Preisfeld, am Laptop oben rechts im lila Preisfeld, bei Neuware und Google Lens genauso),
   darunter der Rechenweg mit allen Posten und Hinweisen (Spanne, Absprache, Vintage).
 - **Neuware mit Etikett**: Neupreis eintippen, Preis = eingestellter Anteil (Vorgabe 1/3).
 - **Suche mit Google Lens**: öffnet Google Lens (iPhone: Google-App, Android: Lens-App, Desktop: lens.google.com).
@@ -58,7 +59,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Jeder gewählte Schritt lässt sich antippen und ändern. Die Zurück-Geste des Browsers geht einen Schritt zurück.
 
 **Drumherum**
-- **Preisliste pflegen** (Klemmbrett „Preisliste“ oben rechts): alle Werte ansehen und als Entwurf ändern, mit Erklärung
+- **Preisliste pflegen** (Klemmbrett „Preisliste“ oben rechts; neben der Überschrift der Hinweis „Dieser Bereich ist später
+  passwortgeschützt.“ für die Testphase): alle Werte ansehen und als Entwurf ändern, mit Erklärung
   und Live-Rechenbeispiel in jedem Bereich. Siehe [Abschnitt 7](#7-preisliste-pflegen-und-auf-dem-webspace-speichern).
 - **Einstellungen** (Zahnrad oben rechts): Hell/Dunkel/Automatisch, Schriftgröße, hoher Kontrast, Vorlesen,
   Haptik, weniger Bewegung, Oberkategorien an/aus, „Häufige Kleidungsstücke anzeigen“, Animationen, Installationshilfe,
@@ -312,8 +314,10 @@ Alle Einstellungen gelten **pro Gerät** und werden sofort gespeichert (`localSt
 
 **Saison-Animationen** (`js/saison.js`, `js/freude.js`): Silvester, Neujahr (1.–6. 1.), Weihnachtszeit (1. Advent bis 6. 1.),
 Ostern (Palmsonntag bis Ostermontag), Fasching (Weiberfastnacht bis Aschermittwoch), Valentinstag, Halloween (24.–31. 10.),
-Herbst, Winter, Frühling, Sommer, Spätsommer. Reihenfolge in `ZEITEN` = Vorrang. Jede lässt sich in den Einstellungen
-abschalten, mit eigenem Zeitraum versehen und als Vorschau ansehen. „Weniger Bewegung“ (und die Systemeinstellung) schaltet
+Herbst, Winter, Frühling, Sommer, Spätsommer. Reihenfolge in `ZEITEN` = Vorrang; in den Einstellungen steht die Liste
+im Jahreslauf (`imJahreslauf()`). Neujahr zeigt Feuerwerk, Glücksbringer (Kleeblatt, Marienkäfer, Glücksschwein) und
+vier Neujahrswünsche im Wechsel. Jede Animation lässt sich in den Einstellungen abschalten, mit eigenem Zeitraum versehen
+und als Vorschau ansehen; die Vorschau läuft in einem eigenen durchsichtigen Dialog über den Einstellungen, die offen bleiben. „Weniger Bewegung“ (und die Systemeinstellung) schaltet
 Animationen und Konfetti ab.
 
 **Haptik**: Android per `navigator.vibrate`, iPhone ab iOS 18 über einen Schalter-Trick. Standard an, abschaltbar.
