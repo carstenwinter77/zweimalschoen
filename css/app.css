@@ -1546,3 +1546,8 @@ dialog.saison-buehne .saison-regen { position: absolute; }
   .preis-karte-gross .preis, .preis-karte-gross .preis.preis-spanne { font-size: clamp(80px, 13cqi, 150px); margin: 10px 0 14px; }
   .preis-karte-gross .preis-offen-hinweis { font-size: 19px; }
 }
+
+/* Kamera und Fragezeichen in Zweimalschön-Beere (Carsten 29.11.2026), wie die Lupe */
+.symbol-beere { display: inline-grid; place-items: center; color: var(--beere); }
+.symbol-beere svg { width: 1.15em; height: 1.15em; display: block; }
+.lupe-knopf { color: var(--beere); }

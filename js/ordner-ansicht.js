@@ -11,6 +11,18 @@ let daten = null;
 let fehler = null;
 let u = null; // Helfer aus app.js: kachel, lensKnopf, lensHilfe, haptik, sprich, feiereFund, render
 
+// Carsten 29.11.2026: Kamera und Fragezeichen als eigene Symbole in Zweimalschön-Beere (statt bunter Emojis),
+// passend zur Lupe. Farbe über currentColor aus .symbol-beere (CSS), damit hell und dunkel stimmen.
+const SYMBOLE = {
+  kamera: '<path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.5-2.2h5.6l1.5 2.2h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
+  frage: '<circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/>',
+};
+function beereSymbol(name) {
+  const el = h('span', { class: 'symbol-beere' });
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYMBOLE[name]}</svg>`;
+  return el;
+}
+
 let s = neu();
 function neu() {
   return { schritt: 'teil', teil: null, markeGesetzt: false, marke: null, lens: false, materialien: {}, materialGesetzt: false, neupreis: null, gefeiert: null };
@@ -676,7 +688,7 @@ function renderTeil(schritt) {
   return [kopf(schritt),
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
-      u.kachel({ titel: 'Suche mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
+      u.kachel({ titel: 'Suche mit Google Lens', icon: beereSymbol('kamera'), klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
     // A–Z-Leiste nur in der langen Liste.
     buchstaben.length > 1 && (ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
       buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Kleidungsstücken mit ${b}`, onclick: () => springe(b) }, b))),
@@ -690,9 +702,9 @@ function renderMarke(schritt) {
   const waehle = (m) => { Object.assign(s, { marke: m, markeGesetzt: true }); u.sprich(m ? m.name : 'Ohne Marke'); gehe(s.materialGesetzt ? 'ergebnis' : 'material'); };
   // Carsten 29.11.2026: gleich groß wie „Neuware mit Etikett“ / „Suche mit Google Lens“, einzeilig nebeneinander.
   const schnell = () => h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
-    u.kachel({ titel: 'Ohne Marke', unter: 'kein Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
+    u.kachel({ titel: 'Ohne Marke', unter: 'kein Markenaufschlag', icon: beereSymbol('frage'), klasse: 'kachel-neutral',
       aktiv: s.markeGesetzt && !s.marke, onclick: () => waehle(null) }),
-    u.kachel({ titel: 'Google Lens', unter: 'Neupreis nachsehen', icon: '📷', klasse: 'kachel-neutral',
+    u.kachel({ titel: 'Google Lens', unter: 'Neupreis nachsehen', icon: beereSymbol('kamera'), klasse: 'kachel-neutral',
       onclick: () => { s.neupreis = null; gehe('lens'); } }));
   // Ganze Liste A–Z mit klebenden Buchstaben-Zeilen. Die Leiste oben springt zum Buchstaben.
   const gruppen = new Map();
