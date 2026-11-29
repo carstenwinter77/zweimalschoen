@@ -1516,9 +1516,9 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 .abc + .marken-ergebnisse { margin-top: 14px; }
 .material-info { margin: 4px 0 12px; }
 /* Marke: Lupe klein und quadratisch links neben „Ohne Marke“ und „Google Lens“; aufgeklappt das Suchfeld über die ganze Breite (Carsten 29.11.2026). */
-.marken-oben { display: flex; gap: 6px; align-items: stretch; }
+.marken-oben { display: flex; flex-wrap: nowrap; gap: 6px; align-items: stretch; }
 .marken-oben > .ordner-schnell { flex: 1; min-width: 0; container-type: inline-size; }
-.lupe-knopf { flex: none; aspect-ratio: 1; min-height: 46px; display: grid; place-items: center; padding: 0; border: 2px dashed var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--akzent); cursor: pointer; }
+.lupe-knopf { flex: none; width: 46px; min-height: 46px; display: grid; place-items: center; padding: 0; border: 2px dashed var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--akzent); cursor: pointer; }
 .lupe-knopf svg { width: 24px; height: 24px; }
 .lupe-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .marken-oben.offen .marken-suchfeld { flex: 1; animation: suche-auf .18s ease-out; transform-origin: left center; }

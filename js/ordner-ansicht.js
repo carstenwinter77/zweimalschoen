@@ -736,6 +736,14 @@ function renderMarke(schritt) {
   lupe.addEventListener('click', () => auf(true));
   zu.addEventListener('click', () => { suche.value = ''; markenSuche = ''; zeichne(); auf(false); });
   auf(Boolean(markenSuche));
+  // Lupe immer quadratisch und genau so hoch wie „Ohne Marke“/„Google Lens“, damit alle drei auf einer Linie stehen.
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      // Verhältnis aus Höhe und Breite der Lupe selbst, so stört die Schriftgrößen-Vergrößerung (zoom) nicht.
+      const r = lupe.isConnected && lupe.getBoundingClientRect();
+      if (r && r.width && Math.abs(r.height - r.width) > 0.5) lupe.style.width = `${parseFloat(getComputedStyle(lupe).width) * (r.height / r.width)}px`;
+    }).observe(oben);
+  }
   if (!markenSuche) document.activeElement?.blur?.();
   return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, oben),
     // Carsten 29.11.2026: Hinweis mit Info-Zeichen über den Buchstaben.

@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v148` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v149` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -48,7 +48,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Zeilen) oder über das Suchfeld unten in der Daumenleiste. Das eigene Suchfeld unter den Buchstaben ist entfernt
   (Carsten 29.11.2026). Über den Buchstaben ein Hinweis mit rundem „i“: „Zum Suchen der Marke den Buchstaben antippen
   oder durchscrollen. „A“ steht für Absprache.“ Oben eine kleine quadratische **Lupe** (`.lupe-knopf`), daneben „Ohne Marke“
-  und „Google Lens“, alle drei in einer Reihe. Ein Tipp auf die Lupe klappt an ihrer Stelle ein breites Suchfeld auf
+  und „Google Lens“, alle drei auf allen Geräten nebeneinander auf einer Linie (`flex-wrap: nowrap`). Die Lupe ist immer quadratisch und
+  genau so hoch wie die beiden Kacheln (ein ResizeObserver gleicht die Breite an die Höhe an, Carsten 29.11.2026). Ein Tipp auf die Lupe klappt an ihrer Stelle ein breites Suchfeld auf
   (statt der drei Knöpfe), das ✕ schließt es wieder und bringt die Knöpfe zurück (Carsten 29.11.2026). Bei sehr großer
   Schrift auf Handys unter 380 px fallen die Icons der beiden Kacheln weg, damit die Titel lesbar bleiben.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
