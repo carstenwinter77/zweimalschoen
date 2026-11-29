@@ -50,7 +50,7 @@ export function berechneOrdnerPreis(daten, { teil, marke = null, materialien = {
   let ab = !!teil.ab;
   if (marke?.absprache) {
     posten.push({ art: 'marke', betrag: 0, label: `Marke ${marke.name}`, wert: 'Absprache' });
-    hinweise.push(`${marke.name} steht im Ordner mit „A“ (Absprache). Bitte den Preis mit Google Lens prüfen.`);
+    hinweise.push(`${marke.name} steht im Ordner mit „A“ (Absprache). Prüfe den Preis mit Google Lens und/oder sprich mit einer Kollegin, wenn du dir nicht sicher bist.`);
   } else if (marke?.aufschlag) {
     const a = marke.aufschlag;
     const fVon = markenFaktor(teil, grundVon, regeln);
