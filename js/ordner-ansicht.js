@@ -337,13 +337,14 @@ export const spracheMoeglich = () => !!Erkenner;
 // nach dem ersten Mal manchmal stumm.
 let erkennerInstanz = null;
 let erkennerNr = 0;
+let letztesEnde = 0; // Zeitpunkt, an dem die letzte Erkennung beendet wurde
 // Fehlerprotokoll für „Sprechen“ (Carsten 29.11.2026): jeder Schritt mit Zeit, damit wir das iPhone-Verhalten sehen.
 const PROTOKOLL = [];
 const seitStart = Date.now();
 let protokollAnzeige = null;
 function protokoll(text) {
   PROTOKOLL.push(`${((Date.now() - seitStart) / 1000).toFixed(1).padStart(6)} s  ${text}`);
-  if (PROTOKOLL.length > 40) PROTOKOLL.shift();
+  if (PROTOKOLL.length > 300) PROTOKOLL.shift();
   if (protokollAnzeige) { protokollAnzeige.textContent = PROTOKOLL.slice(-14).join('\n'); protokollAnzeige.scrollTop = protokollAnzeige.scrollHeight; }
 }
 function erkenner(neu = false) {
@@ -462,6 +463,7 @@ function oeffneSuche({ sprechen = false } = {}) {
   const aufhoeren = () => {
     clearTimeout(wachhund);
     const alt = hoerer; hoerer = null; hoertWirklich = false; d.classList.remove('hoert');
+    if (alt) letztesEnde = Date.now();
     // Gibt das Mikrofon sicher frei, damit der nächste Tipp sauber startet.
     // Sofort abbrechen, nie erst nach dem nächsten Start: sonst würgt das alte Abbrechen die neue Erkennung ab.
     // Auch eine schon beendete Erkennung noch einmal abbrechen: Auf dem iPhone bleibt nach einem normalen Ende
@@ -471,8 +473,8 @@ function oeffneSuche({ sprechen = false } = {}) {
   // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
   function hoere(automatisch = false) {
     // Hört sie gerade wirklich zu, heißt ein Tipp „fertig“. Hängt sie nur, neu starten.
-    protokoll(automatisch ? '— automatischer Neustart —' : `— Tipp auf Mikrofon — ${navigator.userAgent.match(/OS [\d_]+/)?.[0] ?? ''}`);
-    if (hoerer && hoertWirklich) { protokoll(`#${hoerer.nr} stop() (Tipp = fertig)`); try { hoerer.stop(); } catch { /* egal */ } return; }
+    protokoll(automatisch ? '— automatischer Neustart —' : `— Tipp auf Mikrofon — ${navigator.userAgent.match(/OS [\d_]+/)?.[0] ?? ''}, Vorlesen ${vorlesenAn() ? 'an' : 'aus'}, Ansage läuft ${window.speechSynthesis?.speaking ? 'ja' : 'nein'}, seit letztem Ende ${letztesEnde ? ((Date.now() - letztesEnde) / 1000).toFixed(1) + ' s' : '–'}`);
+    if (hoerer && hoertWirklich) { hoerer.vonHand = true; protokoll(`#${hoerer.nr} stop() (Tipp = fertig)`); try { hoerer.stop(); } catch { /* egal */ } return; }
     if (hoerer) { protokoll(`#${hoerer.nr} hing noch, wird ersetzt`); aufhoeren(); }
     const tastatur = 'Sprich stattdessen über die Tastatur: Das Suchfeld ist offen, tippe unten auf der Tastatur auf das Mikrofon 🎤.';
     // In einer eingebetteten Vorschau (z. B. der Claude-App) gibt der Browser das Mikrofon nicht frei.
@@ -546,7 +548,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     r.onend = () => {
       r.zuEnde = true;
       if (hoerer !== r) return;
-      if (!bekam && nochmal()) return;
+      if (!bekam && !r.vonHand && nochmal()) return;
       aufhoeren();
       if (!feld.value && status.textContent.startsWith('Ich höre')) status.textContent = 'Nichts verstanden. Noch einmal auf das Mikrofon tippen und deutlich sprechen.';
       if (feld.value) { alternativen = alternativen.length ? alternativen : [feld.value]; zeichne(); }
@@ -592,6 +594,16 @@ function oeffneSuche({ sprechen = false } = {}) {
       }
     };
     mitProtokoll(r);
+    // Versuch: Das iPhone braucht nach einem Ende offenbar etwas Zeit. Frühestens 1,2 s nach dem letzten Ende starten.
+    const warte = letztesEnde ? Math.max(0, 1200 - (Date.now() - letztesEnde)) : 0;
+    if (warte > 0) {
+      protokoll(`#${r.nr} warte ${(warte / 1000).toFixed(1)} s vor dem Start`);
+      status.textContent = 'Einen Moment …';
+      setTimeout(() => { if (hoerer !== r) return; status.textContent = 'Ich höre zu … zum Beispiel „Esprit Bluse“'; starte(); }, warte);
+      return;
+    }
+    starte();
+    function starte() {
     protokoll(`#${r.nr} start()`);
     try { r.start(); } catch (e) {
       protokoll(`#${r.nr} start-Fehler ${e?.name}: ${e?.message ?? ''}`);
@@ -607,6 +619,7 @@ function oeffneSuche({ sprechen = false } = {}) {
         status.textContent = `Die Spracherkennung startet hier nicht (${e?.name ?? 'Fehler'}). Bitte die Seite neu laden. ${tastatur}`;
         feld.focus();
       }
+    }
     }
   }
   leere(d,
