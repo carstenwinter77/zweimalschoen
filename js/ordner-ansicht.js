@@ -491,6 +491,12 @@ function oeffneSuche({ sprechen = false } = {}) {
         ? `Die Spracherkennung des iPhones ist aus. Einschalten unter Einstellungen › Allgemein › Tastatur › „Diktierfunktion“. ${tastatur}`
         : e.error === 'not-allowed'
           ? `Das Mikrofon ist für diese Seite nicht erlaubt. Auf dem iPhone unter Einstellungen › Apps › Safari › Mikrofon erlauben. ${tastatur}`
+          : e.error === 'language-not-supported'
+            ? `Deutsch ist für die Spracherkennung auf diesem Gerät nicht eingerichtet. Unter Einstellungen › Allgemein › Tastatur › „Diktiersprachen“ Deutsch einschalten. ${tastatur}`
+          : e.error === 'network'
+            ? `Für die Spracherkennung braucht das iPhone Internet. Bitte die Verbindung prüfen. ${tastatur}`
+          : e.error === 'audio-capture'
+            ? `Das Mikrofon ist gerade belegt, zum Beispiel durch ein Telefonat oder eine andere App. ${tastatur}`
           : e.error === 'no-speech' ? 'Nichts gehört. Noch einmal auf das Mikrofon tippen und deutlich sprechen.'
             : e.error === 'aborted' ? status.textContent
               : `Das hat nicht geklappt (${e.error}). Noch einmal auf das Mikrofon tippen. ${tastatur}`;
@@ -513,7 +519,8 @@ function oeffneSuche({ sprechen = false } = {}) {
       try { r.abort(); } catch { /* egal */ }
       aufhoeren();
       if (!fertig) {
-        status.textContent = gestartet ? 'Nichts verstanden. Noch einmal auf das Mikrofon tippen.' : `Die Spracherkennung startet hier nicht. ${tastatur}`;
+        status.textContent = gestartet ? 'Nichts verstanden. Noch einmal auf das Mikrofon tippen.'
+          : `Die Spracherkennung startet hier nicht. Meist ist auf dem iPhone die Diktierfunktion aus: Einstellungen › Allgemein › Tastatur › „Diktierfunktion“. ${tastatur}`;
         if (!gestartet) feld.focus();
       }
     }, 10000);
