@@ -796,7 +796,7 @@ function renderErgebnis(schritt) {
   if (s.gemerkt !== key) { s.gemerkt = key; merkeNutzung(s.teil.id, s.marke?.id); }
   return [kopf(schritt, () => gehe('material')),
     h('div', { class: 'ergebnis' }, kwZeile(), mitKW(preisKarte(r, true)), rechenweg(r)),
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
+    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt knopf-mit-pfeil', onclick: naechstesTeil }, h('span', { class: 'knopf-mit-pfeil-text' }, h('span', { class: 'knopf-zeile' }, 'Fertig 🎉'), ' ', h('span', { class: 'knopf-zeile' }, 'Nächstes Kleidungsstück')), pfeilFeld()))];
 }
 
 // Kalenderwoche für das Etikett (Carsten 29.11.2026): ISO-KW, am Freitag und Samstag schon die folgende Woche.
@@ -880,7 +880,7 @@ function renderNeuware(schritt, lens) {
       kwZeile(),
       vorlesbar(mitKW(h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'preis-label' }, 'Preis'), preis, weg)),
         () => (s.neupreis > 0 ? ansage(euro(neuwarePreis(daten, s.neupreis).preis)) : 'Bitte zuerst den Neupreis eintragen.'))),
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
+    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt knopf-mit-pfeil', onclick: naechstesTeil }, h('span', { class: 'knopf-mit-pfeil-text' }, h('span', { class: 'knopf-zeile' }, 'Fertig 🎉'), ' ', h('span', { class: 'knopf-zeile' }, 'Nächstes Kleidungsstück')), pfeilFeld()))];
 }
 
 export const ordnerDaten = () => daten;

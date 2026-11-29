@@ -818,6 +818,12 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .knopf-mit-pfeil { display: flex; align-items: center; padding: 0 0 0 24px; overflow: hidden; }
 .knopf-mit-pfeil-text { flex: 1; text-align: center; padding: 10px 0; }
 .knopf-mit-pfeil .pfeil-feld { margin: 0 0 0 12px; width: 58px; padding: 0 16px; }
+/* „Fertig 🎉 / Nächstes Kleidungsstück“: zwei ruhige Zeilen statt zufälligem Umbruch, am Laptop in einer Zeile. */
+.knopf-zeile { display: block; }
+.knopf-zeile:first-child { font-weight: 600; }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) { .knopf-zeile { display: inline; } }
+:root[data-schrift='sehr-gross'] .knopf-mit-pfeil { padding-left: 14px; }
+:root[data-schrift='sehr-gross'] .knopf-mit-pfeil-text { font-size: 16px; }
 .segment-knopf {
   flex: 1 1 110px; min-height: 46px; padding: 6px 12px; border-radius: 12px;
   border: var(--rand-breite) solid var(--beere-rand); background: var(--flaeche); color: var(--text);
