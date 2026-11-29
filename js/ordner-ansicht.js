@@ -549,7 +549,7 @@ function renderTeil(schritt) {
   return [kopf(schritt),
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', unter: '1/3 vom Neupreis', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
-      u.kachel({ titel: 'Unbekanntes Kleidungsstück', unter: 'mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
+      u.kachel({ titel: 'Suche mit Google Lens', unter: '1/3 vom Neupreis', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
     // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
     reiter,
     bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
