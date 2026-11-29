@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v143` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v144` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -46,7 +46,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
 - **Marke**: 564 Marken aus dem Ordner, per Buchstabenleiste A–Z (auf dem Handy 9 schmale Buchstaben je Zeile, also drei
   Zeilen) oder über das Suchfeld unten in der Daumenleiste. Das eigene Suchfeld unter den Buchstaben ist entfernt
-  (Carsten 29.11.2026). Oben „Ohne Marke“ und „Google Lens“ einzeilig nebeneinander, so groß wie „Neuware mit Etikett“
+  (Carsten 29.11.2026). Über den Buchstaben ein Hinweis mit rundem „i“: „Zum Suchen Buchstaben antippen oder
+  durchscrollen. „A“ steht für Absprache.“ Oben „Ohne Marke“ und „Google Lens“ einzeilig nebeneinander, so groß wie „Neuware mit Etikett“
   und „Suche mit Google Lens“ auf der Startseite.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
   Oben „Kein besonderes Material / Weiter zum Preis“; ist der Knopf breiter als 520 px (Tablet, iPad, Laptop), stehen

@@ -691,7 +691,6 @@ function renderMarke(schritt) {
     }
     const oft = haeufigAn() ? haeufig(daten.marken, 'marken', 6) : [];
     leere(ergebnisse,
-      h('p', { class: 'erklaerung' }, 'Buchstaben antippen, durchscrollen oder unten suchen. „A“ heißt Absprache: Preis mit Google Lens prüfen.'),
       oft.length > 0 && h('section', { class: 'ordner-gruppe', 'aria-label': 'Häufig bei dir' },
         h('h3', { class: 'zwischentitel' }, 'Häufig bei dir'), h('div', { class: 'kacheln kacheln-kompakt' }, oft.map(kachelFuer))),
       reihenfolge.map((b) => {
@@ -715,7 +714,10 @@ function renderMarke(schritt) {
     },
   });
   zeichne();
-  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()), leiste, ergebnisse]; // Suchfeld unter den Buchstaben entfernt (Carsten 29.11.2026), gesucht wird unten in der Daumenleiste.
+  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()),
+    // Carsten 29.11.2026: Hinweis mit Info-Zeichen über den Buchstaben.
+    h('p', { class: 'info-hinweis' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Zum Suchen Buchstaben antippen oder durchscrollen. „A“ steht für Absprache.')),
+    leiste, ergebnisse]; // Suchfeld unter den Buchstaben entfernt (Carsten 29.11.2026), gesucht wird unten in der Daumenleiste.
 }
 
 // ---------- Material ----------

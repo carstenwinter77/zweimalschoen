@@ -261,7 +261,6 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .abc-knopf:disabled { opacity: .3; cursor: default; }
 .abc-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
 .abc-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.marken-ergebnisse > .erklaerung:first-child { margin-top: 12px; }
 .marken-ergebnisse { scroll-margin-top: calc(var(--kopf-hoehe) + 80px); }
 .kacheln-kompakt { --kachel-hoehe: 72px; }
 .kacheln-kompakt .kachel { padding: 8px 10px; gap: 2px; }
@@ -1510,3 +1509,8 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 /* Sehr große Schrift bis Tablet-Breite: App-Zeichen weglassen, sonst passt der Kopf nicht (Carsten 29.11.2026). */
 @media (max-width: 699px) { :root[data-schrift='sehr-gross'] .app-zeichen { display: none; } }
 .marken-schnell .ordner-schnell { margin-bottom: 0; }
+/* Info-Hinweis mit rundem „i“ (Carsten 29.11.2026), z. B. über den Buchstaben bei „Welche Marke?“. */
+.info-hinweis { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--text-leise); font-size: 16px; line-height: 1.4; }
+.info-zeichen { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--akzent); color: var(--auf-dunkel); font: italic 700 15px/1 Georgia, 'Times New Roman', serif; }
+.marken-schnell + .info-hinweis + .abc { margin-top: 8px; }
+.abc + .marken-ergebnisse { margin-top: 14px; }
