@@ -8,7 +8,7 @@ Die App erkennt das von selbst, sobald die folgenden Schritte erledigt sind.
 
 ## Einrichten (einmalig)
 
-1. Alle Dateien der App auf den Webspace laden, also auch `speichern.php` und `.htaccess`.
+1. Alle Dateien der App auf den Webspace laden, also auch `speichern.php`, `nicht-gefunden.php` und `.htaccess`.
 2. Ein Passwort ausdenken und daraus einen Hash machen:
    `php -r 'echo password_hash("DEIN-PASSWORT", PASSWORD_DEFAULT), "\n";'`
    (oder Claude bitten, das zu übernehmen).
@@ -31,3 +31,10 @@ Eine alte Sicherung zurückholen: in der Preisliste „Preisliste aus Sicherung 
 „Für alle Geräte speichern“.
 
 Die Seite sollte nur über **https** erreichbar sein, damit das Passwort verschlüsselt übertragen wird.
+
+## „Nicht gefunden“-Liste
+
+`nicht-gefunden.php` sammelt die Suchbegriffe ohne Treffer aller Geräte in `data/nicht-gefunden.json`
+(entsteht von selbst, braucht dieselben Schreibrechte wie oben). Melden geht ohne Passwort, Ignorieren und Entfernen
+nur mit dem Admin-Passwort aus `zugang.php`. Nach „Für alle Geräte speichern“ räumt die App Begriffe auf, die die neue
+Liste findet. Gespeichert werden nur Begriff, Anzahl und Datum, keine Geräte oder Personen.

@@ -1309,7 +1309,7 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 
 .pflege-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; }
 @media (max-width: 479px) { .pflege-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .pflege-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .pflege-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pflege-tab {
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
   min-height: 60px; padding: 8px 10px; border: 2px solid var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--text);
@@ -1551,3 +1551,25 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 .symbol-beere { display: inline-grid; place-items: center; color: var(--beere); }
 .symbol-beere svg { width: 1.15em; height: 1.15em; display: block; }
 .lupe-knopf { color: var(--beere); }
+
+/* ---------- Preisliste-Pflege: Nicht gefunden (Carsten 29.11.2026) ---------- */
+.ng { display: grid; gap: 12px; }
+.ng-quelle { margin: 0; color: var(--text-leise); font-size: 15px; }
+.ng-filter { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; }
+.ng-mindestens { flex: 0 1 260px; }
+.ng-mindestens select { width: 100%; min-height: 44px; font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--beere-rand); background: var(--flaeche); color: inherit; }
+.ng-passwort { max-width: 420px; }
+.ng-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ng-eintrag { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.ng-kopf { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.ng-anzahl { flex: 0 0 auto; min-width: 52px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 999px; background: var(--akzent-stark); color: var(--auf-dunkel); font-weight: 600; font-size: 17px; }
+.ng-text { display: grid; min-width: 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.ng-text small { font-size: 14px; font-weight: 400; color: var(--text-leise); }
+.ng-varianten, .ng-hinweis { margin: 0; font-size: 15px; color: var(--text-leise); overflow-wrap: anywhere; }
+.ng-erledigt .ng-hinweis { color: var(--ok); font-weight: 500; }
+.ng-knoepfe, .ng-vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; }
+.ng-knoepfe .knopf, .ng-vorschlaege .knopf { flex: 1 1 auto; }
+.ng-zuordnen { border-top: 1px solid var(--beere-rand); padding-top: 10px; display: grid; gap: 8px; }
+.ng-zuordnen > p { margin: 0; }
+.ng-ignorierte { justify-self: start; }
+@media (max-width: 479px) { .ng-knoepfe .knopf { flex-basis: 100%; } }

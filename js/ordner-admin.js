@@ -11,6 +11,7 @@ import { h, leere } from './dom.js';
 import { slug, zahl } from './csv.js';
 import { buchstabe } from './pricing.js';
 import { download } from './store.js';
+import { aendere as aendereNichtGefunden, gruppiere, ladeListe as ladeNichtGefunden, vorschlaege, wirdGefunden } from './nicht-gefunden.js';
 import { anteilText, berechneOrdnerPreis, istDrittel, neuwareAnteil, neuwarePreis, spanne } from './ordner.js';
 
 let tab = 'grund';
@@ -258,6 +259,7 @@ async function speichereAufServer(passwort, meldung, knopf) {
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.ok) throw new Error(j.fehler ?? `Fehler ${res.status}`);
     server.version = j.version;
+    await raeumeNichtGefundenAuf(d, passwort);
     sichere(fid, null); geaendert = false; entwurf = null; basis = null;
     meldung.className = 'pflege-server-meldung ok';
     meldung.textContent = `Gespeichert. Die bisherige Liste liegt als Sicherung „${j.sicherung}“ auf dem Webspace. Alle Geräte laden die neuen Preise innerhalb einer Minute. Die Seite lädt gleich neu.`;
@@ -460,6 +462,7 @@ const TABS = [
   { id: 'ober', icon: '🗂️', name: 'Oberkategorien', unter: 'Wo man was findet' },
   { id: 'regeln', icon: '⚙️', name: 'Regeln', unter: 'Halbe Marke, Runden' },
   { id: 'neuware', icon: '🆕', name: 'Neuware & Lens', unter: 'Anteil vom Neupreis' },
+  { id: 'nichtgefunden', icon: '🔎', name: 'Nicht gefunden', unter: 'Gesucht, aber fehlt' },
 ];
 
 /**
@@ -492,7 +495,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
   sicherungBox = h('div', { class: 'pflege-sicherung', 'aria-live': 'polite' });
   zeigeStatus();
 
-  const inhalt = { grund: teileTab, marken: markenTab, material: materialTab, ober: oberTab, regeln: regelnTab, neuware: neuwareTab }[tab](neuZeichnen);
+  const inhalt = { grund: teileTab, marken: markenTab, material: materialTab, ober: oberTab, regeln: regelnTab, neuware: neuwareTab, nichtgefunden: nichtGefundenTab }[tab](neuZeichnen);
 
   const teilFormel = (icon, name, ziel) => h('button', { type: 'button', class: `pflege-formel-teil${tab === ziel ? ' aktiv' : ''}`, onclick: () => { tab = ziel; neuZeichnen(); } },
     h('span', { 'aria-hidden': 'true' }, icon), name);
@@ -566,6 +569,7 @@ function teileTab(neuZeichnen) {
 
   const neuName = h('input', { type: 'text', id: 'neu-teil-name', placeholder: 'z. B. Poncho', autocomplete: 'off' });
   const neuPreis = h('input', { type: 'text', id: 'neu-teil-preis', inputmode: 'decimal', class: 'zahl', placeholder: '0,00' });
+  if (vorbelegung?.art === 'teil') { neuName.value = vorbelegung.name; vorbelegung = null; setTimeout(() => { neuPreis.scrollIntoView({ block: 'center' }); neuPreis.focus(); }, 0); }
   const neuOberIds = [''];
   const neuOber = bereich === 'teile' && d.oberkategorien?.length ? oberWahl(neuOberIds, () => {}) : null;
   const bereichName = (b) => (b.id === 'teile' ? 'Kleidung A–Z' : b.name);
@@ -692,6 +696,8 @@ function markenTab(neuZeichnen) {
     tbody));
   const neuName = h('input', { type: 'text', placeholder: 'z. B. Armedangels', autocomplete: 'off' });
   const neuWert = h('input', { type: 'text', class: 'zahl', placeholder: '€ oder A', autocomplete: 'off' });
+  // Aus „Nicht gefunden“: Name schon eingetragen, der Aufschlag fehlt noch.
+  if (vorbelegung?.art === 'marke') { neuName.value = vorbelegung.name; vorbelegung = null; setTimeout(() => { neuWert.scrollIntoView({ block: 'center' }); neuWert.focus(); }, 0); }
   return [
     erklaerKasten(
       ['Den ', h('strong', {}, 'festen Aufschlag in Euro'), ' für jede Marke. Oder „A“ für Absprache.'],
@@ -896,4 +902,152 @@ function neuwareTab(neuZeichnen) {
       h('p', { class: 'pflege-neu-titel' }, 'Ausprobieren'),
       h('label', { class: 'pflege-feld' }, h('span', {}, 'Neupreis €'), probe), probeErgebnis),
   ];
+}
+
+// ---------- Nicht gefunden (Carsten 29.11.2026) ----------
+// Suchbegriffe ohne Treffer, nach Häufigkeit sortiert. Mit einem Tipp als Marke oder Kleidungsstück aufnehmen,
+// als anderen Namen für einen vorhandenen Eintrag merken oder ignorieren. Was die gültige Liste inzwischen findet,
+// verschwindet von selbst.
+let ngSortierung = 'anzahl';
+let ngMindestens = 1;
+let ngIgnorierte = false;
+let ngPasswort = ''; // nur im Speicher, solange die Seite offen ist
+let ngOffen = null; // Gruppe, bei der „Anderer Name für …“ aufgeklappt ist
+let vorbelegung = null; // { art: 'marke' | 'teil', name } für die Formulare „Neue Marke“ / „Neues Kleidungsstück“
+
+const datum = (iso) => { const z = new Date(iso); return Number.isNaN(z.getTime()) ? '' : z.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+
+function nichtGefundenTab(neuZeichnen) {
+  const box = h('div', { class: 'ng', 'aria-live': 'polite' }, h('p', { class: 'leise' }, 'Liste wird geladen …'));
+  const meldung = h('p', { class: 'pflege-server-meldung', role: 'status' });
+  const zeigeFehler = (e) => { meldung.className = 'pflege-server-meldung fehler-text'; meldung.textContent = e.message; };
+
+  (async () => {
+    const liste = await ladeNichtGefunden();
+    const { quelle } = liste;
+    // Von selbst aufräumen: Was die gültige Liste jetzt findet, ist erledigt.
+    const erledigt = Object.entries(liste.eintraege).filter(([, e]) => wirdGefunden(orig, e.text)).map(([k]) => k);
+    if (erledigt.length && (quelle === 'geraet' || ngPasswort)) {
+      try { await aendereNichtGefunden(quelle, 'entfernen', erledigt, ngPasswort); } catch { /* beim nächsten Mal */ }
+    }
+    for (const k of erledigt) delete liste.eintraege[k];
+    const ignoriert = new Set(liste.ignoriert);
+    const alle = gruppiere(liste.eintraege);
+    const istIgnoriert = (g) => g.schluessel.every((k) => ignoriert.has(k));
+    const sichtbar = alle.filter((g) => (ngIgnorierte ? istIgnoriert(g) : !istIgnoriert(g)) && g.anzahl >= ngMindestens)
+      .sort(ngSortierung === 'anzahl'
+        ? (a, b) => b.anzahl - a.anzahl || b.zuletzt.localeCompare(a.zuletzt)
+        : (a, b) => b.zuletzt.localeCompare(a.zuletzt) || b.anzahl - a.anzahl);
+    const zahlIgnoriert = alle.filter(istIgnoriert).length;
+
+    const aktion = async (art, g, knopf) => {
+      if (quelle === 'server' && !ngPasswort) {
+        meldung.className = 'pflege-server-meldung fehler-text';
+        meldung.textContent = 'Bitte oben zuerst das Admin-Passwort eintragen.';
+        box.querySelector('#ng-passwort')?.focus();
+        return;
+      }
+      if (knopf) knopf.disabled = true;
+      try { await aendereNichtGefunden(quelle, art, g.schluessel, ngPasswort); neuZeichnen(); } catch (e) { zeigeFehler(e); if (knopf) knopf.disabled = false; }
+    };
+    const aufnehmen = (art, g) => { vorbelegung = { art, name: g.text }; tab = art === 'marke' ? 'marken' : 'grund'; if (art === 'teil') bereich = 'teile'; neuZeichnen(); };
+    // Als anderen Namen bei einer Marke oder einem Kleidungsstück im Entwurf eintragen (Feld „auch“).
+    const alsName = (ziel, g) => {
+      ziel.auch = [...new Set([...(ziel.auch ?? []), g.text])];
+      ngOffen = null;
+      speichern(); neuZeichnen();
+    };
+
+    const zeile = (g) => {
+      const imEntwurf = wirdGefunden(d, g.text);
+      const kopfzeile = h('div', { class: 'ng-kopf' },
+        h('span', { class: 'ng-anzahl', 'aria-label': `${g.anzahl}-mal gesucht` }, `${g.anzahl}×`),
+        h('span', { class: 'ng-text' }, `„${g.text}“`,
+          h('small', {}, [g.art === 'marke' ? 'bei den Marken gesucht' : 'in der Suche', `zuletzt ${datum(g.zuletzt)}`].join(' · '))));
+      const varianten = g.varianten.length > 1 && h('p', { class: 'ng-varianten' }, 'Auch so geschrieben: ',
+        g.varianten.slice(1, 6).map((v) => `„${v.text}“ (${v.anzahl}×)`).join(', '));
+      if (imEntwurf) {
+        return h('li', { class: 'ng-eintrag ng-erledigt' }, kopfzeile, varianten,
+          h('p', { class: 'ng-hinweis' }, '✓ In deinem Entwurf schon aufgenommen. Nach dem Speichern verschwindet der Begriff von selbst aus dieser Liste.'));
+      }
+      const offenHier = ngOffen === g.schluessel[0];
+      const knopf = (text, onclick, klasse = 'knopf-leise') => h('button', { type: 'button', class: `knopf ${klasse}`, onclick }, text);
+      const vorschlag = offenHier && (() => {
+        const v = vorschlaege(d, g.text, 4);
+        const optionen = [...d.marken.map((m) => ({ wert: `${m.name} (Marke)`, x: m })), ...d.teile.map((t) => ({ wert: `${t.name} (Kleidungsstück)`, x: t }))];
+        const feld = h('input', { type: 'text', list: 'ng-ziele', placeholder: 'Marke oder Kleidungsstück', autocomplete: 'off', 'aria-label': 'Gehört zu' });
+        return h('div', { class: 'ng-zuordnen' },
+          h('p', {}, `„${g.text}“ ist ein anderer Name für …`),
+          v.length > 0 && h('div', { class: 'ng-vorschlaege' }, v.map((x) => knopf(`${x.x.name} (${x.art === 'marke' ? 'Marke' : 'Kleidungsstück'})`, () => alsName(x.x, g)))),
+          h('form', { class: 'pflege-neu-felder', onsubmit: (e) => {
+            e.preventDefault();
+            const o = optionen.find((x) => x.wert === feld.value.trim()) ?? optionen.find((x) => x.x.name.toLowerCase() === feld.value.trim().toLowerCase());
+            feld.classList.toggle('ungueltig', !o);
+            if (o) alsName(o.x, g);
+          } },
+          h('label', { class: 'pflege-feld breit' }, h('span', {}, 'Oder selbst wählen'), feld),
+          h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Zuordnen')),
+          h('datalist', { id: 'ng-ziele' }, optionen.map((o) => h('option', { value: o.wert }))),
+          h('p', { class: 'leise' }, 'Danach findet die Suche den Begriff, ohne dass ein neuer Eintrag nötig ist. Das gilt nach dem Speichern der Preisliste.'));
+      })();
+      return h('li', { class: 'ng-eintrag' }, kopfzeile, varianten,
+        h('div', { class: 'ng-knoepfe' },
+          ngIgnorierte
+            ? knopf('Wieder anzeigen', (e) => aktion('zurueck', g, e.currentTarget))
+            : [
+              g.art === 'marke' ? knopf('Als Marke aufnehmen', () => aufnehmen('marke', g), 'knopf-haupt') : knopf('Als Kleidungsstück aufnehmen', () => aufnehmen('teil', g), 'knopf-haupt'),
+              g.art === 'marke' ? knopf('Als Kleidungsstück aufnehmen', () => aufnehmen('teil', g)) : knopf('Als Marke aufnehmen', () => aufnehmen('marke', g)),
+              knopf(offenHier ? 'Zuordnen schließen' : 'Anderer Name für …', () => { ngOffen = offenHier ? null : g.schluessel[0]; neuZeichnen(); }),
+              knopf('Ignorieren', (e) => aktion('ignorieren', g, e.currentTarget)),
+            ]),
+        vorschlag);
+    };
+
+    const segment = (wert, aktuell, text, setze) => h('button', { type: 'button', class: `segment-knopf${aktuell === wert ? ' aktiv' : ''}`, 'aria-pressed': String(aktuell === wert), onclick: () => { setze(wert); neuZeichnen(); } }, text);
+    const passwortFeld = quelle === 'server' && h('label', { class: 'pflege-feld ng-passwort' }, h('span', {}, 'Admin-Passwort (für Ignorieren und Aufräumen)'),
+      h('input', { type: 'password', id: 'ng-passwort', value: ngPasswort, autocomplete: 'current-password',
+        onchange: (e) => { ngPasswort = e.target.value; neuZeichnen(); } }));
+    leere(box,
+      h('p', { class: 'ng-quelle' }, quelle === 'server'
+        ? 'Die Liste kommt vom Webspace und enthält die Suchen aller Geräte und Filialen.'
+        : 'Die Liste enthält nur die Suchen auf diesem Gerät. Nach dem Umzug auf den Webspace sammelt sie die Suchen aller Geräte und Filialen.'),
+      passwortFeld,
+      h('div', { class: 'ng-filter' },
+        h('div', { class: 'segmente', role: 'group', 'aria-label': 'Sortieren' },
+          segment('anzahl', ngSortierung, 'Häufigste zuerst', (w) => { ngSortierung = w; }),
+          segment('datum', ngSortierung, 'Neueste zuerst', (w) => { ngSortierung = w; })),
+        h('label', { class: 'pflege-feld ng-mindestens' }, h('span', {}, 'Zeigen ab'),
+          h('select', { onchange: (e) => { ngMindestens = Number(e.target.value); neuZeichnen(); } },
+            [1, 2, 3, 5, 10].map((n) => h('option', { value: String(n), selected: ngMindestens === n }, n === 1 ? 'allen' : `${n}-mal gesucht`))))),
+      meldung,
+      sichtbar.length
+        ? h('ul', { class: 'ng-liste' }, sichtbar.map(zeile))
+        : h('p', { class: 'leise ng-leer' }, ngIgnorierte ? 'Keine ignorierten Begriffe.'
+          : alle.length ? 'Kein Begriff wurde so oft gesucht. Stell oben „Zeigen ab“ niedriger.' : 'Noch nichts: Bisher hat die Suche alles gefunden.'),
+      (zahlIgnoriert > 0 || ngIgnorierte) && h('button', { type: 'button', class: 'knopf knopf-leise ng-ignorierte', onclick: () => { ngIgnorierte = !ngIgnorierte; neuZeichnen(); } },
+        ngIgnorierte ? '‹ Zurück zur Liste' : `Ignorierte Begriffe zeigen (${zahlIgnoriert})`));
+  })().catch((e) => leere(box, h('p', { class: 'fehler-text' }, `Die Liste konnte nicht geladen werden: ${e.message}`)));
+
+  return [
+    erklaerKasten(
+      ['Nichts. Hier siehst du, wonach im Laden gesucht wurde, ', h('strong', {}, 'ohne dass die App etwas gefunden hat'), '. Daraus kannst du mit einem Tipp eine neue Marke oder ein neues Kleidungsstück machen.'],
+      ['Erst wenn du einen Begriff aufnimmst und die Preisliste speicherst. Gespeichert wird nur der Begriff, wie oft und wann er gesucht wurde. Nicht, wer gesucht hat.']),
+    hilfe('Was bedeuten die Knöpfe?',
+      h('dl', { class: 'pflege-begriffe' },
+        h('dt', {}, 'Als Marke aufnehmen'), h('dd', {}, 'Öffnet „Neue Marke“ mit dem Namen schon eingetragen. Den Aufschlag oder „A“ trägst du selbst ein.'),
+        h('dt', {}, 'Als Kleidungsstück aufnehmen'), h('dd', {}, 'Öffnet „Neues Kleidungsstück“ mit dem Namen schon eingetragen. Grundpreis und Oberkategorie trägst du selbst ein.'),
+        h('dt', {}, 'Anderer Name für …'), h('dd', {}, 'Für Tippfehler oder andere Wörter, zum Beispiel „Bolero“ für eine dünne Jacke. Die Suche findet dann den vorhandenen Eintrag.'),
+        h('dt', {}, 'Ignorieren'), h('dd', {}, 'Für Unsinn oder Dinge, die bewusst nicht in die Liste gehören. Der Begriff bleibt ausgeblendet, auch wenn er wieder gesucht wird. Unten kannst du ihn wieder anzeigen.'),
+        h('dt', {}, 'Von selbst aufräumen'), h('dd', {}, 'Findet die gespeicherte Preisliste einen Begriff, verschwindet er aus dieser Liste. Ähnliche Schreibweisen wie „Nordface“ und „Northface“ zählen zusammen.'))),
+    box,
+  ];
+}
+
+/** Nach dem Speichern auf dem Webspace: Begriffe, die die neue Liste findet, aus „Nicht gefunden“ löschen. */
+async function raeumeNichtGefundenAuf(liste, passwort) {
+  try {
+    const ng = await ladeNichtGefunden();
+    const erledigt = Object.entries(ng.eintraege).filter(([, e]) => wirdGefunden(liste, e.text)).map(([k]) => k);
+    await aendereNichtGefunden(ng.quelle, 'entfernen', erledigt, passwort);
+  } catch { /* beim nächsten Öffnen des Bereichs */ }
 }

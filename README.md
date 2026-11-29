@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v152` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v153` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -69,6 +69,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 - **Suchen** (Daumenleiste unten): fehlertolerant, ohne KI. Erkennt Kleidungsstück und Marke in einem Satz
   („Esprit Bluse“), verträgt Tippfehler (Levenshtein), ähnlichen Klang (Kölner Phonetik), Synonyme und zerlegt
   zusammengesetzte Wörter („Winterjacke“). Allgemeine Wörter („Jacke“) zeigen alle passenden Stücke mit Preis.
+- **„Nicht gefunden“-Liste** (Carsten 29.11.2026): Findet eine Suche nichts, merkt sich die App den Begriff, damit die
+  Administration sieht, welche Marken oder Kleidungsstücke im Alltag fehlen. Details in [Abschnitt 7](#7-preisliste-pflegen-und-auf-dem-webspace-speichern).
 - **Kopf**: links das freigestellte App-Zeichen, nur Kleiderpuppe und Preisschild (`icons/logo-zeichen.svg`, im Dunkelmodus
   `icons/logo-zeichen-hell.svg`; zum Testen, Carsten 29.11.2026), neben dem Schriftzug Zweimalschön.
   Auf sehr kleinen Handys (unter 380 px) mit großer Schrift und bei sehr großer Schrift unter 700 px entfällt das Zeichen,
@@ -164,7 +166,8 @@ keine Preise je Filiale. Bei Vintage kommen Marken- und Materialaufschläge ganz
   "hinweise": { "vintage": "…", "besonders": "…", "absprache": "…" },
   "bereiche": [ { "id": "teile", "name": "Kategorie A–Z" }, { "id": "vintage", … }, { "id": "textil", … } ],
   "oberkategorien": [ { "id": "jacken", "name": "Jacken & Mäntel", "teile": ["jacke-fleece", …] } ],
-  "teile":   [ { "id": "vintage-pullover-dick", "name": "Pullover dick", "bereich": "vintage", "von": 16, "ab": true, "halbeMarke": true } ],
+  "teile":   [ { "id": "vintage-pullover-dick", "name": "Pullover dick", "bereich": "vintage", "von": 16, "ab": true, "halbeMarke": true },
+               { "id": "jacke-dunn-sommer", "name": "Jacke dünn, Sommer", …, "auch": ["Bolero"] } ],   // „auch“ = andere Namen, optional
   "marken":  [ { "id": "edc-by-esprit", "name": "edc by Esprit", "aufschlag": { "von": 8 }, "auch": ["Esprit"] },
                { "id": "0039-italy", "name": "0039 ITALY", "absprache": true } ],
   "materialien": [ { "id": "seide", "name": "Seide", "aufschlag": 10 } ]
@@ -213,6 +216,7 @@ im Browser-Verlauf (`history.pushState`), damit Zurück-Wischen in der App bleib
 | `js/ordner-ansicht.js` | **Oberfläche der Preisfindung**: Laden der Preisliste mit Rückfall, Schritte, Preisleiste, Rechenweg, Suche-Blatt, KW |
 | `js/ordner-admin.js` | **Preisliste pflegen**: Bereiche, Erklärungen, Entwurf, Herunterladen, „Für alle Geräte speichern“, Sicherung wiederherstellen |
 | `js/preisliste-pruefung.js` | Prüft eine Preisliste auf Vollständigkeit (gleiche Regeln wie `speichern.php`) |
+| `js/nicht-gefunden.js` | „Nicht gefunden“-Liste: Fehlsuchen vormerken und zählen, an `nicht-gefunden.php` senden, ähnliche Schreibweisen zusammenfassen, prüfen ob die Liste einen Begriff jetzt findet |
 | `js/suche.js` | Fehlertolerante Suche (Synonyme, Kölner Phonetik, Levenshtein, Komposita), „Zuletzt“/„Häufig“ |
 | `js/ansicht.js` | Einstellungen (Darstellung, Vorlesen, Haptik, Animationen, Installieren, Hilfe) |
 | `js/saison.js` | Zeitfenster der Saison-Animationen, Ostern/Advent/Fasching automatisch berechnet |
@@ -230,11 +234,13 @@ im Browser-Verlauf (`history.pushState`), damit Zurück-Wischen in der App bleib
 | `sw.js` | Service Worker: Dateiliste, Offline-Cache, **`VERSION`** |
 | `manifest.webmanifest` | App-Name „Zweimalschön“, Icons, Farben |
 | `speichern.php` | Speichern der Preisliste auf dem Webspace (Passwort, Prüfung, Sicherung, Konfliktschutz) |
+| `nicht-gefunden.php` | „Nicht gefunden“-Liste auf dem Webspace (`data/nicht-gefunden.json`): Melden ohne Passwort, Ignorieren und Entfernen mit Admin-Passwort |
+| `data/nicht-gefunden.json` | Entsteht auf dem Webspace: Suchbegriffe ohne Treffer aller Geräte. Nicht im Repo (`.gitignore`) |
 | `zugang.beispiel.php` | Vorlage für `zugang.php` (Passwort-Hash). **`zugang.php` nie ins Repo** |
 | `.htaccess` | Sperrt `zugang*.php`, keine Verzeichnislisten |
 | `robots.txt` | Suchmaschinen aussperren |
 | `SPEICHERN-EINRICHTEN.md` | Einrichtung von `speichern.php` auf dem Webspace |
-| `tests/` | Node-Tests: `ordner.test.js`, `preisliste-pruefung.test.js`, `pricing.test.js`; Layout-Prüfung `layout-alle-geraete.cjs` |
+| `tests/` | Node-Tests: `ordner.test.js`, `preisliste-pruefung.test.js`, `pricing.test.js`, `nicht-gefunden.test.js`; Layout-Prüfung `layout-alle-geraete.cjs` |
 | `werkzeuge/ordner-icons.py` | Erzeugt die Bilder in `icons/ordner/` und prüft, dass keins doppelt ist |
 | `vorlagen/` | CSV-Vorlagen der neuen Methode |
 | `fonts/` | Fira Sans mit Lizenz |
@@ -266,7 +272,7 @@ im Browser-Verlauf (`history.pushState`), damit Zurück-Wischen in der App bleib
 ## 7. Preisliste pflegen und auf dem Webspace speichern
 
 **Pflege in der App** (`js/ordner-admin.js`, Klemmbrett „Preisliste“):
-- Bereiche: Grundpreise, Marken, Material, Oberkategorien, Regeln, Neuware & Lens. Oben steht die Formel,
+- Bereiche: Grundpreise, Marken, Material, Oberkategorien, Regeln, Neuware & Lens, Nicht gefunden. Oben steht die Formel,
   in jedem Bereich „Was du hier änderst“ und „So wirkt es auf den Preis“, dazu ?-Hilfen.
 - Eine Zeile antippen zeigt ein **Live-Rechenbeispiel** (immer mit `berechneOrdnerPreis`, also genau wie im Laden).
 - Änderungen sind ein **Entwurf auf diesem Gerät** (`zms:ordner-entwurf:<id>`), geänderte Werte zeigen „vorher …“,
@@ -284,6 +290,30 @@ im Browser-Verlauf (`history.pushState`), damit Zurück-Wischen in der App bleib
    - Nur eine Person speichert gleichzeitig (Sperrdatei `data/.speichern.lock`, `flock`).
    - Die bisherige Datei wird nach `data/sicherungen/preisliste-JJJJ-MM-TT-HHMMSS.json` kopiert, dann wird geschrieben.
    - Alle Geräte haben die neuen Preise innerhalb einer Minute.
+
+**„Nicht gefunden“-Liste** (Carsten 29.11.2026, Bereich „🔎 Nicht gefunden“ in der Pflege, `js/nicht-gefunden.js`):
+- **Sammeln**: Findet die Suche (Leiste unten) nichts, oder bei den Marken nichts, wird der Begriff erst *vorgemerkt*.
+  Gezählt wird er, wenn die Kollegin fertig ist: Suche schließen, ✕, Enter, „Ohne Marke“, ein anderer Schritt oder
+  die App geht in den Hintergrund. Halbe Wörter beim Tippen zählen so nicht. Wird „Esprit Bluse“ mit einer Marke
+  übernommen, die nicht im Ordner steht, zählt diese Marke ebenfalls. Begriffe unter 3 Zeichen oder nur aus Ziffern
+  zählen nicht, höchstens 40 Zeichen. Derselbe Begriff zählt auf einem Gerät höchstens alle 5 Minuten einmal.
+- **Datenschutz**: Gespeichert werden nur Begriff, Art (bei Marken gesucht oder allgemeine Suche), Anzahl, erstes und letztes Datum.
+  Kein Gerät, keine Person, keine Filiale.
+- **Wo**: Ohne PHP (GitHub Pages) nur auf dem Gerät (`zms:nicht-gefunden`). Antwortet `nicht-gefunden.php?status`
+  mit JSON, schickt jedes Gerät seine Begriffe dorthin (höchstens 20 je Anfrage, offline wird später nachgeschickt),
+  und die Pflege zeigt die Liste aller Geräte und Filialen aus `data/nicht-gefunden.json` (höchstens 1000 Einträge).
+- **Ansicht**: Sortierung „Häufigste zuerst“ oder „Neueste zuerst“, Filter „Zeigen ab 2/3/5/10-mal gesucht“.
+  Ähnliche Schreibweisen („Nordface“/„Northface“) werden zusammengezählt (`gruppiere()`, Tippfehler-Abstand und Kölner Phonetik).
+- **Knöpfe je Begriff**: „Als Marke aufnehmen“ bzw. „Als Kleidungsstück aufnehmen“ öffnet das Formular „Neue Marke“
+  bzw. „Neues Kleidungsstück“ mit dem Namen schon eingetragen (Preis trägt die Administration ein). „Anderer Name für …“
+  trägt den Begriff bei einer vorhandenen Marke oder einem Kleidungsstück unter `auch` ein (mit Vorschlägen).
+  „Ignorieren“ blendet ihn dauerhaft aus, unten „Ignorierte Begriffe zeigen“ und „Wieder anzeigen“.
+- **Von selbst aufräumen**: Findet die gültige Preisliste einen Begriff (`wirdGefunden()`, gleiche Schwellen wie die Suche),
+  wird er entfernt: auf dem Gerät beim Öffnen des Bereichs, auf dem Webspace direkt nach „Für alle Geräte speichern“
+  (mit demselben Admin-Passwort) und beim Öffnen, sobald das Admin-Passwort oben eingetragen ist. Begriffe, die erst der
+  Entwurf findet, stehen grün als „im Entwurf schon aufgenommen“ da.
+- Ignorieren und Entfernen auf dem Webspace brauchen das Admin-Passwort aus `zugang.php`; Melden nicht
+  (die App ist durch das Team-Passwort geschützt).
 
 **Sicherungen**: „Sicherung herunterladen“ (wöchentlich aufs Vereinslaufwerk) und
 „Preisliste aus Sicherung wiederherstellen …“ (Datei wählen, Prüfung, Rückfrage mit Unterschieden und Haken
@@ -341,6 +371,7 @@ Alle Einstellungen gelten **pro Gerät** und werden sofort gespeichert (`localSt
 | `zms:preisliste-gut` | Letzte geprüfte Preisliste mit Zeit und Prüfsumme (Rückfall bei kaputter Datei) |
 | `zms:ordner-entwurf:<id>`, `zms:ordner-entwurf-basis:<id>` | Entwurf der Preisliste-Pflege und die Fassung, auf der er beruht |
 | `zms:nutzung` | Was zuletzt gewählt wurde („Zuletzt“, „Häufig“) |
+| `zms:nicht-gefunden` | Suchbegriffe ohne Treffer auf diesem Gerät (`eintraege`, `ignoriert`, `ungesendet` = noch nicht an den Webspace geschickt) |
 | `zms:einfuehrung` (+ Cookie `zms_einfuehrung`) | Einführung gesehen |
 | `zms:install-hinweis` (+ Cookie `zms_install`), `zms:installierbar` | Installationshinweis weggeklickt |
 | `zms:gruss-tag` | Tag der letzten Begrüßung |
@@ -457,5 +488,6 @@ Nicht gefundene Wörter aus Praxistests dort ergänzen.
 - **Test auf echten Geräten** (iPhone und Android, auch hinter Basic Auth) und ein kleiner Praxistest in einer Filiale.
 - Auf dem Webspace sinnvoll: Sperre nach mehreren falschen Passwörtern, HTTPS-Umleitung und HSTS, Netz-Timeout im Service Worker.
 - Einige App-Texte in der Preisliste-Pflege nennen noch GitHub bzw. Claude als Weg; nach dem Umzug anpassen.
+- „Nicht gefunden“-Liste auf dem Webspace testen: `data/` muss für PHP beschreibbar sein (wie bei `speichern.php`).
 - Annahmen aus der Ordner-Übernahme, die eine Filiale bestätigen sollte: Columbia (5 €), „Wolfskin“ mit A und
   „Jack Wolfskin“ mit 18 €, „Kleid (Strick/Jersey)“ als Strick.

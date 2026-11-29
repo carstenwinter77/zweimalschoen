@@ -50,6 +50,8 @@ function pruefePreisliste($x, int $max = 8): array
             $bis = $t['bis'] ?? null;
             if ($bis !== null && (!$zahl($bis) || ($zahl($von) && $bis < $von))) $melde("$wer: Der „bis“-Preis muss eine Zahl und mindestens so hoch wie der Grundpreis sein.");
             if (!$text($t['bereich'] ?? null)) $melde("$wer hat keinen Bereich (Kategorie A–Z, Vintage oder Textil).");
+            $auch = $t['auch'] ?? null;
+            if ($auch !== null && !($liste($auch) && count(array_filter($auch, 'is_string')) === count($auch))) $melde("$wer: Die anderen Namen sind ungültig.");
         }
     }
 

@@ -29,6 +29,7 @@ export function pruefePreisliste(x, max = 8) {
       if (!istZahl(t.von) || t.von < 0) melde(`${wer} hat keinen gültigen Grundpreis.`);
       if (!leer(t.bis) && (!istZahl(t.bis) || (istZahl(t.von) && t.bis < t.von))) melde(`${wer}: Der „bis“-Preis muss eine Zahl und mindestens so hoch wie der Grundpreis sein.`);
       if (!istText(t.bereich)) melde(`${wer} hat keinen Bereich (Kategorie A–Z, Vintage oder Textil).`);
+      if (!leer(t.auch) && !(Array.isArray(t.auch) && t.auch.every((n) => typeof n === 'string'))) melde(`${wer}: Die anderen Namen sind ungültig.`);
     });
   }
 

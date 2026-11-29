@@ -3,6 +3,7 @@
 import { h, leere } from './dom.js';
 import { anteilText, berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.js';
 import { einfach, erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
+import { festhalten, melde as meldeNichtGefunden, verwerfen, vormerken } from './nicht-gefunden.js';
 import { buchstabe } from './pricing.js';
 import { haeufigAn, oberkategorienAn, vorlesenAn } from './ansicht.js';
 import { istGueltigePreisliste, pruefePreisliste } from './preisliste-pruefung.js';
@@ -244,6 +245,7 @@ function schritte() {
 
 const REIHE = ['teil', 'marke', 'material', 'ergebnis'];
 function gehe(id) {
+  festhalten(); // eine Suche ohne Treffer zählt, sobald man weitergeht (Liste „Nicht gefunden“)
   const richtung = REIHE.indexOf(id) < REIHE.indexOf(s.schritt) ? 'zurueck' : 'vor';
   s.schritt = id;
   if (id === 'marke') { markenSuche = ''; }
@@ -488,6 +490,10 @@ function uebernimm({ teil, marke, fremdeMarke }) {
     Object.assign(s, { teil, gefeiert: null, materialien: {}, materialGesetzt: false });
   }
   if (marke || fremdeMarke) { s.marke = marke ?? null; s.markeGesetzt = true; }
+  // „Esprit Bluse“ mit einer Marke, die nicht im Ordner steht: für die Liste „Nicht gefunden“ merken.
+  if (typeof fremdeMarke === 'string' && !daten.marken.some((m) => einfach(m.name).split(/[ /-]+/).includes(einfach(fremdeMarke)))) {
+    meldeNichtGefunden(fremdeMarke, 'marke');
+  }
   document.querySelector('.such-blatt')?.close();
   u.sprich([teil?.name, marke?.name].filter(Boolean).join(', '));
   gehe(!s.teil ? 'teil' : !s.markeGesetzt ? 'marke' : s.materialGesetzt ? 'ergebnis' : 'material');
@@ -501,7 +507,12 @@ function oeffneSuche() {
     type: 'search', class: 'suchfeld', placeholder: 'Suche, z. B. Bluse Zara', 'aria-label': 'Kleidungsstück oder Marke suchen',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterkeyhint: 'search',
     oninput: () => { alternativen = []; zeichne(); },
-    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ergebnis.querySelector('.such-erkannt button, .kachel')?.click(); } },
+    onkeydown: (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const erster = ergebnis.querySelector('.such-erkannt button, .kachel');
+      if (erster) erster.click(); else festhalten();
+    },
   });
   const preisVon = (teil, marke) => { const r = berechneOrdnerPreis(daten, { teil, marke, materialien: {} }); return spanne(r.von, r.bis, r.ab); };
 
@@ -514,6 +525,7 @@ function oeffneSuche() {
   function zeichne() {
     const text = feld.value.trim();
     if (!text) {
+      verwerfen();
       const z = zuletzt(daten, 4);
       const ht = haeufigAn() ? haeufig(daten.teile, 'teile', 6) : [];
       const hm = haeufigAn() ? haeufig(daten.marken, 'marken', 6) : [];
@@ -539,6 +551,8 @@ function oeffneSuche() {
         ? `„${e.fremdeMarke}“ steht so nicht im Ordner. Meinst du „${aehnlicheMarke(e.fremdeMarke).name}“? Unten bei Marken antippen.`
         : `„${e.fremdeMarke}“ steht nicht im Ordner: ohne Markenaufschlag`)
         : 'Marke wählst du als Nächstes');
+    // Nichts gefunden: vormerken, gezählt wird erst beim Schließen, ✕, Enter oder Weitergehen.
+    if (!erkannt && !teile.length && !marken.length) vormerken(text, 'unbekannt'); else verwerfen();
     const auswahlIds = new Set(erkannt?.mehrdeutig ? erkannt.auswahl.map((t) => t.id) : []);
     leere(ergebnis,
       // Allgemeines Wort wie „Jacke“: Marke ist klar, das genaue Kleidungsstück wählt man selbst.
@@ -571,8 +585,9 @@ function oeffneSuche() {
   leere(d,
     h('div', { class: 'blatt-kopf' }, h('span', { class: 'blatt-griff', 'aria-hidden': 'true' }), h('h2', {}, 'Suchen'),
       h('button', { type: 'button', class: 'loeschen', 'aria-label': 'Schließen', onclick: () => d.close() }, '✕')),
-    h('div', { class: 'such-zeile-oben' }, mitX(feld, () => { alternativen = []; zeichne(); feld.focus(); })),
+    h('div', { class: 'such-zeile-oben' }, mitX(feld, () => { festhalten(); alternativen = []; zeichne(); feld.focus(); })),
     h('div', { class: 'blatt-inhalt' }, ergebnis));
+  d.addEventListener('close', festhalten, { once: true });
   zeichne();
   d.showModal();
   feld.focus();
@@ -730,6 +745,7 @@ function renderMarke(schritt) {
   const zeichne = () => {
     if (markenSuche) {
       const treffer = trefferListe(daten.marken, [markenSuche], 0.62, 0.2).map((x) => x.x).slice(0, 40);
+      if (treffer.length) verwerfen(); else vormerken(markenSuche, 'marke');
       leere(ergebnisse,
         h('h3', { class: 'zwischentitel' }, `Treffer für „${markenSuche}“`, treffer.length > 0 && h('span', { class: 'anzahl' }, ` (${treffer.length})`)),
         treffer.length
@@ -738,6 +754,7 @@ function renderMarke(schritt) {
         h('div', { class: 'marken-schnell marken-schnell-unten' }, schnell()));
       return;
     }
+    verwerfen();
     const oft = haeufigAn() ? haeufig(daten.marken, 'marken', 6) : [];
     leere(ergebnisse,
       oft.length > 0 && h('section', { class: 'ordner-gruppe', 'aria-label': 'Häufig bei dir' },
@@ -759,6 +776,7 @@ function renderMarke(schritt) {
       if (e.key !== 'Enter') return;
       const t = trefferListe(daten.marken, [markenSuche], 0.62, 0.2);
       if (t.length === 1 || (t[0] && t[0].wert >= 0.95 && (t[1]?.wert ?? 0) < 0.9)) waehle(t[0].x);
+      if (!t.length) festhalten();
       e.target.blur();
     },
   });
@@ -776,7 +794,7 @@ function renderMarke(schritt) {
     if (offen) suche.focus(); else lupe.focus({ preventScroll: true });
   };
   lupe.addEventListener('click', () => auf(true));
-  zu.addEventListener('click', () => { suche.value = ''; markenSuche = ''; zeichne(); auf(false); });
+  zu.addEventListener('click', () => { festhalten(); suche.value = ''; markenSuche = ''; zeichne(); auf(false); });
   auf(Boolean(markenSuche));
   // Lupe immer quadratisch und genau so hoch wie „Ohne Marke“/„Google Lens“, damit alle drei auf einer Linie stehen.
   if ('ResizeObserver' in window) {
