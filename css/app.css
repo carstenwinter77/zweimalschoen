@@ -990,3 +990,19 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 .such-protokoll pre { margin: 4px 0; padding: 6px 8px; max-height: 11em; overflow: auto; white-space: pre-wrap; word-break: break-word;
   background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 8px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: var(--text); }
 /* Nach dem Neuladen fürs Mikrofon: Knopf deutlich zum Antippen anbieten */
+
+/* Schritt „Welches Kleidungsstück?“: größere Schrift und Bilder (Carsten 29.11.) */
+.ordner-teile .kacheln-kompakt { --kachel-hoehe: 92px; }
+.ordner-teile .kacheln-kompakt .kachel { gap: 4px; }
+.ordner-teile .kachel-titel { font-size: 19px; line-height: 1.2; }
+.ordner-teile .kachel-unter { font-size: 16px; }
+.ordner-teile .kachel-bild { width: 1.9em; height: 1.9em; }
+.ordner-ober .kachel-titel { font-size: 20px; }
+.ordner-ober .kachel-bild { width: 2.5em; height: 2.5em; }
+.ordner-schnell .kachel-titel, .ordner-alle .kachel-titel { font-size: 18px; }
+.ordner-schnell .kachel-icon { font-size: 40px; }
+@media (max-width: 380px) {
+  .ordner-teile .kachel-titel { font-size: 17.5px; }
+  .ordner-ober .kachel-titel { font-size: 18px; }
+  .ordner-schnell .kachel-titel, .ordner-alle .kachel-titel { font-size: 16.5px; }
+}
