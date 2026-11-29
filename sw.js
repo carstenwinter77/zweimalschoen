@@ -1,6 +1,6 @@
 // Service Worker: macht den Preisfinder offline nutzbar.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'v127';
+const VERSION = 'v128';
 const CACHE = `preisfinder-${VERSION}`;
 const DATEIEN = [
   './',
@@ -22,6 +22,7 @@ const DATEIEN = [
   'js/einfuehrung.js',
   'js/installieren.js',
   'js/passend.js',
+  'js/preisliste-pruefung.js',
   'data/filialen.json',
   'data/filialen/hildesheim.json',
   'data/preisliste.json',
@@ -238,9 +239,25 @@ const DATEIEN = [
   'icons/apple-touch-icon.png',
 ];
 
+// Dateien der ausgeblendeten neuen Methode sind kein Muss: Fehlen sie auf dem Server, wird die App trotzdem installiert.
+const NUR_NEUE_METHODE = (pfad) => pfad.startsWith('data/filialen') || pfad.startsWith('icons/arten/') || pfad.startsWith('icons/schuhe/')
+  || pfad === 'icons/rock.svg' || pfad === 'icons/mantel.svg';
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE)
+    .then((c) => Promise.all([
+      c.addAll(DATEIEN.filter((f) => !NUR_NEUE_METHODE(f))),
+      ...DATEIEN.filter(NUR_NEUE_METHODE).map((f) => c.add(f).catch(() => {})),
+    ]))
+    .then(() => self.skipWaiting()));
 });
+
+// Eine JSON-Datei nur in den Offline-Speicher legen, wenn sie sich lesen lässt.
+// So überschreibt eine kaputte Preisliste nie die letzte funktionierende Fassung.
+async function lesbar(req, res) {
+  if (!new URL(req.url).pathname.endsWith('.json')) return true;
+  try { await res.clone().json(); return true; } catch { return false; }
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -261,7 +278,10 @@ self.addEventListener('fetch', (event) => {
   if (istDaten) {
     event.respondWith(
       fetch(req)
-        .then((res) => { if (res.ok) { const kopie = res.clone(); caches.open(CACHE).then((c) => c.put(req, kopie)); } return res; })
+        .then(async (res) => {
+          if (res.ok && await lesbar(req, res)) { const kopie = res.clone(); caches.open(CACHE).then((c) => c.put(req, kopie)); }
+          return res;
+        })
         .catch(() => caches.match(req)),
     );
     return;

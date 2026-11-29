@@ -5,7 +5,8 @@
 // Jeder Bereich erklärt sich selbst (Carsten 29.11.2026): oben „Was du hier änderst“ und „So wirkt es auf den Preis“,
 // beim Antippen einer Zeile ein Rechenbeispiel, das sich beim Tippen sofort mitändert, und „?“-Hilfen.
 // Gerechnet wird immer mit berechneOrdnerPreis, also genau wie im Laden.
-import { PREISLISTE, PREISLISTE_DATEI } from './ordner-ansicht.js';
+import { PREISLISTE, PREISLISTE_DATEI, ordnerDaten, ordnerVersion, ordnerWarnung } from './ordner-ansicht.js';
+import { pruefePreisliste } from './preisliste-pruefung.js';
 import { h, leere } from './dom.js';
 import { slug, zahl } from './csv.js';
 import { buchstabe } from './pricing.js';
@@ -27,14 +28,32 @@ let statusBox = null;
 let sicherungBox = null;
 
 const key = (id) => `zms:ordner-entwurf:${id}`;
+// Auf welcher Fassung der Preisliste der Entwurf beruht (Prüfsumme der Datei, wie speichern.php sie berechnet).
+// Ein Entwurf ist eine vollständige Kopie der Liste. Hat inzwischen jemand anderes gespeichert, darf er die
+// neuere Liste nicht still überschreiben (Prüfbericht 29.11.2026, Punkt 3).
+const basisKey = (id) => `zms:ordner-entwurf-basis:${id}`;
+let basis = null;
 function ladeEntwurf(id) {
   try { return JSON.parse(localStorage.getItem(key(id)) ?? 'null'); } catch { return null; }
 }
+function ladeBasis(id) {
+  try { return localStorage.getItem(basisKey(id)); } catch { return null; }
+}
 function sichere(id, daten) {
   try {
-    if (daten) localStorage.setItem(key(id), JSON.stringify(daten));
-    else localStorage.removeItem(key(id));
+    if (daten) {
+      localStorage.setItem(key(id), JSON.stringify(daten));
+      if (basis) localStorage.setItem(basisKey(id), basis); else localStorage.removeItem(basisKey(id));
+    } else {
+      localStorage.removeItem(key(id));
+      localStorage.removeItem(basisKey(id));
+    }
   } catch { /* Speicher voll oder gesperrt */ }
+}
+/** Der Entwurf beruht auf einer älteren Fassung als der, die gerade gilt. */
+function entwurfVeraltet() {
+  const jetzt = ordnerVersion();
+  return geaendert && !!basis && !!jetzt && basis !== jetzt;
 }
 
 const komma = (z) => (z == null ? '' : String(z).replace('.', ','));
@@ -232,12 +251,14 @@ async function speichereAufServer(passwort, meldung, knopf) {
   try {
     const res = await fetch(SPEICHERN, {
       method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ passwort, version: server.version, preisliste: d }),
+      // Gesendet wird die Fassung, auf der der Entwurf beruht. Ist die Datei auf dem Server kaputt,
+      // ist Reparieren erlaubt: Dann zählt die Fassung, die der Server gerade meldet.
+      body: JSON.stringify({ passwort, version: (!ordnerWarnung() && basis) || server.version, preisliste: d }),
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.ok) throw new Error(j.fehler ?? `Fehler ${res.status}`);
     server.version = j.version;
-    sichere(fid, null); geaendert = false; entwurf = null;
+    sichere(fid, null); geaendert = false; entwurf = null; basis = null;
     meldung.className = 'pflege-server-meldung ok';
     meldung.textContent = `Gespeichert. Die bisherige Liste liegt als Sicherung „${j.sicherung}“ auf dem Webspace. Alle Geräte laden die neuen Preise innerhalb einer Minute. Die Seite lädt gleich neu.`;
     setTimeout(() => location.reload(), 3000);
@@ -292,30 +313,46 @@ function zeigeStatusInhalt() {
       setTimeout(() => { if (knopf.isConnected) { delete knopf.dataset.bestaetigen; knopf.textContent = 'Änderungen verwerfen'; } }, 5000);
       return;
     }
-    sichere(fid, null); entwurf = null; geaendert = false; neuZeichnenJetzt();
+    sichere(fid, null); entwurf = null; basis = null; geaendert = false; neuZeichnenJetzt();
   } }, 'Änderungen verwerfen');
+  const probleme = pruefePreisliste(d);
+  const veraltet = entwurfVeraltet();
+  const sperre = probleme.length > 0 || (server && veraltet);
+  const problemBox = probleme.length > 0 && h('div', { class: 'pflege-sicherung-fehler', role: 'alert' },
+    h('p', {}, h('strong', {}, 'So kann die Preisliste nicht gespeichert werden. '), 'Bitte zuerst diese Stellen korrigieren:'),
+    h('ul', {}, probleme.map((t) => h('li', {}, t))));
+  const veraltetBox = veraltet && h('div', { class: 'pflege-sicherung-fehler', role: 'alert' },
+    h('p', {}, h('strong', {}, 'Achtung: Inzwischen hat jemand die Preisliste geändert. '),
+      'Dein Entwurf beruht auf einer älteren Fassung. Würdest du ihn speichern, wären die neueren Änderungen wieder weg.',
+      server ? ' Deshalb ist Speichern gesperrt.' : ''),
+    h('ol', {},
+      h('li', {}, `„${DOWNLOAD_KNOPF}“ tippen, damit deine Änderungen nicht verloren gehen.`),
+      h('li', {}, '„Änderungen verwerfen“ tippen. Dann siehst du die neue, gültige Liste.'),
+      h('li', {}, 'Deine Änderungen dort noch einmal machen. Die heruntergeladene Datei hilft beim Nachsehen.')),
+    h('p', { class: 'leise' }, 'Unter „Änderungen ansehen“ stehen jetzt auch die Änderungen der anderen Person, weil dein Entwurf sie noch nicht kennt.'));
   let hauptteil;
   if (server) {
     const pw = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Passwort' });
     const meldung = h('p', { class: 'pflege-server-meldung', role: 'status', 'aria-live': 'polite' });
-    const knopf = h('button', { type: 'submit', class: 'knopf knopf-haupt' }, SERVER_KNOPF);
+    const knopf = h('button', { type: 'submit', class: 'knopf knopf-haupt', disabled: sperre }, SERVER_KNOPF);
     hauptteil = [h('form', { class: 'pflege-server', onsubmit: (e) => {
       e.preventDefault();
+      if (sperre) return;
       if (!pw.value) { pw.classList.add('ungueltig'); pw.focus(); return; }
       speichereAufServer(pw.value, meldung, knopf);
     } },
     h('div', { class: 'pflege-neu-felder' }, h('label', { class: 'pflege-feld' }, h('span', {}, 'Passwort zum Speichern'), pw), knopf),
     meldung),
-    h('div', { class: 'aktionen' }, verwerfen, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen }, DOWNLOAD_KNOPF), sicherungKnopf())];
+    h('div', { class: 'aktionen' }, verwerfen, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen, disabled: probleme.length > 0 }, DOWNLOAD_KNOPF), sicherungKnopf())];
   } else {
-    hauptteil = h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen }, DOWNLOAD_KNOPF), verwerfen, sicherungKnopf());
+    hauptteil = h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen, disabled: probleme.length > 0 }, DOWNLOAD_KNOPF), verwerfen, sicherungKnopf());
   }
   leere(statusBox, h('div', { class: 'hinweisband entwurf-hinweis', role: 'status' },
     h('p', {}, h('strong', {}, `Entwurf mit ${liste.length === 1 ? 'einer Änderung' : `${liste.length} Änderungen`}, nur auf diesem Gerät. `),
       server ? 'Im Laden gelten weiter die bisherigen Preise, bis du für alle Geräte speicherst.' : 'Im Laden gelten weiter die bisherigen Preise, bis die Datei ersetzt ist.'),
     h('details', { class: 'pflege-liste-aenderungen' }, h('summary', {}, 'Änderungen ansehen'),
       h('ul', {}, liste.slice(0, 60).map((t) => h('li', {}, t)), liste.length > 60 && h('li', {}, `… und ${liste.length - 60} weitere`))),
-    schritte, hauptteil));
+    schritte, problemBox, veraltetBox, hauptteil));
 }
 
 let neuZeichnenJetzt = () => {};
@@ -367,18 +404,14 @@ function sicherungKnopf() {
   } }, 'Preisliste aus Sicherung wiederherstellen …');
 }
 
-function istPreisliste(x) {
-  return x && typeof x === 'object' && Array.isArray(x.teile) && x.teile.length > 0 && Array.isArray(x.marken)
-    && Array.isArray(x.materialien) && x.regeln && typeof x.regeln === 'object' && Array.isArray(x.bereiche)
-    && x.teile.every((t) => t && typeof t.name === 'string' && Number.isFinite(t.von));
-}
-
 async function pruefeSicherung(datei) {
   let neu = null;
   try { neu = JSON.parse(await datei.text()); } catch { neu = null; }
-  if (!istPreisliste(neu)) {
+  const probleme = pruefePreisliste(neu);
+  if (probleme.length) {
     leere(sicherungBox, h('div', { class: 'pflege-sicherung-fehler', role: 'alert' },
-      h('p', {}, h('strong', {}, 'Diese Datei ist keine Preisliste. '), `„${datei.name}“ wurde nicht verwendet, es hat sich nichts geändert.`),
+      h('p', {}, h('strong', {}, 'Diese Datei ist keine vollständige Preisliste. '), `„${datei.name}“ wurde nicht verwendet, es hat sich nichts geändert.`),
+      neu && typeof neu === 'object' && h('ul', {}, probleme.map((t) => h('li', {}, t))),
       h('p', { class: 'leise' }, `Eine Sicherung ist eine Datei wie „${PREISLISTE_DATEI}“, die vorher hier mit „Sicherung herunterladen“ oder „${DOWNLOAD_KNOPF}“ gespeichert wurde.`),
       h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => leere(sicherungBox) }, 'Schließen'))));
     sicherungBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -392,7 +425,8 @@ async function pruefeSicherung(datei) {
   const eigenerEntwurf = geaendert;
   const verstanden = h('input', { type: 'checkbox', onchange: () => { ersetzen.disabled = !verstanden.checked; } });
   const ersetzen = h('button', { type: 'button', class: 'knopf knopf-gefahr', disabled: true, onclick: () => {
-    entwurf = neu; geaendert = true;
+    // Bewusstes Ersetzen der gültigen Liste: Der Entwurf beruht auf der Fassung, die gerade gilt.
+    entwurf = neu; geaendert = true; basis = ordnerVersion();
     sichere(fid, neu);
     leere(sicherungBox);
     neuZeichnenJetzt();
@@ -433,7 +467,9 @@ const TABS = [
  * umgebung: { filialeId, filialeName, daten (gültige Ordnerdaten), schliessen }
  */
 export function zeigeOrdnerAdmin(app, umgebung) {
-  const { filialeId, daten, schliessen } = umgebung;
+  const { filialeId, schliessen } = umgebung;
+  // Immer die zuletzt geladene Liste nehmen (sie kann sich seit dem Öffnen geändert haben).
+  const daten = ordnerDaten() ?? umgebung.daten;
   pruefeServer();
   const neuZeichnen = () => zeigeOrdnerAdmin(app, umgebung);
   neuZeichnenJetzt = neuZeichnen;
@@ -445,6 +481,8 @@ export function zeigeOrdnerAdmin(app, umgebung) {
     const gespeichert = ladeEntwurf(filialeId);
     geaendert = !!gespeichert;
     entwurf = gespeichert ?? structuredClone(daten);
+    // Ältere Entwürfe ohne gemerkte Fassung gelten als Entwurf der aktuellen Liste.
+    basis = gespeichert ? (ladeBasis(filialeId) ?? ordnerVersion()) : ordnerVersion();
   }
   if (!TABS.some((t) => t.id === tab)) tab = 'grund';
   d = entwurf; orig = daten; fid = filialeId; offen = null;

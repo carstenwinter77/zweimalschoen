@@ -5,6 +5,7 @@ import { anteilText, berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.
 import { einfach, erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
 import { buchstabe } from './pricing.js';
 import { haeufigAn, oberkategorienAn, vorlesenAn } from './ansicht.js';
+import { istGueltigePreisliste, pruefePreisliste } from './preisliste-pruefung.js';
 
 let daten = null;
 let fehler = null;
@@ -26,19 +27,88 @@ let markenSuche = '';
 export const PREISLISTE = 'data/preisliste.json';
 export const PREISLISTE_DATEI = 'preisliste.json';
 
+// Die zuletzt geladene, geprüfte Preisliste bleibt auf dem Gerät. Ist die Datei auf dem Server einmal kaputt
+// (z. B. ein Tippfehler beim Bearbeiten), rechnet die App damit weiter, statt in allen Filialen stehen zu bleiben.
+const GUTE_LISTE = 'zms:preisliste-gut';
+let version = null; // SHA-256 der geladenen Datei, wie speichern.php sie berechnet (für den Schutz vor Überschreiben)
+let warnung = null; // { stand } wenn die Datei auf dem Server kaputt ist und die gespeicherte Liste gilt
+
+class KaputteListe extends Error {}
+
+function ladeGute() {
+  try {
+    const g = JSON.parse(localStorage.getItem(GUTE_LISTE) ?? 'null');
+    return g && istGueltigePreisliste(g.daten) ? g : null;
+  } catch { return null; }
+}
+function merkeGute(liste, v) {
+  try { localStorage.setItem(GUTE_LISTE, JSON.stringify({ zeit: new Date().toISOString(), version: v, daten: liste })); } catch { /* Speicher voll oder gesperrt */ }
+}
+
+async function pruefsumme(bytes) {
+  try {
+    const h = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch { return null; } // ohne https gibt es crypto.subtle nicht
+}
+
+/**
+ * Lädt data/preisliste.json. Eine kaputte oder unvollständige Datei wird nie übernommen:
+ * Dann gilt die bisherige Liste weiter (im Speicher oder zuletzt auf dem Gerät gesichert) mit einem Hinweis.
+ * Liefert true, wenn neu gezeichnet werden sollte.
+ */
 export async function ladeOrdner() {
+  const warnungVorher = !!warnung;
   try {
     const res = await fetch(PREISLISTE, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(res.status === 404 ? 'Die Preisliste (data/preisliste.json) fehlt.' : `Fehler ${res.status}`);
-    const neueDaten = await res.json();
+    if (!res.ok) throw new Error(res.status === 404 ? 'Die Preisliste (data/preisliste.json) fehlt auf dem Server.' : `Der Server antwortet mit Fehler ${res.status}.`);
+    const bytes = await res.arrayBuffer();
+    let neueDaten;
+    try { neueDaten = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new KaputteListe('Die Datei data/preisliste.json ist beschädigt und lässt sich nicht lesen.'); }
+    const probleme = pruefePreisliste(neueDaten, 1);
+    if (probleme.length) throw new KaputteListe(`Die Datei data/preisliste.json ist unvollständig: ${probleme[0]}`);
     const geaendert = JSON.stringify(neueDaten) !== JSON.stringify(daten);
+    const v = await pruefsumme(bytes);
+    if (geaendert || v !== version || !ladeGute()) merkeGute(neueDaten, v);
     daten = neueDaten;
+    version = v;
     fehler = null;
-    return geaendert;
+    warnung = null;
+    return geaendert || warnungVorher;
   } catch (e) {
-    if (!daten) fehler = e.message;
+    const kaputt = e instanceof KaputteListe;
+    if (!daten) {
+      const gut = ladeGute();
+      if (gut) { daten = gut.daten; version = gut.version ?? null; }
+    }
+    if (daten) {
+      if (kaputt) {
+        // Die Datei auf dem Server ist kaputt: Die Fassung des Servers kennt die App dann nicht.
+        if (!warnung) warnung = { stand: ladeGute()?.zeit ?? null, grund: e.message };
+        version = null;
+      }
+      fehler = null;
+      return !!warnung !== warnungVorher;
+    }
+    fehler = kaputt
+      ? `${e.message} Auf diesem Gerät gibt es noch keine ältere Preisliste. Bitte der Administration Bescheid geben.`
+      : `${e.message ?? e} Bitte prüfen, ob das Gerät mit dem Internet verbunden ist, und die App noch einmal öffnen.`;
     return false;
   }
+}
+
+/** Prüfsumme der geladenen Datei (null, wenn unbekannt oder die Datei auf dem Server kaputt ist). */
+export const ordnerVersion = () => version;
+export const ordnerWarnung = () => warnung;
+
+function warnHinweis() {
+  if (!warnung) return null;
+  const zeit = warnung.stand ? new Date(warnung.stand) : null;
+  const wann = zeit && !Number.isNaN(zeit.getTime())
+    ? ` vom ${zeit.toLocaleDateString('de-DE')}, ${zeit.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : '';
+  return h('div', { class: 'hinweisband preisliste-warnung', role: 'alert' },
+    h('p', {}, h('strong', {}, 'Die Preisliste auf dem Server ist beschädigt. '),
+      `Die App rechnet weiter mit der zuletzt geladenen Preisliste${wann}. Bitte der Administration Bescheid geben.`));
 }
 
 export const ordnerMittenDrin = () => s.schritt !== 'teil' || !!s.teil;
@@ -180,7 +250,7 @@ function naechstesTeil() {
 
 export function renderOrdner(umgebung) {
   u = umgebung;
-  if (fehler) return h('div', { class: 'fehler' }, h('h2', {}, 'Die Ordner-Preisliste konnte nicht geladen werden.'), h('p', {}, fehler));
+  if (fehler) return h('div', { class: 'fehler', role: 'alert' }, h('h2', {}, 'Die Preisliste konnte nicht geladen werden.'), h('p', {}, fehler));
   if (!daten) return h('p', { class: 'laden' }, 'Ordner-Preisliste wird geladen …');
   // Startpunkt im Verlauf festhalten, damit „Zurück“ bis hierher führt.
   if (!history.state?.ordner) { try { history.replaceState({ ordner: zustand() }, ''); } catch { /* egal */ } }
@@ -195,7 +265,7 @@ export function renderOrdner(umgebung) {
   // Der Preis rechnet ab dem Kleidungsstück immer mit: auf dem Handy unten als Leiste,
   // auf iPad und Computer rechts als Spalte. Auf der Preisseite selbst nicht doppelt.
   const mitPreis = !['ergebnis', 'neuware', 'lens'].includes(s.schritt);
-  return [h('div', { class: `ablauf ordner${mitPreis ? ' mit-preisspalte' : ''}` },
+  return [warnHinweis(), h('div', { class: `ablauf ordner${mitPreis ? ' mit-preisspalte' : ''}` },
     renderUebersicht(liste.filter((x) => x.id !== 'ergebnis'), index),
     h('section', { class: 'buehne', 'aria-live': 'polite' }, inhalt),
     mitPreis && h('aside', { class: 'preis-spalte', 'aria-label': 'Preis' }, preisSpalteInhalt())),

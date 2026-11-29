@@ -1,0 +1,3 @@
+# Der Preisfinder ist nur für das Team von Zweimalschön gedacht: Suchmaschinen bitte nichts aufnehmen.
+User-agent: *
+Disallow: /

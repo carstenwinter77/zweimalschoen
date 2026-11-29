@@ -14,6 +14,10 @@ import { ladeOrdner, ordnerDaten, ordnerMittenDrin, renderOrdner, setzeOrdnerZur
 // Carsten 28.11.2026: Die neue Methode ist ausgeblendet, aber nicht gelöscht. Wieder einschalten: NEUE_METHODE_AN = true.
 const NEUE_METHODE_AN = false;
 const METHODE_KEY = 'zms:methode';
+// Ohne neue Methode braucht die App nur data/preisliste.json. Die Dateien der neuen Methode
+// (data/filialen.json, data/filialen/…) werden dann gar nicht geladen, damit ihr Fehlen die App nicht lahmlegt.
+// Die id bleibt „hildesheim“, damit vorhandene Entwürfe der Preisliste erhalten bleiben.
+const ORDNER_GERAET = { id: 'hildesheim', name: 'Zweimalschön' };
 let methode = !NEUE_METHODE_AN ? 'ordner'
   : (() => { try { return localStorage.getItem(METHODE_KEY) === 'ordner' ? 'ordner' : 'neu'; } catch { return 'neu'; } })();
 function setzeMethode(m) {
@@ -137,7 +141,7 @@ function render() {
   if (location.hash === '#admin') {
     // Oben rechts „Preisliste“: immer die Liste der Methode, die gerade gewählt ist.
     if (methode === 'ordner') {
-      zeigeOrdnerAdmin(app, { filialeId: ctx.filiale.id, filialeName: ctx.daten.filiale?.name ?? ctx.filiale.name, daten: ordnerDaten(), schliessen: () => { location.hash = ''; } });
+      zeigeOrdnerAdmin(app, { filialeId: ctx.filiale.id, filialeName: ctx.daten?.filiale?.name ?? ctx.filiale.name, daten: ordnerDaten(), schliessen: () => { location.hash = ''; } });
     } else zeigeAdmin(app, ctx, () => { location.hash = ''; });
     return;
   }
@@ -609,6 +613,7 @@ async function pruefeNeuePreise() {
   try {
     // Ordner-Preisliste: nur neu zeichnen, wenn gerade nichts ausgewählt ist.
     if (await ladeOrdner() && methode === 'ordner' && !ordnerMittenDrin() && location.hash !== '#admin') render();
+    if (!NEUE_METHODE_AN) return;
     const neu = await ladeDaten(ctx.filiale.id);
     if (JSON.stringify(neu) === JSON.stringify(ctx.wartend ?? ctx.daten)) return;
     ctx.wartend = neu;
@@ -627,10 +632,12 @@ async function start() {
   beobachteTitel(document.getElementById('app'));
   initAnsicht(document.getElementById('ansicht-knopf'), { geaendert: () => { if (ctx.filiale) render(); } });
   try {
-    ctx.filialen = await ladeFilialen();
-    ctx.filiale = aktiveFiliale(ctx.filialen);
     raeumeAlteLokaleDatenAuf();
-    ctx.daten = await ladeDaten(ctx.filiale.id);
+    if (NEUE_METHODE_AN) {
+      ctx.filialen = await ladeFilialen();
+      ctx.filiale = aktiveFiliale(ctx.filialen);
+      ctx.daten = await ladeDaten(ctx.filiale.id);
+    } else ctx.filiale = ORDNER_GERAET;
     await ladeOrdner();
     render();
     // Hinweis „Als App auf den Home-Bildschirm“ oben, bis er weggeklickt oder die App installiert ist.

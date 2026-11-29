@@ -19,7 +19,11 @@ Die App erkennt das von selbst, sobald die folgenden Schritte erledigt sind.
 ## Was beim Speichern passiert
 
 - Das Passwort wird geprüft. Bei einem falschen Passwort wartet der Server 2 Sekunden (bremst Rateversuche).
-- Hat inzwischen jemand anderes gespeichert, lehnt der Server ab, damit nichts überschrieben wird.
+- Die Preisliste wird gründlich geprüft (jedes Kleidungsstück mit Namen und Preis, Marken, Material, Regeln).
+  Ist etwas unvollständig, wird nichts gespeichert. Dieselben Regeln prüft die App in `js/preisliste-pruefung.js`.
+- Jeder Entwurf merkt sich, auf welcher Fassung der Preisliste er beruht. Hat seitdem jemand anderes gespeichert
+  (auch per FTP), lehnt der Server ab. So überschreibt auch ein alter Entwurf keine neueren Änderungen.
+- Es speichert immer nur eine Person zur selben Zeit (Sperrdatei `data/.speichern.lock`).
 - Die bisherige Liste wird nach `data/sicherungen/preisliste-JJJJ-MM-TT-HHMMSS.json` kopiert.
 - Erst dann wird die neue `data/preisliste.json` geschrieben. Alle Geräte laden sie innerhalb einer Minute.
 
