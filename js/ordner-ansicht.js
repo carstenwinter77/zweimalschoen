@@ -172,6 +172,7 @@ function naechstesTeil() {
 }
 
 export function renderOrdner(umgebung) {
+  if (!rahmen) setTimeout(neuerRahmen, 500);
   u = umgebung;
   if (fehler) return h('div', { class: 'fehler' }, h('h2', {}, 'Die Ordner-Preisliste konnte nicht geladen werden.'), h('p', {}, fehler));
   if (!daten) return h('p', { class: 'laden' }, 'Ordner-Preisliste wird geladen …');
@@ -353,9 +354,27 @@ function protokoll(text) {
   try { sessionStorage.setItem('zms:sprech-protokoll', JSON.stringify(PROTOKOLL)); } catch { /* egal */ }
   if (protokollAnzeige) { protokollAnzeige.textContent = PROTOKOLL.slice(-14).join('\n'); protokollAnzeige.scrollTop = protokollAnzeige.scrollHeight; }
 }
+// iPhone: Safari hört je Seite nur bei der ERSTEN Erkennung (bekannter WebKit-Fehler, Carstens Protokolle 29.11.).
+// Neuladen hilft, kostet aber den Zustand. Versuch: jede Erkennung in einem frischen, unsichtbaren Rahmen
+// (eigenes Dokument), damit jede wie die erste ist. Nach jedem Gebrauch wird der Rahmen ersetzt.
+let rahmen = null; let rahmenNr = 0; let hauptBenutzt = false;
+function neuerRahmen() {
+  if (!iPhoneSafari || !Erkenner || !document.body) return;
+  const alt = rahmen;
+  const f = document.createElement('iframe');
+  f.nr = ++rahmenNr; f.bereit = false; f.benutzt = false;
+  f.src = 'sprech.html'; f.setAttribute('allow', 'microphone'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = 'Spracherkennung';
+  f.style.cssText = 'position:fixed;left:-20px;top:-20px;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  f.addEventListener('load', () => { f.bereit = true; });
+  document.body.append(f); rahmen = f;
+  if (alt) setTimeout(() => alt.remove(), 4000);
+}
 function erkenner(neu = false) {
   // Die alte bricht hoere() vorher ab (aufhoeren). Hier nichts abbrechen, das träfe sonst die neue.
-  if (!erkennerInstanz || neu) { erkennerInstanz = new Erkenner(); erkennerInstanz.nr = ++erkennerNr; }
+  const R = rahmen?.bereit && !rahmen.benutzt && (rahmen.contentWindow?.SpeechRecognition || rahmen.contentWindow?.webkitSpeechRecognition);
+  if (R && (neu || !erkennerInstanz) && hauptBenutzt) {
+    rahmen.benutzt = true; erkennerInstanz = new R(); erkennerInstanz.nr = ++erkennerNr; erkennerInstanz.rahmen = rahmen.nr;
+  } else if (!erkennerInstanz || neu) { erkennerInstanz = new Erkenner(); erkennerInstanz.nr = ++erkennerNr; hauptBenutzt = true; }
   const r = erkennerInstanz;
   r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   return r;
@@ -487,6 +506,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     // Auch eine schon beendete Erkennung noch einmal abbrechen: Auf dem iPhone bleibt nach einem normalen Ende
     // sonst etwas hängen, und der nächste Start hört nichts (im Video von Carsten: jeder zweite Versuch stumm).
     if (alt) { protokoll(`#${alt.nr} abort() beim Aufräumen`); try { alt.abort(); } catch (e) { protokoll(`#${alt.nr} abort-Fehler ${e?.name}`); } }
+    if (alt && (alt.rahmen || !rahmen || rahmen.benutzt)) neuerRahmen();
   };
   // Sprechen über das Mikrofon der iPhone-Tastatur: Feld leeren und fokussieren.
   function zurTastatur(grund) {
@@ -632,7 +652,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     };
     mitProtokoll(r);
     // Versuch: Das iPhone braucht nach einem Ende offenbar etwas Zeit. Frühestens 1,2 s nach dem letzten Ende starten.
-    const warte = letztesEnde ? Math.max(0, 1200 - (Date.now() - letztesEnde)) : 0;
+    const warte = !iPhoneSafari && letztesEnde ? Math.max(0, 1200 - (Date.now() - letztesEnde)) : 0;
     if (warte > 0) {
       protokoll(`#${r.nr} warte ${(warte / 1000).toFixed(1)} s vor dem Start`);
       status.textContent = 'Einen Moment …';
@@ -641,7 +661,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     }
     starte();
     function starte() {
-    protokoll(`#${r.nr} start()`);
+    protokoll(`#${r.nr} start()${r.rahmen ? ` im Rahmen ${r.rahmen}` : ' im Hauptfenster'}`);
     sitzungen += 1;
     r.gestartetUm = Date.now();
     try { r.start(); } catch (e) {

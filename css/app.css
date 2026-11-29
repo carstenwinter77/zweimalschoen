@@ -991,21 +991,28 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
   background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 8px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: var(--text); }
 /* Nach dem Neuladen fürs Mikrofon: Knopf deutlich zum Antippen anbieten */
 
-/* Schritt „Welches Kleidungsstück?“: größere Schrift und Bilder bei gleicher Kachelgröße (Carsten 29.11.).
-   Dafür weniger Innenabstand und engere Zeilen. */
-.ordner-teile .kacheln-kompakt .kachel { padding: 2px 3px; gap: 1px; }
-.ordner-teile .kachel-titel { font-size: 18.5px; line-height: 1.1; }
-.ordner-teile .kachel-unter { font-size: 15.5px; line-height: 1.1; }
-.ordner-teile .kachel-bild { width: 1.75em; height: 1.75em; }
-.ordner-ober .kachel { padding: 4px 4px; gap: 2px; }
-.ordner-ober .kachel-titel { font-size: 20px; line-height: 1.1; }
-.ordner-ober .kachel-bild { width: 2.45em; height: 2.45em; }
-.ordner-schnell .kachel { padding: 2px 4px; gap: 0; }
-.ordner-schnell .kachel-titel { font-size: 18px; line-height: 1.1; }
-.ordner-schnell .kachel-icon { font-size: 44px; }
-.ordner-alle .kachel-titel { font-size: 18px; line-height: 1.1; }
+/* Schritt „Welches Kleidungsstück?“: kompakte Kacheln mit großem Bild und gut lesbarer Schrift,
+   damit man wenig scrollen muss (Carsten 29.11.). */
+.ordner-ober { --kachel-hoehe: 0px; gap: 8px; }
+.ordner-ober .kachel { flex-direction: row; justify-content: flex-start; text-align: left; padding: 6px 8px 6px 6px; gap: 8px; min-height: 76px; }
+.ordner-ober .kachel-titel { font-size: 17.5px; line-height: 1.15; flex: 1; min-width: 0; }
+.ordner-teile .kachel-icon:has(.kachel-bild) { line-height: 0; }
+.ordner-teile .ordner-ober .kachel-bild { width: 58px; height: 58px; }
+@media (max-width: 440px) { .ordner-teile .ordner-ober .kachel-bild { width: 48px; height: 48px; } .ordner-ober .kachel { gap: 6px; padding-right: 4px; } }
+@media (max-width: 380px) { .ordner-teile .ordner-ober .kachel-bild { width: 36px; height: 36px; } .ordner-ober .kachel { padding-left: 4px; gap: 5px; } }
+.ordner-teile .kacheln-kompakt { --kachel-hoehe: 0px; gap: 8px; }
+.ordner-teile .kacheln-kompakt .kachel { padding: 5px 4px 6px; gap: 1px; justify-content: flex-start; }
+.ordner-teile .kachel-titel { font-size: 18px; line-height: 1.12; }
+.ordner-teile .kachel-unter { font-size: 15.5px; line-height: 1.15; }
+.ordner-teile .kachel-bild { width: 42px; height: 42px; }
+.ordner-schnell { gap: 8px; }
+.ordner-schnell .kachel { padding: 4px 6px 6px; gap: 0; }
+.ordner-schnell .kachel-titel { font-size: 17px; line-height: 1.12; }
+.ordner-schnell .kachel-icon { font-size: 36px; }
+.ordner-alle .kachel { padding: 8px 6px; }
+.ordner-alle .kachel-titel { font-size: 18px; line-height: 1.12; }
 @media (max-width: 380px) {
-  .ordner-teile .kachel-titel { font-size: 17.5px; }
-  .ordner-ober .kachel-titel { font-size: 18px; }
-  .ordner-schnell .kachel-titel, .ordner-alle .kachel-titel { font-size: 16.5px; }
+  .ordner-teile .kachel-titel { font-size: 17px; }
+  .ordner-ober .kachel-titel { font-size: 15px; }
+  .ordner-schnell .kachel-titel, .ordner-alle .kachel-titel { font-size: 16px; }
 }
