@@ -1528,8 +1528,8 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 /* Kurze Titel („Ohne Marke“, „Google Lens“) neben der Lupe: Schrift an die schmalere Reihe anpassen. */
 .marken-oben .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 43px) / 6)); }
 
-/* Warndreieck vor dem Preis bei „A“ (Carsten 29.11.2026) */
-.warn-zeichen { display: inline-block; width: .78em; height: .78em; margin-right: .18em; vertical-align: -.04em; color: #2a001c; flex: none; }
+/* Warndreieck vor dem Preis bei „A“, in Beere (Variante C, Carsten 29.11.2026) */
+.warn-zeichen { display: inline-block; width: .78em; height: .78em; margin-right: .18em; vertical-align: -.04em; color: #852767; flex: none; }
 .warn-zeichen svg { display: block; width: 100%; height: 100%; }
 .preisleiste-preis .warn-zeichen { width: .9em; height: .9em; vertical-align: -.12em; }
 .preis-offen-hinweis strong { font-weight: 700; }

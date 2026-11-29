@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v147` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v148` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -115,7 +115,7 @@ Preis im Laden = Grundpreis des Kleidungsstücks + Markenaufschlag + Materialauf
   steht `ABSPRACHE_HINWEIS` (`js/ordner-ansicht.js`), frei nach der Mappe „Bei besonderen Teilen bitte den Preis nach
   fachkundiger Beurteilung gestalten“: „Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem
   Fachwissen fest.“ Der Satz steht **fett**, und vor dem Preis (im Preisfeld und in der Preisleiste) steht ein
-  **Warndreieck mit Ausrufezeichen** (`warnZeichen()`), damit klar ist, dass das noch nicht der richtige Preis ist
+  **Warndreieck mit Ausrufezeichen** in Beere (`warnZeichen()`, Variante C von sechs Vorschlägen), damit klar ist, dass das noch nicht der richtige Preis ist
   (Carsten 29.11.2026).
 - Unbekannte Marke oder „ohne Marke“: kein Aufschlag.
 - Doppelte Marken im Ordner: der höhere Wert gilt. Steht eine Marke einmal mit A und einmal ohne, gilt A.
