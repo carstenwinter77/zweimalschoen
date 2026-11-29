@@ -1134,3 +1134,12 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 /* Rechenweg im Dunkelmodus: Marken-Blau etwas heller, damit es sich vom Hintergrund abhebt. */
 :root[data-modus='dunkel'] .posten-marke .posten-punkt, :root[data-modus='dunkel'] .balken-marke { background: #3f5196; }
 @media (prefers-color-scheme: dark) { :root:not([data-modus='hell']):not([data-modus='dunkel']):not([data-kontrast='hell']):not([data-kontrast='dunkel']) :is(.posten-marke .posten-punkt, .balken-marke) { background: #3f5196; } }
+
+/* iPhone als App auf dem Home-Bildschirm (Carsten 29.11.2026): Die Statusleiste ist durchsichtig, und iOS
+   zeichnet darunter einen weichen Unschärfe-Verlauf. Darum unter der Statusleiste ein fester Streifen in der
+   Kopffarbe, und der Kopf beginnt etwas tiefer, damit das Logo nicht im Verlauf liegt. */
+body::before {
+  content: ''; position: fixed; z-index: 50; left: 0; right: 0; top: 0;
+  height: env(safe-area-inset-top, 0px); background: var(--flaeche); pointer-events: none;
+}
+@media (display-mode: standalone) { .kopf { padding-top: 16px; } }
