@@ -1451,3 +1451,8 @@ button, .knopf, .kachel, .kachel *, .schritt-chip, .segment span { hyphens: none
 .saison-datum-label { min-width: 1.8em; }
 .saison-datum select { min-height: 40px; padding: 4px 6px; border: 1px solid var(--beere-rand); border-radius: 10px; background: var(--flaeche); color: var(--text); font: inherit; font-size: 16px; }
 .knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+
+/* Vorschau der Animation über den Einstellungen: durchsichtige Bühne im obersten Bereich. */
+dialog.saison-buehne { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+dialog.saison-buehne::backdrop { background: transparent; }
+dialog.saison-buehne .saison-regen { position: absolute; }

@@ -43,6 +43,12 @@ export function autoFenster(id, tag) {
   return null;
 }
 
+/** Die Animationen in Jahresreihenfolge (nach ihrem Standard-Beginn), für die Liste in den Einstellungen. */
+export function imJahreslauf(jahr = new Date().getFullYear()) {
+  const beginn = (z) => (z.auto ? mmtt(autoFenster(z.id, new Date(jahr, 6, 1))[0]) : z.von);
+  return [...ZEITEN].sort((a, b) => beginn(a).localeCompare(beginn(b)));
+}
+
 /** Zeitraum als 'MM-TT'-Paar: eigener Zeitraum aus den Einstellungen, sonst der feste Standard. */
 export function festerZeitraum(z, eigen) {
   const e = eigen?.[z.id];

@@ -3,7 +3,7 @@
 import { h, leere } from './dom.js';
 import { zeigeEinfuehrung } from './einfuehrung.js';
 import { alsApp, anleitungInhalt } from './installieren.js';
-import { ZEITEN, autoFenster, festerZeitraum, mmtt, saison } from './saison.js';
+import { ZEITEN, autoFenster, imJahreslauf, festerZeitraum, mmtt, saison } from './saison.js';
 
 const SCHLUESSEL = 'zms:ansicht';
 const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true, haeufig: false, saison: {} };
@@ -196,7 +196,7 @@ export function initAnsicht(knopf, { geaendert } = {}) {
     const heute = new Date();
     return [
       h('p', { class: 'erklaerung ansicht-notiz' }, 'Jede Animation erscheint nur beim ersten Öffnen des Tages und nur in ihrem Zeitraum. Überschneiden sich Zeiträume, gilt der obere Eintrag. „Weniger Bewegung“ und „Begrüßung“ (unter „Vorlesen, Haptik und Animation“) schalten alle ab.'),
-      h('ul', { class: 'saison-liste' }, ZEITEN.map((z) => {
+      h('ul', { class: 'saison-liste' }, imJahreslauf().map((z) => {
         const e = eigen[z.id] ?? {};
         const fest = festerZeitraum(z, eigen);
         const auto = !fest;
@@ -221,7 +221,7 @@ export function initAnsicht(knopf, { geaendert } = {}) {
         return h('li', { class: `saison-zeile${e.aus ? ' saison-aus' : ''}` },
           schalter(`${z.symbol} ${z.name}`, z.bild, !e.aus, (v) => { const rest = { ...saisonEigen()[z.id] }; if (v) delete rest.aus; else rest.aus = true; setzeSaison(z.id, rest); neu(); }),
           h('div', { class: 'saison-zeitraum' }, zeitraum,
-            h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: () => { dialog.close(); import('./freude.js').then((m) => m.zeigeSaison(z.id)); } }, 'Ansehen')));
+            h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: () => { import('./freude.js').then((m) => m.zeigeSaison(z.id)); } }, 'Ansehen')));
       })),
     ];
   };

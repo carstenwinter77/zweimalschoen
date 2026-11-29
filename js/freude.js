@@ -81,7 +81,7 @@ function tageszeit(stunde) {
 let aktiv = null;
 
 /** Zeigt eine kurze Nachricht oben auf dem Bildschirm. Tippen schließt sie. */
-function zeige(titel, text, art, dauer = 4200, symbol = null) {
+function zeige(titel, text, art, dauer = 4200, symbol = null, ziel = document.body) {
   aktiv?.remove();
   const konfetti = h('div', { class: 'freude-konfetti', 'aria-hidden': 'true' },
     Array.from({ length: art === 'gruss' ? 10 : 18 }, (_, i) => h('i', {
@@ -97,7 +97,7 @@ function zeige(titel, text, art, dauer = 4200, symbol = null) {
     karte.classList.add('weg');
     setTimeout(() => karte.remove(), 300);
   };
-  document.body.append(karte);
+  ziel.append(karte);
   aktiv = karte;
   setTimeout(schliesse, dauer);
 }
@@ -135,7 +135,7 @@ const BEWEGUNG = { '🦇': 'flieg', '🦋': 'flieg', '💕': 'steig', '❤️': 
 const KLASSE = { silvester: 'feuerwerk', neujahr: 'feuerwerk', winter: 'weihnachten', fruehling: 'herbst', spaetsommer: 'herbst' };
 
 /** Kurzer Regen aus Schneeflocken, Blättern, Herzen … nur zur Begrüßung. */
-function saisonRegen(art) {
+function saisonRegen(art, ziel = document.body) {
   const { zeichen, anzahl } = SAISON[art];
   const n = anzahl ?? (art === 'weihnachten' ? 26 : 14);
   const regen = h('div', { class: `saison-regen saison-${art} saison-${KLASSE[art] ?? art}`, 'aria-hidden': 'true' },
@@ -147,7 +147,7 @@ function saisonRegen(art) {
           + `--s:${(0.7 + Math.random() * 0.7).toFixed(2)};--x:${Math.round(Math.random() * 60 - 30)}px`,
       }, ['o', 'k', 'z', 'b'].includes(z) ? '' : z);
     }));
-  document.body.append(regen);
+  ziel.append(regen);
   setTimeout(() => regen.remove(), 5200);
 }
 
@@ -156,8 +156,17 @@ export function zeigeSaison(art) {
   const z = SAISON[art];
   if (!z) return;
   const [titel, text] = z.gruss?.[0] ?? [ZEITEN.find((x) => x.id === art)?.name ?? 'Hallo!', 'So sieht die Animation aus.'];
-  zeige(titel, text, 'gruss', 3600, z.symbol);
-  saisonRegen(art);
+  // Über den offenen Einstellungen abspielen (Carsten 29.11.2026): eine eigene, durchsichtige Bühne
+  // ganz oben, die Einstellungen bleiben dahinter offen. Antippen beendet die Vorschau sofort.
+  document.querySelector('dialog.saison-buehne')?.remove();
+  const buehne = h('dialog', { class: 'saison-buehne', 'aria-label': 'Vorschau der Animation' });
+  buehne.addEventListener('click', () => buehne.close());
+  buehne.addEventListener('close', () => buehne.remove());
+  document.body.append(buehne);
+  if (typeof buehne.showModal === 'function') buehne.showModal(); else buehne.setAttribute('open', '');
+  zeige(titel, text, 'gruss', 3600, z.symbol, buehne);
+  saisonRegen(art, buehne);
+  setTimeout(() => { if (buehne.isConnected) buehne.close?.(); buehne.remove(); }, 5200);
 }
 
 /** Beim ersten Start des Tages. */
