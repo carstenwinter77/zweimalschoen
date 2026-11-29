@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v154` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v155` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -79,6 +79,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 - **Symbole in Beere**: Die Kamera bei „Suche mit Google Lens“ (Welches Kleidungsstück?) und „Google Lens“ (Welche Marke?)
   sowie das Fragezeichen bei „Ohne Marke“ sind eigene SVG-Symbole in Zweimalschön-Beere statt bunter Emojis, passend zur
   Lupe (`beereSymbol()` in `js/ordner-ansicht.js`, Klasse `.symbol-beere`, Farbe `--beere`, im Dunkelmodus hell, Carsten 29.11.2026).
+  Die Symbole stehen genau in der Mitte der Kachel, mit gleichem Abstand nach oben und unten (`.kachel-icon:has(> .symbol-beere)`).
 - **Großer Preis auf Tablet und iPad**: Ist die Preiskarte auf der Preisseite mindestens 560 px breit (Tablets und iPads,
   hoch und quer), wird der Preis deutlich größer (bis 150 px) und schließt links und rechts ungefähr mit der ersten Zeile
   (Kleidungsstück · Marke) ab. CSS `@container (min-width: 560px)` setzt die Grundgrößen, `gleichBreit()` in

@@ -1573,3 +1573,5 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 .ng-zuordnen > p { margin: 0; }
 .ng-ignorierte { justify-self: start; }
 @media (max-width: 479px) { .ng-knoepfe .knopf { flex-basis: 100%; } }
+/* Symbol genau in der Mitte der Kachel: gleicher Abstand nach oben und unten (Carsten 29.11.2026) */
+.kachel-icon:has(> .symbol-beere) { display: flex; align-items: center; justify-content: center; line-height: 0; align-self: center; }
