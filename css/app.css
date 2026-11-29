@@ -1043,7 +1043,7 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 .ordner-bereiche ~ .such-mit-x .feld-leeren { width: 40px; height: 40px; }
 .ordner-alle .kachel { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 10px; min-height: 46px; padding: 4px 10px; }
 .ordner-alle .kachel-icon { font-size: 22px; line-height: 1; }
-.ordner-alle .kachel-titel { white-space: nowrap; font-size: min(17.5px, calc((100cqi - 70px) / 12.5)); }
+.ordner-alle .kachel-titel { white-space: nowrap; font-size: min(17.5px, calc((100cqi - 70px) / 15.4)); }
 .daumenleiste { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
 .daumen-knopf { min-height: 44px; gap: 1px; font-size: 12.5px; }
 .daumen-knopf svg { width: 22px; height: 22px; }

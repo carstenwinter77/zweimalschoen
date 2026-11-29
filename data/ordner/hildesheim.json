@@ -130,7 +130,7 @@
   },
   {
    "id": "anzuege",
-   "name": "Anzüge, Kostüme & Blazer",
+   "name": "Anzüge, Blazer & Kostüme",
    "teile": [
     "anzug-hosenanzug-2-teile",
     "anzug-hosenanzug-3-teile",
@@ -205,14 +205,18 @@
   },
   {
    "id": "bademode",
-   "name": "Bademode",
+   "name": "Saison & Bademode",
    "teile": [
     "badeanzug-tankini",
     "badehose",
     "bikini",
     "bikinihose-oberteil-einzeln",
     "bademantel-lang",
-    "bademantel-kurz"
+    "bademantel-kurz",
+    "dirndl-zweiteilig",
+    "dirndl-dreiteilig",
+    "lederhose-echt",
+    "lederhose-kunst"
    ]
   },
   {
@@ -2098,7 +2102,9 @@
   {
    "id": "edc-by-esprit",
    "name": "edc by Esprit",
-   "auch": ["Esprit"],
+   "auch": [
+    "Esprit"
+   ],
    "absprache": false,
    "aufschlag": {
     "von": 8.0
