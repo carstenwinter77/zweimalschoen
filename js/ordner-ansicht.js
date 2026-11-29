@@ -318,7 +318,7 @@ function aktualisierePreis() {
 }
 
 // Aus der Mappe: „Bei besonderen Teilen bitte den Preis nach fachkundiger Beurteilung gestalten.“
-export const ABSPRACHE_HINWEIS = 'Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem Fachwissen fest.';
+export const ABSPRACHE_HINWEIS = 'Besonderes Teil: Schau es dir bitte genau an und nimm dir etwas Zeit für die Preisrecherche und Absprache.';
 
 // Carsten 29.11.2026: Warndreieck vor dem Preis bei „A“, damit klar ist: Das ist noch nicht der richtige Preis.
 function warnZeichen() {
