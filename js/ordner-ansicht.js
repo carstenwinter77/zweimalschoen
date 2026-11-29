@@ -488,9 +488,9 @@ function oeffneSuche({ sprechen = false } = {}) {
     r.onerror = (e) => {
       if (hoerer !== r) return;
       status.textContent = e.error === 'service-not-allowed'
-        ? `Die Spracherkennung des iPhones ist aus. Einschalten unter Einstellungen › Allgemein › Tastatur › „Diktierfunktion“. ${tastatur}`
+        ? `Die Spracherkennung des iPhones ist aus. Sie braucht die Diktierfunktion (Einstellungen › Allgemein › Tastatur) und Siri (Einstellungen › Siri). ${tastatur}`
         : e.error === 'not-allowed'
-          ? `Das Mikrofon ist für diese Seite nicht erlaubt. Auf dem iPhone unter Einstellungen › Apps › Safari › Mikrofon erlauben. ${tastatur}`
+          ? `Das Mikrofon ist für diese Seite nicht erlaubt. In Safari links in der Adresszeile auf das Symbol tippen, dann „Website-Einstellungen“ › Mikrofon › Erlauben. ${tastatur}`
           : e.error === 'language-not-supported'
             ? `Deutsch ist für die Spracherkennung auf diesem Gerät nicht eingerichtet. Unter Einstellungen › Allgemein › Tastatur › „Diktiersprachen“ Deutsch einschalten. ${tastatur}`
           : e.error === 'network'
