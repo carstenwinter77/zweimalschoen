@@ -2,7 +2,7 @@
 // Eigener Zustand und eigene Daten (data/ordner/<filiale>.json), die neue Methode bleibt unberührt.
 import { h, leere } from './dom.js';
 import { berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.js';
-import { erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
+import { einfach, erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
 import { buchstabe } from './pricing.js';
 import { haeufigAn, oberkategorienAn, vorlesenAn } from './ansicht.js';
 
@@ -176,6 +176,14 @@ export function renderOrdner(umgebung) {
   if (fehler) return h('div', { class: 'fehler' }, h('h2', {}, 'Die Ordner-Preisliste konnte nicht geladen werden.'), h('p', {}, fehler));
   if (!daten) return h('p', { class: 'laden' }, 'Ordner-Preisliste wird geladen …');
   // Startpunkt im Verlauf festhalten, damit „Zurück“ bis hierher führt.
+  // Nach dem Neuladen fürs Mikrofon: Auswahl wiederherstellen und gleich zuhören.
+  let nachNeuladen = false;
+  try { nachNeuladen = sessionStorage.getItem(NEU_LADEN) === '1'; if (nachNeuladen) sessionStorage.removeItem(NEU_LADEN); } catch { /* egal */ }
+  if (nachNeuladen && history.state?.ordner) {
+    const z = history.state.ordner;
+    s = structuredClone(z.s); ober = z.ober; bereich = z.bereich; tiefe = z.tiefe;
+    setTimeout(() => { if (!document.querySelector('.such-blatt[open]')) { zuhoerenNachLaden = true; oeffneSuche({ sprechen: true }); } }, 250);
+  }
   if (!history.state?.ordner) { try { history.replaceState({ ordner: zustand() }, ''); } catch { /* egal */ } }
   const liste = schritte();
   const index = Math.max(0, liste.findIndex((x) => x.id === s.schritt));
@@ -338,13 +346,26 @@ export const spracheMoeglich = () => !!Erkenner;
 let erkennerInstanz = null;
 let erkennerNr = 0;
 let letztesEnde = 0; // Zeitpunkt, an dem die letzte Erkennung beendet wurde
+// Carstens Protokoll (29.11.2026, iOS 18.7): Auf dem iPhone hört nur die ERSTE Spracherkennung nach dem Laden der
+// Seite wirklich zu. Jede weitere meldet sofort „start“ und „audiostart“, bekommt aber nie Ton. Deshalb lädt die App
+// vor jedem weiteren Zuhören die Seite neu, behält dabei die Auswahl und hört danach sofort zu.
+const iPhoneSafari = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let sitzungen = 0; // Erkennungen, die auf dieser Seite schon gestartet sind
+const NEU_LADEN = 'zms:sprechen-nach-neuladen';
+let zuhoerenNachLaden = false; // true nur für das automatische Zuhören direkt nach dem Neuladen (keine Schleife)
+function frischLadenUndZuhoeren() {
+  protokoll('Seite wird für frisches Mikrofon neu geladen');
+  try { history.replaceState({ ordner: zustand() }, ''); sessionStorage.setItem(NEU_LADEN, '1'); } catch { /* egal */ }
+  location.reload();
+}
 // Fehlerprotokoll für „Sprechen“ (Carsten 29.11.2026): jeder Schritt mit Zeit, damit wir das iPhone-Verhalten sehen.
-const PROTOKOLL = [];
+const PROTOKOLL = (() => { try { return JSON.parse(sessionStorage.getItem('zms:sprech-protokoll') ?? '[]'); } catch { return []; } })();
 const seitStart = Date.now();
 let protokollAnzeige = null;
 function protokoll(text) {
   PROTOKOLL.push(`${((Date.now() - seitStart) / 1000).toFixed(1).padStart(6)} s  ${text}`);
   if (PROTOKOLL.length > 300) PROTOKOLL.shift();
+  try { sessionStorage.setItem('zms:sprech-protokoll', JSON.stringify(PROTOKOLL)); } catch { /* egal */ }
   if (protokollAnzeige) { protokollAnzeige.textContent = PROTOKOLL.slice(-14).join('\n'); protokollAnzeige.scrollTop = protokollAnzeige.scrollHeight; }
 }
 function erkenner(neu = false) {
@@ -366,6 +387,12 @@ function trefferListe(liste, texte, mindestens, abdeckung) {
         if ((best.get(t.x)?.wert ?? 0) < t.wert) best.set(t.x, t);
       }
     }
+  }
+  // Ein gesagtes Wort steht genau so im Namen („Esprit“ → „edc by Esprit“): immer mit anbieten.
+  const woerter = new Set(texte.flatMap((t) => einfach(t).split(' ')).filter((w) => w.length >= 4));
+  for (const x of liste) {
+    if ((best.get(x)?.wert ?? 0) >= 0.9) continue;
+    if (einfach(x.name).split(/[ /-]+/).some((w) => woerter.has(w))) best.set(x, { x, wert: 0.9 });
   }
   return [...best.values()].sort((a, b) => b.wert - a.wert || a.x.name.length - b.x.name.length);
 }
@@ -424,7 +451,13 @@ function oeffneSuche({ sprechen = false } = {}) {
     const teile = trefferListe(daten.teile, texte, 0.62).slice(0, 8);
     const marken = trefferListe(daten.marken, texte, 0.72, 0.3).slice(0, 8);
     const sicher = erkannt && erkannt.wert >= 0.88;
-    const markeZeile = (e) => (e.marke ? e.marke.name : e.fremdeMarke ? `„${e.fremdeMarke}“ steht nicht im Ordner: ohne Markenaufschlag` : 'Marke wählst du als Nächstes');
+    // „Esprit“ steht nicht im Ordner, „edc by Esprit“ schon: dann darauf hinweisen statt nur „ohne Aufschlag“.
+    const aehnlicheMarke = (w) => daten.marken.find((m) => einfach(m.name).split(/[ /-]+/).includes(einfach(w)));
+    const markeZeile = (e) => (e.marke ? e.marke.name
+      : e.fremdeMarke ? (aehnlicheMarke(e.fremdeMarke)
+        ? `„${e.fremdeMarke}“ steht so nicht im Ordner. Meinst du „${aehnlicheMarke(e.fremdeMarke).name}“? Unten bei Marken antippen.`
+        : `„${e.fremdeMarke}“ steht nicht im Ordner: ohne Markenaufschlag`)
+        : 'Marke wählst du als Nächstes');
     const auswahlIds = new Set(erkannt?.mehrdeutig ? erkannt.auswahl.map((t) => t.id) : []);
     leere(ergebnis,
       // Allgemeines Wort wie „Jacke“: Marke ist klar, das genaue Kleidungsstück wählt man selbst.
@@ -472,6 +505,7 @@ function oeffneSuche({ sprechen = false } = {}) {
   };
   // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
   function hoere(automatisch = false) {
+    const nachLaden = zuhoerenNachLaden; zuhoerenNachLaden = false;
     // Hört sie gerade wirklich zu, heißt ein Tipp „fertig“. Hängt sie nur, neu starten.
     protokoll(automatisch ? '— automatischer Neustart —' : `— Tipp auf Mikrofon — ${navigator.userAgent.match(/OS [\d_]+/)?.[0] ?? ''}, Vorlesen ${vorlesenAn() ? 'an' : 'aus'}, Ansage läuft ${window.speechSynthesis?.speaking ? 'ja' : 'nein'}, seit letztem Ende ${letztesEnde ? ((Date.now() - letztesEnde) / 1000).toFixed(1) + ' s' : '–'}`);
     if (hoerer && hoertWirklich) { hoerer.vonHand = true; protokoll(`#${hoerer.nr} stop() (Tipp = fertig)`); try { hoerer.stop(); } catch { /* egal */ } return; }
@@ -488,6 +522,12 @@ function oeffneSuche({ sprechen = false } = {}) {
       feld.focus();
       return;
     }
+    if (iPhoneSafari && sitzungen > 0) {
+      status.textContent = 'Mikrofon wird vorbereitet …';
+      d.classList.add('hoert');
+      frischLadenUndZuhoeren();
+      return;
+    }
     // Neuer Versuch: altes Ergebnis leeren, damit man sieht, ob etwas Neues ankommt.
     if (!automatisch) { feld.value = ''; alternativen = []; zeichne(); }
     let r = erkenner(true);
@@ -501,6 +541,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     // Einmal von selbst neu starten, wenn der erste Versuch nichts liefert.
     const nochmal = () => {
       if (automatisch || schwer) return false;
+      if (iPhoneSafari) { if (nachLaden) return false; aufhoeren(); status.textContent = 'Mikrofon wird vorbereitet …'; frischLadenUndZuhoeren(); return true; }
       aufhoeren();
       status.textContent = 'Einen Moment … jetzt bitte sprechen, zum Beispiel „Esprit Bluse“';
       setTimeout(() => hoere(true), 300);
@@ -605,7 +646,9 @@ function oeffneSuche({ sprechen = false } = {}) {
     starte();
     function starte() {
     protokoll(`#${r.nr} start()`);
+    sitzungen += 1;
     try { r.start(); } catch (e) {
+      sitzungen -= 1;
       protokoll(`#${r.nr} start-Fehler ${e?.name}: ${e?.message ?? ''}`);
       // Läuft die alte Erkennung noch (InvalidStateError), einmal abbrechen und neu starten.
       // Mit einer frischen Erkennung und denselben Rückmeldungen.
