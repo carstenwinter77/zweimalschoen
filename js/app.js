@@ -7,6 +7,7 @@ import { zeigeOrdnerAdmin } from './ordner-admin.js';
 import { begruesse, feiereFund } from './freude.js';
 import { zeigeEinfuehrung } from './einfuehrung.js';
 import { installHinweis } from './installieren.js';
+import { beobachteTitel } from './passend.js';
 import { ladeOrdner, ordnerDaten, ordnerMittenDrin, renderOrdner, setzeOrdnerZurueck } from './ordner-ansicht.js';
 
 // Zwei Methoden: neue Methode (Prozent-Aufschläge) und bewährte Methode (Ordner, Euro-Aufschläge).
@@ -623,6 +624,7 @@ setInterval(() => { if (document.visibilityState === 'visible') pruefeNeuePreise
 
 // ---------- Start ----------
 async function start() {
+  beobachteTitel(document.getElementById('app'));
   initAnsicht(document.getElementById('ansicht-knopf'), { geaendert: () => { if (ctx.filiale) render(); } });
   try {
     ctx.filialen = await ladeFilialen();

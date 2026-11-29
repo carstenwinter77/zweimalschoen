@@ -121,7 +121,7 @@ export function ostersonntag(jahr) {
 }
 
 // Carsten 29.11.2026: Weihnachtszeit (1. Advent bis 6. Januar) mit Schneeflocken,
-// Osterzeit (Palmsonntag bis Ostermontag) mit Ostereiern. Sonst null.
+// Osterzeit (Palmsonntag bis Ostermontag) mit Ostereiern, Herbst und Halloween. Sonst null.
 export function saison(jetzt = new Date()) {
   const tag = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
   const j = tag.getFullYear();
@@ -131,21 +131,28 @@ export function saison(jetzt = new Date()) {
   const ostern = ostersonntag(j);
   const von = new Date(j, ostern.getMonth(), ostern.getDate() - 7), bis = new Date(j, ostern.getMonth(), ostern.getDate() + 1);
   if (tag >= von && tag <= bis) return 'ostern';
+  // Carsten 29.11.2026: Halloween (24.–31. Oktober) mit Fledermäusen und Kürbissen, sonst ab Oktober Herbstblätter bis zum 1. Advent.
+  if (tag.getMonth() === 9 && tag.getDate() >= 24) return 'halloween';
+  if (tag.getMonth() === 9 || tag.getMonth() === 10) return 'herbst';
   return null;
 }
 
 const SAISON = {
   weihnachten: { symbol: '🎄', zeichen: ['❄', '❅', '❆'], gruss: [['Schöne Adventszeit!', 'Danke, dass du in dieser Zeit für andere da bist.'], ['Frohe Weihnachtszeit!', 'Schön, dass du heute hier bist.']] },
+  herbst: { symbol: '🍂', zeichen: ['🍂', '🍁', '🍃', '🍁'], gruss: [['Schöner Herbsttag!', 'Schön, dass du heute da bist.'], ['Hallo im Herbst!', 'Danke für deine Zeit und deine Hilfe.']] },
+  halloween: { symbol: '🎃', zeichen: ['🦇', '🎃', '🦇', '🎃', '🦇'], gruss: [['Happy Halloween!', 'Schaurig schön, dass du heute da bist.'], ['Buh!', 'Keine Angst, nur ein Dankeschön für deine Hilfe.']] },
   ostern: { symbol: '🐣', zeichen: ['🥚', '🐣', '🐰', '🌷'], gruss: [['Frohe Ostern!', 'Schön, dass du heute da bist.'], ['Schöne Osterzeit!', 'Danke für deine Zeit und deine Hilfe.']] },
 };
 
 /** Kurzer Regen aus Schneeflocken oder Ostereiern, nur zur Begrüßung. */
 function saisonRegen(art) {
   const zeichen = SAISON[art].zeichen;
-  const n = art === 'weihnachten' ? 26 : 14;
+  const n = { weihnachten: 26, herbst: 18 }[art] ?? 14;
   const regen = h('div', { class: `saison-regen saison-${art}`, 'aria-hidden': 'true' },
     Array.from({ length: n }, (_, i) => h('span', {
-      style: `left:${Math.round(Math.random() * 96)}%;--d:${(Math.random() * 1.6).toFixed(2)}s;--t:${(2.6 + Math.random() * 1.6).toFixed(2)}s;`
+      // Fledermäuse fliegen quer über den Bildschirm, alles andere fällt.
+      class: zeichen[i % zeichen.length] === '🦇' ? 'flieg' : null,
+      style: `left:${Math.round(Math.random() * 96)}%;--h:${Math.round(8 + Math.random() * 55)}%;--d:${(Math.random() * 1.6).toFixed(2)}s;--t:${(2.6 + Math.random() * 1.6).toFixed(2)}s;`
         + `--s:${(0.7 + Math.random() * 0.7).toFixed(2)};--x:${Math.round(Math.random() * 60 - 30)}px`,
     }, zeichen[i % zeichen.length])));
   document.body.append(regen);

@@ -126,7 +126,10 @@ export function setzeOrdnerZurueck() {
 }
 
 // Nach „/“ darf die Zeile umbrechen, sonst ragen lange Namen wie „Damenkostüm/Jackenkleid“ aus dem Kasten.
-const umbruch = (text) => text.replace(/\//g, '/\u200B');
+// Umbruch nur zwischen ganzen Wörtern (Carsten 29.11.2026): nach „/“ darf umbrochen werden,
+// Wörter mit Bindestrich („T-Shirt“, „-jacke“) bleiben zusammen.
+const umbruch = (text) => text.replace(/\//g, '/\u200B').split(/([^\s\u200B]*-[^\s\u200B]*)/).filter(Boolean)
+  .map((t) => (t.includes('-') ? h('span', { class: 'am-stueck' }, t) : t));
 // „Kategorie A–Z“ zweizeilig, damit „A–Z“ nie auseinandergerissen wird.
 export const bereichsName = (name) => {
   const m = name.match(/^(.*\S)\s+(A–Z)$/);
@@ -290,11 +293,11 @@ const symbol = (name) => {
 function daumenleiste() {
   const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));
   const anfang = !(tiefe > 0);
-  const nichtsGewaehlt = !s.teil && !s.markeGesetzt && s.schritt === 'teil' && !ober && bereich === 'teile';
+  // Carsten 29.11.2026: „Nächstes“ entfällt, statt des Such-Knopfs ein langes Suchfeld.
   return h('nav', { class: 'daumenleiste', 'aria-label': 'Bedienung' },
     knopf('zurueck', 'Zurück', () => history.back(), anfang),
-    knopf('suchen', 'Suchen', () => oeffneSuche()),
-    knopf('neu', 'Nächstes', naechstesTeil, nichtsGewaehlt));
+    h('button', { type: 'button', class: 'daumen-suchfeld', onclick: () => oeffneSuche(), 'aria-label': 'Suchen, zum Beispiel Bluse Zara' },
+      symbol('suchen'), h('span', { class: 'daumen-suchfeld-text' }, 'Suche, z. B. Bluse Zara')));
 }
 
 function renderUebersicht(liste, index) {
@@ -369,7 +372,7 @@ function oeffneSuche() {
   const ergebnis = h('div', { class: 'such-ergebnis' });
   let alternativen = [];
   const feld = h('input', {
-    type: 'search', class: 'suchfeld', placeholder: 'z. B. Esprit Bluse', 'aria-label': 'Kleidungsstück oder Marke suchen',
+    type: 'search', class: 'suchfeld', placeholder: 'Suche, z. B. Bluse Zara', 'aria-label': 'Kleidungsstück oder Marke suchen',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterkeyhint: 'search',
     oninput: () => { alternativen = []; zeichne(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ergebnis.querySelector('.such-erkannt button, .kachel')?.click(); } },

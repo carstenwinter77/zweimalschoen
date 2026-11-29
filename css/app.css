@@ -446,7 +446,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .ergebnis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
   .ergebnis > .kw-hinweis { display: none; }
   .ergebnis > .preis-karte { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: min(240px, 42vh); }
-  .ergebnis .kw-in-karte { display: block; position: absolute; top: 14px; right: 20px; font-size: 15px; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
+  .ergebnis .kw-in-karte { display: block; position: absolute; top: 12px; right: 20px; font-size: 22px; font-weight: 500; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
   .ergebnis > .preis-karte .preis { margin-bottom: 0; }
 }
 
@@ -565,7 +565,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 /* ---------- Große Schrift: nichts abschneiden ---------- */
 /* Lange Wörter (z. B. „Funktionsmembran“) dürfen umbrechen statt über den Rand zu laufen. */
 .kachel-titel, .kachel-unter, .preis-label, .rechenweg dt, .rechenweg dd, .anteil-name, .schnellweg-knopf, h2, h3, legend, .segment span {
-  overflow-wrap: anywhere; hyphens: auto;
+  overflow-wrap: break-word; hyphens: none; -webkit-hyphens: none;
 }
 .rechenweg dl > * { min-width: 0; }
 .preis { font-size: clamp(34px, 22cqi, 120px); overflow-wrap: anywhere; }
@@ -615,9 +615,9 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .logo-fuer-hell { display: var(--logo-hell-anzeige, block); }
 .logo-fuer-dunkel { display: var(--logo-dunkel-anzeige, none); background: transparent; }
 
-/* Kacheltitel: nur an Silben (weiche Trennstellen, hyphens) umbrechen, nie einzelne Buchstaben */
-.kachel-titel, .kachel-unter { overflow-wrap: normal; word-break: normal; hyphens: manual; }
-@supports (hyphens: auto) { .kachel-titel { hyphens: auto; } }
+/* Carsten 29.11.2026: In Schaltflächen nie Wörter mit Bindestrich trennen, nur zwischen ganzen Wörtern umbrechen. */
+.kachel-titel, .kachel-unter { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+.am-stueck { white-space: nowrap; }
 .kachel-bild { width: 1.25em; height: 1.25em; }
 
 /* ======================================================================
@@ -687,6 +687,28 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   85% { opacity: .9; }
   100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(25deg); }
 }
+/* Herbst: Blätter schaukeln beim Fallen. Halloween: Kürbisse fallen, Fledermäuse flattern quer. */
+.saison-herbst span { font-size: calc(26px * var(--s)); animation-name: saison-blatt; }
+@keyframes saison-blatt {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: .95; }
+  25% { transform: translate(calc(var(--x) + 28px), 25dvh) rotate(40deg); }
+  50% { transform: translate(calc(var(--x) - 24px), 50dvh) rotate(-30deg); }
+  75% { transform: translate(calc(var(--x) + 20px), 75dvh) rotate(35deg); }
+  85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(-10deg); }
+}
+.saison-halloween span { font-size: calc(26px * var(--s)); }
+.saison-halloween span.flieg { left: -50px !important; top: var(--h); animation-name: saison-flug; animation-timing-function: linear; }
+@keyframes saison-flug {
+  0% { opacity: 0; transform: translate(0, 0) scaleX(-1); }
+  8% { opacity: .95; }
+  25% { transform: translate(28vw, -30px) scaleX(-1); }
+  50% { transform: translate(56vw, 15px) scaleX(-1); }
+  75% { transform: translate(84vw, -25px) scaleX(-1); }
+  92% { opacity: .9; }
+  100% { opacity: 0; transform: translate(calc(100vw + 60px), 0) scaleX(-1); }
+}
 .ruhig .saison-regen { display: none; }
 @media (prefers-reduced-motion: reduce) { .saison-regen { display: none; } }
 
@@ -697,7 +719,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .kacheln-schnell .kachel-titel { font-size: 16px; line-height: 1.2; }
 @media (max-width: 560px) {
   .kacheln-schnell .kachel-unter { display: none; }
-  .kacheln-schnell .kachel-titel { font-size: 15px; hyphens: auto; }
+  .kacheln-schnell .kachel-titel { font-size: 15px; }
 }
 .marken-schnell-unten { margin-top: 20px; }
 
@@ -1021,7 +1043,7 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 
 /* KW über dem Preis (Carsten 29.11.2026): klein, grau, rechtsbündig */
 .kw-in-karte { display: none; }
-.kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 15px; letter-spacing: .04em; color: var(--text-leise); }
+.kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 20px; font-weight: 500; letter-spacing: .04em; color: var(--text-leise); }
 
 /* Schritt „Welches Kleidungsstück?“: kompakte Kacheln mit großem Bild und gut lesbarer Schrift,
    damit man wenig scrollen muss (Carsten 29.11.). Spalten und Aufbau richten sich nach der wirklich
@@ -1061,7 +1083,7 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 @container (min-width: 460px) { .ordner-schnell { gap: 8px; } .ordner-schnell .kachel { gap: 8px; padding: 4px 8px; min-height: 50px; } .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 4cqi - 42px) / 10.2)); } }
 .ordner-alle .kachel { padding: 8px 6px; }
 .ordner-alle .kachel-titel { font-size: 17.5px; line-height: 1.12; }
-.ordner-teile .kachel-titel { hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.ordner-teile .kachel-titel { max-width: 100%; }
 
 /* Carsten 29.11.: Leiste „Kategorie A–Z / Vintage / Textil“ und Suchfeld so flach wie „Neuware mit Etikett“,
    alles einzeilig; „Alle Kleidungsstücke A–Z“ flach mit Bild links; untere Leiste niedriger. */
@@ -1150,8 +1172,8 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 .ansicht-knoepfe .knopf { width: 100%; }
 .ansicht-bereiche, .ansicht-inhalt > * { min-width: 0; }
 .ansicht-bereiche { grid-template-columns: minmax(0, 1fr); }
-.ansicht-bereich-titel, .ansicht-bereich-unter, .ansicht-kopf h2 { hyphens: auto; overflow-wrap: anywhere; }
-.ansicht-reset .knopf { flex: 1 1 auto; min-width: 0; white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+.ansicht-bereich-titel, .ansicht-bereich-unter, .ansicht-kopf h2 { overflow-wrap: break-word; }
+.ansicht-reset .knopf { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: break-word; }
 /* Schmale Dialoge (z. B. iPhone SE mit sehr großer Schrift): weniger Rand, kein Symbol. */
 .ansicht-dialog { container-type: inline-size; }
 @container (max-width: 330px) {
@@ -1203,7 +1225,7 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
   min-height: 60px; padding: 8px 10px; border: 2px solid var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--text);
 }
 .pflege-tab-icon { grid-row: 1 / 3; font-size: 24px; line-height: 1; }
-.pflege-tab-name { font-size: 17px; font-weight: 500; color: var(--pflaume); line-height: 1.2; overflow-wrap: break-word; hyphens: auto; min-width: 0; }
+.pflege-tab-name { font-size: 17px; font-weight: 500; color: var(--pflaume); line-height: 1.2; overflow-wrap: break-word; min-width: 0; }
 @media (max-width: 479px) { .pflege-tab-name { font-size: 16px; } .pflege-tab { padding: 8px; column-gap: 6px; } .pflege-tab-icon { font-size: 21px; } }
 .pflege-tab-unter { font-size: 13px; color: var(--text-leise); line-height: 1.2; }
 .pflege-tab.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); }
@@ -1359,3 +1381,21 @@ input.geaendert { border-color: var(--gold) !important; border-width: 2px !impor
 .pflege-server-meldung:empty { display: none; }
 .pflege-server-meldung.ok { color: var(--ok); font-weight: 500; }
 .pflege-server-meldung.fehler-text { color: var(--rot); font-weight: 500; }
+
+/* Carsten 29.11.2026: keine Silbentrennung in Knöpfen und Kacheln, auf keinem Gerät. */
+button, .knopf, .kachel, .kachel *, .schritt-chip, .segment span { hyphens: none !important; -webkit-hyphens: none !important; }
+
+/* Untere Leiste (Carsten 29.11.2026): links Zurück, daneben ein langes Suchfeld. */
+.daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+@media (min-width: 700px) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 520px); justify-content: center; } }
+.daumen-zurueck { min-width: 54px; padding: 0 4px; }
+.daumen-suchfeld {
+  display: flex; align-items: center; gap: 8px; min-height: 46px; min-width: 0; padding: 0 14px;
+  border: 1.5px solid var(--beere-rand); border-radius: 999px; background: var(--flaeche); color: var(--text-leise);
+  font: inherit; font-size: clamp(14px, calc((100vw / var(--zoom, 1) - 110px) / 13.5), 17px); text-align: left; cursor: text;
+}
+.daumen-suchfeld svg { flex: none; width: 22px; height: 22px; color: var(--beere); }
+.daumen-suchfeld-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daumen-suchfeld:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .daumen-suchfeld:hover { border-color: var(--beere); } }
+@media (max-width: 479px) { :root[data-schrift='sehr-gross'] .daumen-suchfeld { padding: 0 12px; gap: 6px; } }
