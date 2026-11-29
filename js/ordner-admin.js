@@ -24,6 +24,7 @@ let d = null;
 let orig = null;
 let fid = null;
 let statusBox = null;
+let sicherungBox = null;
 
 const key = (id) => `zms:ordner-entwurf:${id}`;
 function ladeEntwurf(id) {
@@ -229,7 +230,9 @@ function zeigeStatusInhalt() {
       h('p', {}, h('strong', {}, 'Gültige Preisliste. '), `${d.stand ?? 'Stand 03/2025'}.`),
       h('p', { class: 'leise' }, 'Sobald du etwas änderst, entsteht ein Entwurf nur auf diesem Gerät. Im Laden ändert sich dadurch noch nichts.'),
       schritte,
-      h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen }, 'Aktuelle Liste herunterladen'))));
+      h('div', { class: 'aktionen' },
+        h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen }, 'Sicherung herunterladen'),
+        sicherungKnopf())));
     return;
   }
   const verwerfen = h('button', { type: 'button', class: 'knopf knopf-leise', onclick: (e) => {
@@ -248,10 +251,76 @@ function zeigeStatusInhalt() {
     h('details', { class: 'pflege-liste-aenderungen' }, h('summary', {}, 'Änderungen ansehen'),
       h('ul', {}, liste.slice(0, 60).map((t) => h('li', {}, t)), liste.length > 60 && h('li', {}, `… und ${liste.length - 60} weitere`))),
     schritte,
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen }, 'Entwurf herunterladen'), verwerfen)));
+    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen }, 'Entwurf herunterladen'), verwerfen, sicherungKnopf())));
 }
 
 let neuZeichnenJetzt = () => {};
+
+// ---------- Sicherung laden (Carsten 29.11.2026) ----------
+// Eine früher heruntergeladene preisliste.json zurückholen. Die App kann die gültige Datei nicht selbst
+// überschreiben: Die Sicherung wird erst nach deutlicher Rückfrage zum Entwurf, danach wie jede Änderung
+// herunterladen und die Datei ersetzen.
+function sicherungKnopf() {
+  return h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => {
+    const wahl = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: () => {
+      const datei = wahl.files?.[0];
+      wahl.remove();
+      if (datei) pruefeSicherung(datei);
+    } });
+    document.body.append(wahl);
+    wahl.click();
+  } }, 'Sicherung laden …');
+}
+
+function istPreisliste(x) {
+  return x && typeof x === 'object' && Array.isArray(x.teile) && x.teile.length > 0 && Array.isArray(x.marken)
+    && Array.isArray(x.materialien) && x.regeln && typeof x.regeln === 'object' && Array.isArray(x.bereiche)
+    && x.teile.every((t) => t && typeof t.name === 'string' && Number.isFinite(t.von));
+}
+
+async function pruefeSicherung(datei) {
+  let neu = null;
+  try { neu = JSON.parse(await datei.text()); } catch { neu = null; }
+  if (!istPreisliste(neu)) {
+    leere(sicherungBox, h('div', { class: 'pflege-sicherung-fehler', role: 'alert' },
+      h('p', {}, h('strong', {}, 'Diese Datei ist keine Preisliste. '), `„${datei.name}“ wurde nicht geladen, es hat sich nichts geändert.`),
+      h('p', { class: 'leise' }, `Eine Sicherung ist eine Datei wie „${PREISLISTE_DATEI}“, die vorher hier mit „Sicherung herunterladen“ oder „Entwurf herunterladen“ gespeichert wurde.`),
+      h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => leere(sicherungBox) }, 'Schließen'))));
+    sicherungBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return;
+  }
+  // Unterschiede zur gültigen Liste zählen (mit der Sicherung als „Entwurf“ gerechnet)
+  const vorher = d;
+  d = neu;
+  const unterschiede = aenderungen();
+  d = vorher;
+  const eigenerEntwurf = geaendert;
+  const verstanden = h('input', { type: 'checkbox', onchange: () => { ersetzen.disabled = !verstanden.checked; } });
+  const ersetzen = h('button', { type: 'button', class: 'knopf knopf-gefahr', disabled: true, onclick: () => {
+    entwurf = neu; geaendert = true;
+    sichere(fid, neu);
+    leere(sicherungBox);
+    neuZeichnenJetzt();
+    const box = document.querySelector('.pflege-statusbox');
+    box?.querySelector('.pflege-liste-aenderungen')?.setAttribute('open', '');
+    box?.querySelector('.pflege-hilfe')?.setAttribute('open', '');
+    box?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } }, 'Ja, alle Preise ersetzen');
+  leere(sicherungBox, h('div', { class: 'pflege-sicherung-frage', role: 'alertdialog', 'aria-labelledby': 'sicherung-titel' },
+    h('p', { class: 'pflege-sicherung-titel', id: 'sicherung-titel' }, '⚠️ Wirklich alle Preise durch die Sicherung ersetzen?'),
+    h('p', {}, 'Die Sicherung ', h('strong', {}, `„${datei.name}“`), ` (${neu.stand ?? 'ohne Stand'}) mit ${neu.teile.length} Kleidungsstücken und ${neu.marken.length} Marken überspielt die komplette Preisliste: Grundpreise, Marken, Material, Oberkategorien, Regeln und Neuware.`),
+    h('p', {}, unterschiede.length === 0
+      ? 'Sie ist genau gleich wie die gültige Preisliste. Es würde sich nichts ändern.'
+      : [h('strong', {}, `${unterschiede.length === 1 ? 'Eine Stelle ist' : `${unterschiede.length} Stellen sind`} anders als in der gültigen Preisliste.`)]),
+    unterschiede.length > 0 && h('details', { class: 'pflege-liste-aenderungen' }, h('summary', {}, 'Unterschiede ansehen'),
+      h('ul', {}, unterschiede.slice(0, 60).map((t) => h('li', {}, t)), unterschiede.length > 60 && h('li', {}, `… und ${unterschiede.length - 60} weitere`))),
+    eigenerEntwurf && h('p', {}, h('strong', {}, 'Achtung: '), 'Deine bisherigen Änderungen auf diesem Gerät gehen dabei verloren.'),
+    h('p', { class: 'leise' }, 'So geht es weiter: Die Sicherung wird zuerst ein Entwurf auf diesem Gerät. Für alle Geräte gilt sie erst, wenn du danach „Entwurf herunterladen“ tippst und die Datei ', h('code', {}, PREISLISTE), ' damit ersetzt. Das kann die App nicht selbst tun.'),
+    h('label', { class: 'pflege-sicherung-ok' }, verstanden, h('span', {}, 'Ich habe verstanden, dass alle vorhandenen Preise durch die Preise aus der Sicherung ersetzt werden.')),
+    h('div', { class: 'aktionen' }, ersetzen,
+      h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => leere(sicherungBox) }, 'Abbrechen, nichts ändern'))));
+  sicherungBox.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 
 const TABS = [
   { id: 'grund', icon: '🏷️', name: 'Grundpreise', unter: 'Preis je Kleidungsstück' },
@@ -284,6 +353,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
   const fertig = () => { if (!geaendert) entwurf = null; schliessen(); };
 
   statusBox = h('div', { class: 'pflege-statusbox' });
+  sicherungBox = h('div', { class: 'pflege-sicherung', 'aria-live': 'polite' });
   zeigeStatus();
 
   const inhalt = { grund: teileTab, marken: markenTab, material: materialTab, ober: oberTab, regeln: regelnTab, neuware: neuwareTab }[tab](neuZeichnen);
@@ -304,6 +374,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
         h('span', { class: 'pflege-formel-ergebnis' }, 'Preis im Laden')),
       h('p', { class: 'pflege-formel-unter' }, `Am Ende wird auf ${euro(d.regeln.rundung ?? 0.5)} gerundet. Tippe auf einen Teil der Rechnung, um ihn zu ändern.`)),
     statusBox,
+    sicherungBox,
     h('div', { class: 'pflege-tabs', role: 'tablist', 'aria-label': 'Bereiche der Preisliste' }, TABS.map((t) =>
       h('button', { type: 'button', role: 'tab', class: `pflege-tab${tab === t.id ? ' aktiv' : ''}`, 'aria-selected': String(tab === t.id),
         onclick: () => { tab = t.id; neuZeichnen(); } },

@@ -1301,3 +1301,12 @@ input.geaendert { border-color: var(--gold) !important; border-width: 2px !impor
   .pflege-tabelle-klein tr.pflege-zeile > td input.zahl { width: 6em !important; }
   .pflege-tabelle-klein tr.pflege-zeile > th[data-label]::before { display: none; }
 }
+/* Sicherung laden: deutliche Rückfrage, bevor alle Preise ersetzt werden */
+.pflege-sicherung:empty { display: none; }
+.pflege-sicherung-frage, .pflege-sicherung-fehler { border: 3px solid var(--rot); border-radius: var(--radius); background: var(--flaeche); padding: 14px 16px; }
+.pflege-sicherung-frage > p, .pflege-sicherung-fehler > p { margin: 0 0 10px; }
+.pflege-sicherung-titel { font-size: 20px; font-weight: 600; color: var(--rot); }
+.pflege-sicherung-ok { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); cursor: pointer; }
+.pflege-sicherung-ok input { width: 26px; height: 26px; flex-shrink: 0; margin: 0; accent-color: var(--rot); }
+.knopf-gefahr { background: var(--rot); border-color: var(--rot); color: #fff; }
+.knopf-gefahr:disabled { opacity: .45; cursor: not-allowed; }
