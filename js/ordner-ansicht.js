@@ -328,7 +328,10 @@ function klebeOben() {
 addEventListener('resize', () => requestAnimationFrame(klebeOben));
 
 // ---------- Eine Suche für alles, auch per Sprache ----------
-const Erkenner = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Chrome, Firefox und Edge auf dem iPhone bieten die Spracherkennung zwar an, sie funktioniert dort aber nicht
+// und fragt bei jedem Versuch neu nach dem Mikrofon. Dort gar nicht erst starten, sondern zur Tastatur leiten.
+const iosFremdbrowser = /(CriOS|FxiOS|EdgiOS|OPiOS|GSA)\//.test(navigator.userAgent);
+const Erkenner = iosFremdbrowser ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
 export const spracheMoeglich = () => !!Erkenner;
 // Eine einzige Spracherkennung für die ganze App: Safari auf dem iPhone liefert bei jeder neuen oft nichts mehr.
 let erkennerInstanz = null;
@@ -456,7 +459,9 @@ function oeffneSuche({ sprechen = false } = {}) {
     if (!Erkenner || eingebettet) {
       status.textContent = eingebettet
         ? `In dieser Vorschau ist das Mikrofon gesperrt. ${tastatur} Über die richtige Web-Adresse geöffnet klappt „Sprechen“ direkt.`
-        : tastatur;
+        : iosFremdbrowser
+          ? `In diesem Browser kann die App auf dem iPhone nicht selbst zuhören. ${tastatur} Oder den Preisfinder in Safari öffnen, dort klappt „Sprechen“ direkt.`
+          : tastatur;
       feld.focus();
       return;
     }
