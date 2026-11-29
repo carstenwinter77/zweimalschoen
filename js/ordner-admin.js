@@ -208,6 +208,49 @@ function zeigeStatus() {
   zeigeStatusInhalt();
   for (const det of statusBox?.querySelectorAll('details') ?? []) if (zeigeStatus.offen?.has(det.querySelector('summary')?.textContent)) det.open = true;
 }
+// ---------- Speichern direkt auf dem Webspace (vorbereitet, Carsten 29.11.2026) ----------
+// Liegt speichern.php mit eingerichtetem Passwort auf dem Webspace, meldet sie sich mit { aktiv: true, version }.
+// Dann gibt es „Für alle Geräte speichern“: Der Webspace legt vor jedem Speichern eine Sicherung an.
+// Auf GitHub Pages gibt es kein PHP, dann bleibt es beim Herunterladen und Ersetzen der Datei.
+const SPEICHERN = 'speichern.php';
+let server = null; // { version } wenn Speichern auf dem Webspace eingerichtet ist
+let serverGeprueft = false;
+async function pruefeServer() {
+  if (serverGeprueft) return;
+  serverGeprueft = true;
+  try {
+    const res = await fetch(`${SPEICHERN}?status`, { cache: 'no-store' });
+    const j = res.ok && (res.headers.get('content-type') ?? '').includes('json') ? await res.json() : null;
+    server = j?.aktiv ? { version: j.version } : null;
+  } catch { server = null; }
+  if (server) zeigeStatus();
+}
+async function speichereAufServer(passwort, meldung, knopf) {
+  knopf.disabled = true;
+  meldung.className = 'pflege-server-meldung';
+  meldung.textContent = 'Wird gespeichert …';
+  try {
+    const res = await fetch(SPEICHERN, {
+      method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passwort, version: server.version, preisliste: d }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok) throw new Error(j.fehler ?? `Fehler ${res.status}`);
+    server.version = j.version;
+    sichere(fid, null); geaendert = false; entwurf = null;
+    meldung.className = 'pflege-server-meldung ok';
+    meldung.textContent = `Gespeichert. Die bisherige Liste liegt als Sicherung „${j.sicherung}“ auf dem Webspace. Alle Geräte laden die neuen Preise innerhalb einer Minute. Die Seite lädt gleich neu.`;
+    setTimeout(() => location.reload(), 3000);
+  } catch (e) {
+    meldung.className = 'pflege-server-meldung fehler-text';
+    meldung.textContent = `Nicht gespeichert: ${e.message} Deine Änderungen bleiben als Entwurf auf diesem Gerät.`;
+    knopf.disabled = false;
+  }
+}
+
+const DOWNLOAD_KNOPF = 'Geänderte Preisliste herunterladen';
+const SERVER_KNOPF = 'Für alle Geräte speichern';
+
 function zeigeStatusInhalt() {
   if (!statusBox) return;
   // Aufgeklappte Hilfen bleiben beim Tippen offen
@@ -216,19 +259,29 @@ function zeigeStatusInhalt() {
   if (geaendert && liste.length === 0) { sichere(fid, null); geaendert = false; }
   const herunterladen = () => download(PREISLISTE_DATEI, JSON.stringify(d, null, 2) + '\n', 'application/json');
   const schritte = hilfe('Wie gelten Änderungen für alle Geräte?',
-    h('ol', {},
-      h('li', {}, 'Hier die Preise ändern. Das ist erst ein Entwurf, nur auf diesem Gerät.'),
-      h('li', {}, '„Entwurf herunterladen“ tippen. Es entsteht die Datei ', h('code', {}, PREISLISTE_DATEI), '.'),
-      h('li', {}, 'Die Datei ', h('code', {}, PREISLISTE), ' damit ersetzen (heute in GitHub, nach dem Umzug auf dem Webspace).'),
-      h('li', {}, 'Danach laden alle Geräte die neuen Preise von selbst, spätestens nach einer Minute.')));
+    server
+      ? h('ol', {},
+        h('li', {}, 'Hier die Preise ändern. Das ist erst ein Entwurf, nur auf diesem Gerät.'),
+        h('li', {}, 'Sobald es Änderungen gibt, erscheint oben der Knopf „', SERVER_KNOPF, '“. Ihn tippen und das Passwort eingeben.'),
+        h('li', {}, 'Vor dem Speichern legt der Webspace automatisch eine Sicherung der bisherigen Liste an.'),
+        h('li', {}, 'Danach laden alle Geräte die neuen Preise von selbst, spätestens nach einer Minute.'))
+      : h('ol', {},
+        h('li', {}, 'Hier die Preise ändern. Das ist erst ein Entwurf, nur auf diesem Gerät.'),
+        h('li', {}, 'Sobald es Änderungen gibt, erscheint oben der Knopf „', DOWNLOAD_KNOPF, '“. Ihn tippen. Es entsteht die Datei ', h('code', {}, PREISLISTE_DATEI), '.'),
+        h('li', {}, 'Die Datei ', h('code', {}, PREISLISTE), ' damit ersetzen (heute in GitHub) oder an Claude schicken.'),
+        h('li', {}, 'Danach laden alle Geräte die neuen Preise von selbst, spätestens nach einer Minute.'),
+        h('li', { class: 'leise' }, 'Nach dem Umzug auf den Webspace kann hier direkt für alle gespeichert werden.')));
+  const sicherungKnoepfe = [
+    h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen }, 'Sicherung herunterladen'),
+    sicherungKnopf()];
   if (!geaendert) {
     leere(statusBox, h('div', { class: 'pflege-status' },
-      h('p', {}, h('strong', {}, 'Gültige Preisliste. '), `${d.stand ?? 'Stand 03/2025'}.`),
-      h('p', { class: 'leise' }, 'Sobald du etwas änderst, entsteht ein Entwurf nur auf diesem Gerät. Im Laden ändert sich dadurch noch nichts.'),
+      h('p', {}, h('strong', {}, 'Gültige Preisliste für alle Filialen. '), `${d.stand ?? 'Stand 03/2025'}.`),
+      h('p', { class: 'leise' }, server
+        ? `Sobald du etwas änderst, erscheint hier „${SERVER_KNOPF}“. Bis dahin ändert sich im Laden nichts.`
+        : `Sobald du etwas änderst, erscheint hier „${DOWNLOAD_KNOPF}“. Bis dahin ändert sich im Laden nichts.`),
       schritte,
-      h('div', { class: 'aktionen' },
-        h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen }, 'Sicherung herunterladen'),
-        sicherungKnopf())));
+      h('div', { class: 'aktionen' }, sicherungKnoepfe)));
     return;
   }
   const verwerfen = h('button', { type: 'button', class: 'knopf knopf-leise', onclick: (e) => {
@@ -236,18 +289,33 @@ function zeigeStatusInhalt() {
     if (!knopf.dataset.bestaetigen) {
       knopf.dataset.bestaetigen = '1';
       knopf.textContent = 'Wirklich verwerfen? Nochmal tippen';
-      setTimeout(() => { if (knopf.isConnected) { delete knopf.dataset.bestaetigen; knopf.textContent = 'Entwurf verwerfen'; } }, 5000);
+      setTimeout(() => { if (knopf.isConnected) { delete knopf.dataset.bestaetigen; knopf.textContent = 'Änderungen verwerfen'; } }, 5000);
       return;
     }
     sichere(fid, null); entwurf = null; geaendert = false; neuZeichnenJetzt();
-  } }, 'Entwurf verwerfen');
+  } }, 'Änderungen verwerfen');
+  let hauptteil;
+  if (server) {
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Passwort' });
+    const meldung = h('p', { class: 'pflege-server-meldung', role: 'status', 'aria-live': 'polite' });
+    const knopf = h('button', { type: 'submit', class: 'knopf knopf-haupt' }, SERVER_KNOPF);
+    hauptteil = [h('form', { class: 'pflege-server', onsubmit: (e) => {
+      e.preventDefault();
+      if (!pw.value) { pw.classList.add('ungueltig'); pw.focus(); return; }
+      speichereAufServer(pw.value, meldung, knopf);
+    } },
+    h('div', { class: 'pflege-neu-felder' }, h('label', { class: 'pflege-feld' }, h('span', {}, 'Passwort zum Speichern'), pw), knopf),
+    meldung),
+    h('div', { class: 'aktionen' }, verwerfen, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: herunterladen }, DOWNLOAD_KNOPF), sicherungKnopf())];
+  } else {
+    hauptteil = h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen }, DOWNLOAD_KNOPF), verwerfen, sicherungKnopf());
+  }
   leere(statusBox, h('div', { class: 'hinweisband entwurf-hinweis', role: 'status' },
     h('p', {}, h('strong', {}, `Entwurf mit ${liste.length === 1 ? 'einer Änderung' : `${liste.length} Änderungen`}, nur auf diesem Gerät. `),
-      'Im Laden gelten weiter die bisherigen Preise, bis die Datei ersetzt ist.'),
+      server ? 'Im Laden gelten weiter die bisherigen Preise, bis du für alle Geräte speicherst.' : 'Im Laden gelten weiter die bisherigen Preise, bis die Datei ersetzt ist.'),
     h('details', { class: 'pflege-liste-aenderungen' }, h('summary', {}, 'Änderungen ansehen'),
       h('ul', {}, liste.slice(0, 60).map((t) => h('li', {}, t)), liste.length > 60 && h('li', {}, `… und ${liste.length - 60} weitere`))),
-    schritte,
-    h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: herunterladen }, 'Entwurf herunterladen'), verwerfen, sicherungKnopf())));
+    schritte, hauptteil));
 }
 
 let neuZeichnenJetzt = () => {};
@@ -311,7 +379,7 @@ async function pruefeSicherung(datei) {
   if (!istPreisliste(neu)) {
     leere(sicherungBox, h('div', { class: 'pflege-sicherung-fehler', role: 'alert' },
       h('p', {}, h('strong', {}, 'Diese Datei ist keine Preisliste. '), `„${datei.name}“ wurde nicht verwendet, es hat sich nichts geändert.`),
-      h('p', { class: 'leise' }, `Eine Sicherung ist eine Datei wie „${PREISLISTE_DATEI}“, die vorher hier mit „Sicherung herunterladen“ oder „Entwurf herunterladen“ gespeichert wurde.`),
+      h('p', { class: 'leise' }, `Eine Sicherung ist eine Datei wie „${PREISLISTE_DATEI}“, die vorher hier mit „Sicherung herunterladen“ oder „${DOWNLOAD_KNOPF}“ gespeichert wurde.`),
       h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => leere(sicherungBox) }, 'Schließen'))));
     sicherungBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return;
@@ -342,7 +410,9 @@ async function pruefeSicherung(datei) {
     unterschiede.length > 0 && h('details', { class: 'pflege-liste-aenderungen' }, h('summary', {}, 'Unterschiede ansehen'),
       h('ul', {}, unterschiede.slice(0, 60).map((t) => h('li', {}, t)), unterschiede.length > 60 && h('li', {}, `… und ${unterschiede.length - 60} weitere`))),
     eigenerEntwurf && h('p', {}, h('strong', {}, 'Achtung: '), 'Deine bisherigen Änderungen auf diesem Gerät gehen dabei verloren.'),
-    h('p', { class: 'leise' }, 'So geht es weiter: Die Sicherung wird zuerst ein Entwurf auf diesem Gerät. Für alle Geräte gilt sie erst, wenn du danach „Entwurf herunterladen“ tippst und die Datei ', h('code', {}, PREISLISTE), ' damit ersetzt. Das kann die App nicht selbst tun.'),
+    h('p', { class: 'leise' }, server
+      ? `So geht es weiter: Die Sicherung wird zuerst ein Entwurf auf diesem Gerät. Für alle Geräte gilt sie, sobald du danach „${SERVER_KNOPF}“ tippst.`
+      : ['So geht es weiter: Die Sicherung wird zuerst ein Entwurf auf diesem Gerät. Für alle Geräte gilt sie erst, wenn du danach „', DOWNLOAD_KNOPF, '“ tippst und die Datei ', h('code', {}, PREISLISTE), ' damit ersetzt.']),
     h('label', { class: 'pflege-sicherung-ok' }, verstanden, h('span', {}, 'Ich habe verstanden, dass alle vorhandenen Preise durch die Preise aus der Sicherung ersetzt werden.')),
     h('div', { class: 'aktionen' }, ersetzen,
       h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => leere(sicherungBox) }, 'Abbrechen, nichts ändern'))));
@@ -363,7 +433,8 @@ const TABS = [
  * umgebung: { filialeId, filialeName, daten (gültige Ordnerdaten), schliessen }
  */
 export function zeigeOrdnerAdmin(app, umgebung) {
-  const { filialeId, filialeName, daten, schliessen } = umgebung;
+  const { filialeId, daten, schliessen } = umgebung;
+  pruefeServer();
   const neuZeichnen = () => zeigeOrdnerAdmin(app, umgebung);
   neuZeichnenJetzt = neuZeichnen;
   if (!daten) {
@@ -390,7 +461,7 @@ export function zeigeOrdnerAdmin(app, umgebung) {
 
   leere(app, h('div', { class: 'admin pflege' },
     h('div', { class: 'admin-kopf' },
-      h('h2', {}, `Preisliste · ${filialeName ?? ''}`),
+      h('h2', {}, 'Preisliste'),
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: fertig }, 'Fertig')),
     h('div', { class: 'pflege-formel' },
       h('p', { class: 'pflege-formel-titel' }, 'So rechnet die App jeden Preis:'),

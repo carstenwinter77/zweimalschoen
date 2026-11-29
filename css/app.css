@@ -1322,3 +1322,10 @@ input.geaendert { border-color: var(--gold) !important; border-width: 2px !impor
 .pflege-feld-ober { flex: 2 1 240px; }
 .pflege-ober-teil { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; max-width: 520px; }
 .pflege-ober-teil .pflege-rechnung-titel { margin-top: 0; font-size: 15px; }
+/* Speichern direkt auf dem Webspace */
+.pflege-server { margin-top: 10px; }
+.pflege-server input[type='password'] { min-height: 46px; width: 100%; padding: 6px 10px; font-size: 17px; border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text); }
+.pflege-server-meldung { margin: 8px 0 0; font-size: 15px; }
+.pflege-server-meldung:empty { display: none; }
+.pflege-server-meldung.ok { color: var(--ok); font-weight: 500; }
+.pflege-server-meldung.fehler-text { color: var(--rot); font-weight: 500; }

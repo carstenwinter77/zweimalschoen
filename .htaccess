@@ -1,0 +1,9 @@
+# Schutz für das Speichern auf dem Webspace (Apache)
+<Files "zugang.php">
+  Require all denied
+</Files>
+<Files "zugang.beispiel.php">
+  Require all denied
+</Files>
+# Sicherungen nicht als Liste anzeigen
+Options -Indexes

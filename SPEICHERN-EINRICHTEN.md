@@ -1,0 +1,29 @@
+# Preisliste direkt auf dem Webspace speichern
+
+Solange die App auf GitHub Pages läuft, gibt es kein Speichern auf dem Server: Änderungen werden als Datei
+heruntergeladen und `data/preisliste.json` in GitHub ersetzt.
+
+Auf einem Webspace mit PHP (ab 7.4) erscheint in der Preisliste stattdessen **„Für alle Geräte speichern“**.
+Die App erkennt das von selbst, sobald die folgenden Schritte erledigt sind.
+
+## Einrichten (einmalig)
+
+1. Alle Dateien der App auf den Webspace laden, also auch `speichern.php` und `.htaccess`.
+2. Ein Passwort ausdenken und daraus einen Hash machen:
+   `php -r 'echo password_hash("DEIN-PASSWORT", PASSWORD_DEFAULT), "\n";'`
+   (oder Claude bitten, das zu übernehmen).
+3. `zugang.beispiel.php` als `zugang.php` kopieren und den Hash bei `$PASSWORT_HASH` eintragen.
+   `zugang.php` gehört nur auf den Webspace, nie in GitHub.
+4. PHP muss in den Ordner `data/` schreiben dürfen (Rechte 755 für den Ordner, 644 für die Datei reichen meist).
+
+## Was beim Speichern passiert
+
+- Das Passwort wird geprüft. Bei einem falschen Passwort wartet der Server 2 Sekunden (bremst Rateversuche).
+- Hat inzwischen jemand anderes gespeichert, lehnt der Server ab, damit nichts überschrieben wird.
+- Die bisherige Liste wird nach `data/sicherungen/preisliste-JJJJ-MM-TT-HHMMSS.json` kopiert.
+- Erst dann wird die neue `data/preisliste.json` geschrieben. Alle Geräte laden sie innerhalb einer Minute.
+
+Eine alte Sicherung zurückholen: in der Preisliste „Preisliste aus Sicherung wiederherstellen …“ und danach
+„Für alle Geräte speichern“.
+
+Die Seite sollte nur über **https** erreichbar sein, damit das Passwort verschlüsselt übertragen wird.

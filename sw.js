@@ -1,6 +1,6 @@
 // Service Worker: macht den Preisfinder offline nutzbar.
 // Bei jeder Änderung an App-Dateien VERSION erhöhen, damit Geräte die neue Fassung laden.
-const VERSION = 'v117';
+const VERSION = 'v118';
 const CACHE = `preisfinder-${VERSION}`;
 const DATEIEN = [
   './',
@@ -254,6 +254,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.endsWith('.php')) return; // Speichern auf dem Webspace: nie aus dem Cache
   const istDaten = new URL(req.url).pathname.includes('/data/');
 
   if (istDaten) {
