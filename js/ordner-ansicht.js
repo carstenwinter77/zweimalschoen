@@ -317,11 +317,41 @@ function preisKarte(r, gross = false) {
   const preisText = spanne(r.von, r.bis, r.ab);
   // Carsten 29.11.2026: Bei „A“ (Absprache) ist die Preisfindung noch nicht fertig, deshalb gelb statt lila und ein Hinweis.
   const offen = Boolean(s.marke?.absprache);
-  return vorlesbar(h('div', { class: `preis-karte${gross ? '' : ' preis-karte-klein'}${offen ? ' preis-offen' : ''}`, role: 'status' },
+  const karte = h('div', { class: `preis-karte${gross ? ' preis-karte-gross' : ' preis-karte-klein'}${offen ? ' preis-offen' : ''}`, role: 'status' },
     h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : s.markeGesetzt ? 'ohne Marke' : 'Marke offen'}`),
     h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, offen && warnZeichen(), preisText),
-    offen && h('p', { class: 'preis-offen-hinweis' }, h('strong', {}, ABSPRACHE_HINWEIS))),
-  () => (offen ? `${ansage(preisText)} ${ABSPRACHE_HINWEIS}` : ansage(preisText)));
+    offen && h('p', { class: 'preis-offen-hinweis' }, h('strong', {}, ABSPRACHE_HINWEIS)));
+  if (gross) gleichBreit(karte);
+  return vorlesbar(karte, () => (offen ? `${ansage(preisText)} ${ABSPRACHE_HINWEIS}` : ansage(preisText)));
+}
+
+// Carsten 29.11.2026: Auf Tablet, iPad und Laptop (breite Preiskarte) ist der Preis groß und schließt links und rechts
+// ungefähr mit der ersten Zeile (Kleidungsstück · Marke) ab. Die Grundgrößen kommen aus dem CSS (@container ab 560 px),
+// hier werden Zeile und Preis nur noch aufeinander abgestimmt. Auf dem Handy (schmale Karte) bleibt alles wie im CSS.
+function gleichBreit(karte) {
+  if (!('ResizeObserver' in window)) return;
+  const breite = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  let zuletzt = 0;
+  // Läuft bei jeder Größenänderung der Karte (Drehen, Schriftgröße), nicht bei jedem Neuzeichnen.
+  new ResizeObserver(() => {
+    const label = karte.querySelector('.preis-label'), preis = karte.querySelector('.preis');
+    if (!label || !preis || !karte.isConnected) return;
+    const kb = karte.getBoundingClientRect().width;
+    if (Math.abs(kb - zuletzt) < 1) return;
+    zuletzt = kb;
+    label.style.fontSize = ''; preis.style.fontSize = '';
+    if (getComputedStyle(label).getPropertyValue('--breit').trim() !== '1') return;
+    const innen = karte.clientWidth ? kb * (karte.clientWidth - 2 * parseFloat(getComputedStyle(karte).paddingLeft)) / karte.clientWidth : kb;
+    const lf = parseFloat(getComputedStyle(label).fontSize), pf = parseFloat(getComputedStyle(preis).fontSize);
+    const lb = breite(label), pb = breite(preis);
+    if (!lb || !pb) return;
+    // Erst die Zeile an den Preis angleichen (höchstens doppelt so groß), sonst den Preis an die Zeile (höchstens 90 % der Karte).
+    const lfNeu = Math.min(lf * 2, lf * pb / lb);
+    label.style.fontSize = `${lfNeu}px`;
+    const lbNeu = breite(label);
+    if (lbNeu > pb * 1.05) preis.style.fontSize = `${Math.min(pf * Math.min(lbNeu, innen * 0.9) / pb, pf * 1.6)}px`;
+    if (breite(label) > innen) label.style.fontSize = `${lfNeu * innen / breite(label) * 0.98}px`;
+  }).observe(karte);
 }
 
 // Rechenweg als Balken: Grundpreis, Marke und Material in eigenen Farben, darunter die Zeilen dazu.

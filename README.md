@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v150` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v151` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -74,6 +74,11 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Auf sehr kleinen Handys (unter 380 px) mit großer Schrift und bei sehr großer Schrift unter 700 px entfällt das Zeichen,
   damit Einstellungen und Preisliste passen.
   Auf Tablet und Laptop steht daneben „PREISFINDER“ etwa so groß wie der Schriftzug (bis 30 px, mit der Breite wachsend).
+- **Großer Preis auf Tablet und iPad**: Ist die Preiskarte auf der Preisseite mindestens 560 px breit (Tablets und iPads,
+  hoch und quer), wird der Preis deutlich größer (bis 150 px) und schließt links und rechts ungefähr mit der ersten Zeile
+  (Kleidungsstück · Marke) ab. CSS `@container (min-width: 560px)` setzt die Grundgrößen, `gleichBreit()` in
+  `js/ordner-ansicht.js` stimmt Zeile und Preis aufeinander ab (Carsten 29.11.2026). Handy und die schmale Preisspalte
+  auf dem Laptop bleiben unverändert.
 - **Bedienung**: Daumenleiste unten (Zurück und langes Suchfeld „Suche, z. B. Bluse Zara“), darüber die Preisleiste mit Live-Preis.
   Jeder gewählte Schritt lässt sich antippen und ändern. Die Zurück-Geste des Browsers geht einen Schritt zurück.
 

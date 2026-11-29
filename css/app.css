@@ -1538,3 +1538,11 @@ dialog.saison-buehne .saison-regen { position: absolute; }
   :root[data-schrift='sehr-gross'] .marken-oben .kachel-icon { display: none; }
   :root[data-schrift='sehr-gross'] .marken-oben .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 16px) / 6)); }
 }
+
+/* Großer Preis auf Tablet, iPad und Laptop: Preis und erste Zeile (Kleidungsstück · Marke) schließen ungefähr bündig ab.
+   Feinabstimmung in gleichBreit() (js/ordner-ansicht.js). Carsten 29.11.2026 */
+@container (min-width: 560px) {
+  .preis-karte-gross .preis-label { --breit: 1; font-size: 22px; }
+  .preis-karte-gross .preis, .preis-karte-gross .preis.preis-spanne { font-size: clamp(80px, 13cqi, 150px); margin: 10px 0 14px; }
+  .preis-karte-gross .preis-offen-hinweis { font-size: 19px; }
+}
