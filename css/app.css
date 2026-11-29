@@ -666,6 +666,29 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .freude-symbol { font-size: 26px; }
 }
 :root[data-schrift='sehr-gross'] .freude-symbol { display: none; }
+/* Saison (Carsten 29.11.2026): Schneeflocken im Advent, Ostereier zu Ostern. Nur bei der Begrüßung, kurz und dezent. */
+.saison-regen { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
+.saison-regen span {
+  position: absolute; top: -40px; font-size: calc(22px * var(--s)); line-height: 1; opacity: 0;
+  animation: saison-fall var(--t) cubic-bezier(.35, .1, .6, 1) var(--d) both;
+}
+.saison-weihnachten span { font-size: calc(26px * var(--s)); color: #6fa0d2; text-shadow: 0 0 3px rgb(255 255 255 / .9); }
+.saison-ostern span { font-size: calc(26px * var(--s)); }
+@keyframes saison-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: .9; }
+  80% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(200deg); }
+}
+.saison-ostern span { animation-name: saison-huepf; }
+@keyframes saison-huepf {
+  0% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: .95; }
+  85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(25deg); }
+}
+.ruhig .saison-regen { display: none; }
+@media (prefers-reduced-motion: reduce) { .saison-regen { display: none; } }
 
 /* Marken-Schritt: Abkürzungen ganz oben, kompakt in einer Reihe */
 .marken-schnell { margin-bottom: 14px; }
