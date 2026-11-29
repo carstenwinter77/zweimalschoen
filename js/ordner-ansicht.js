@@ -771,7 +771,7 @@ function renderMaterial(schritt) {
     h('button', { type: 'button', class: 'ordner-kein-material', onclick: keins },
       h('span', { class: 'ordner-kein-material-text' }, h('strong', {}, 'Kein besonderes Material'), h('span', {}, 'Tippen und direkt zum Preis')),
       h('span', { class: 'ordner-kein-material-pfeil', 'aria-hidden': 'true' }, '→')),
-    h('p', { class: 'erklaerung' }, 'Nur bei Seide, Cashmere, Leinen, Alpaka, Merino oder Daunen. Steht weniger als 100 % auf dem Etikett, zählt der Aufschlag anteilig.'),
+    h('p', { class: 'erklaerung' }, 'Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle und Daunen. Steht weniger als 100 % auf dem Etikett, wird der Aufschlag je nach prozentualem Anteil berechnet.'),
     h('div', { class: 'ordner-materialien' }, zeilen),
     summe,
     h('div', { class: 'aktionen' },
