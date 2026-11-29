@@ -4,7 +4,7 @@ import { h, leere } from './dom.js';
 import { berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.js';
 import { erkenne, finde, haeufig, merkeNutzung, zuletzt } from './suche.js';
 import { buchstabe } from './pricing.js';
-import { oberkategorienAn, vorlesenAn } from './ansicht.js';
+import { haeufigAn, oberkategorienAn, vorlesenAn } from './ansicht.js';
 
 let daten = null;
 let fehler = null;
@@ -394,8 +394,8 @@ function oeffneSuche({ sprechen = false } = {}) {
     const text = feld.value.trim();
     if (!text) {
       const z = zuletzt(daten, 4);
-      const ht = haeufig(daten.teile, 'teile', 6);
-      const hm = haeufig(daten.marken, 'marken', 6);
+      const ht = haeufigAn() ? haeufig(daten.teile, 'teile', 6) : [];
+      const hm = haeufigAn() ? haeufig(daten.marken, 'marken', 6) : [];
       leere(ergebnis,
         !z.length && !ht.length && h('p', { class: 'erklaerung' }, 'Tippen oder sprechen, zum Beispiel „Esprit Bluse“ oder „Jack Wolfskin Winterjacke“. Tippfehler und ungefähre Namen erkennt die Suche auch.'),
         z.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Zuletzt'),
@@ -588,7 +588,7 @@ function renderTeil(schritt) {
     }
     const oberliste = bereich === 'teile' && mitOber ? (daten.oberkategorien ?? []) : [];
     const zurUebersicht = () => h('button', { type: 'button', class: 'knopf knopf-leise ober-zurueck', onclick: () => waehleOber(null) }, '‹ Alle Kategorien');
-    const oft = bereich === 'teile' && !ober ? haeufig(daten.teile, 'teile', 6) : [];
+    const oft = haeufigAn() && bereich === 'teile' && !ober ? haeufig(daten.teile, 'teile', 6) : [];
     const oftZeile = oft.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Häufig bei dir'), h('div', { class: 'kacheln kacheln-kompakt ordner-haeufig' }, oft.map(tile))];
     if (oberliste.length && !ober) {
       // Stufe 1: Oberkategorien. Ein Kleidungsstück darf in mehreren stecken.
@@ -695,7 +695,7 @@ function renderMarke(schritt) {
         h('div', { class: 'marken-schnell marken-schnell-unten' }, schnell()));
       return;
     }
-    const oft = haeufig(daten.marken, 'marken', 6);
+    const oft = haeufigAn() ? haeufig(daten.marken, 'marken', 6) : [];
     leere(ergebnisse,
       h('p', { class: 'erklaerung' }, 'Marke suchen, Buchstaben antippen oder durchscrollen. „A“ heißt Absprache: Preis mit Google Lens prüfen.'),
       oft.length > 0 && h('section', { class: 'ordner-gruppe', 'aria-label': 'Häufig bei dir' },
@@ -752,11 +752,13 @@ function renderMaterial(schritt) {
         const a = Number(e.target.value);
         if (a > 0) s.materialien[m.id] = a; else delete s.materialien[m.id];
         wert.textContent = `${a} %`;
+        e.target.style.setProperty('--wert', `${a}%`);
         markiere(a);
         zeigeSumme();
       },
     });
     markiere(s.materialien[m.id] ?? 0);
+    regler.style.setProperty('--wert', `${s.materialien[m.id] ?? 0}%`);
     return h('div', { class: 'ordner-material' },
       h('div', { class: 'ordner-material-kopf' }, h('strong', {}, m.name), h('span', { class: 'kachel-unter' }, `+${euro(m.aufschlag)} bei 100 %`), wert),
       regler,
@@ -790,9 +792,21 @@ function renderErgebnis(schritt) {
   // Für „Zuletzt“ und „Häufig“ merken, einmal je Kleidungsstück und Marke.
   if (s.gemerkt !== key) { s.gemerkt = key; merkeNutzung(s.teil.id, s.marke?.id); }
   return [kopf(schritt, () => gehe('material')),
-    h('div', { class: 'ergebnis' }, preisKarte(r, true), rechenweg(r)),
+    h('div', { class: 'ergebnis' }, kwZeile(), preisKarte(r, true), rechenweg(r)),
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
+
+// Kalenderwoche für das Etikett (Carsten 29.11.2026): ISO-KW, am Freitag und Samstag schon die folgende Woche.
+export function etikettKW(datum = new Date()) {
+  const d = new Date(Date.UTC(datum.getFullYear(), datum.getMonth(), datum.getDate()));
+  const tag = datum.getDay(); // 0 = Sonntag … 5 = Freitag, 6 = Samstag
+  if (tag === 5 || tag === 6) d.setUTCDate(d.getUTCDate() + 7);
+  const wt = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - wt); // Donnerstag derselben Woche bestimmt das Jahr
+  const jahrStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil(((d - jahrStart) / 86400000 + 1) / 7);
+}
+const kwZeile = () => { const kw = etikettKW(); return h('p', { class: 'kw-hinweis', 'aria-label': `Kalenderwoche ${kw}` }, `KW ${kw}`); };
 
 // Preis zum Vorlesen: nur der Betrag, ohne „Preis“ und ohne „,00“ (also „20 €“, „12,50 €“).
 const ansage = (text) => text.replace(/,00(?=\D|$)/g, '').replace('–', 'bis');
@@ -845,6 +859,7 @@ function renderNeuware(schritt, lens) {
     h('form', { class: 'neupreis-form', onsubmit: (e) => { e.preventDefault(); feld.blur(); } },
       h('label', { class: 'neupreis-label', for: 'ordner-neupreis' }, 'Neupreis in Euro'),
       h('div', { class: 'neupreis-zeile' }, h('div', { class: 'feld-mit-x' }, feld, leeren), h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
+      kwZeile(),
       vorlesbar(h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'preis-label' }, 'Preis'), preis, weg),
         () => (s.neupreis > 0 ? ansage(euro(neuwarePreis(daten, s.neupreis).preis)) : 'Bitte zuerst den Neupreis eintragen.'))),
     h('details', { class: 'hilfe ordner-tabelle' },

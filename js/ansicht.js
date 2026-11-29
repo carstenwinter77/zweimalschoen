@@ -4,7 +4,7 @@ import { h, leere } from './dom.js';
 import { zeigeEinfuehrung } from './einfuehrung.js';
 
 const SCHLUESSEL = 'zms:ansicht';
-const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true };
+const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true, haeufig: false };
 
 const MODUS = [['auto', 'Automatisch (wie Gerät)'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
 const SCHRIFT = [['normal', 'Normal'], ['gross', 'Groß'], ['sehr-gross', 'Sehr groß']];
@@ -56,6 +56,8 @@ export function sprich(text, erzwingen = false) {
 export const freudeAn = () => einstellungen.freude;
 export const vorlesenAn = () => !!einstellungen.vorlesen;
 export const oberkategorienAn = () => einstellungen.oberkategorien !== false;
+// Carsten 29.11.2026: „Häufig bei dir“ nur auf Wunsch, Standard aus.
+export const haeufigAn = () => einstellungen.haeufig === true;
 
 // ---------- Haptik ----------
 // Android: Vibrations-Schnittstelle des Browsers.
@@ -127,6 +129,10 @@ export function initAnsicht(knopf, { geaendert } = {}) {
           h('button', { type: 'submit', class: 'loeschen', 'aria-label': 'Schließen' }, '✕')),
         schalter('Oberkategorien', 'An: erst die Warengruppe wählen (z. B. Jacken & Mäntel), dann das Kleidungsstück. Aus: alle Kleidungsstücke in einer langen Liste A–Z.', oberkategorienAn(), (v) => {
           setze('oberkategorien', v);
+          geaendert?.();
+        }),
+        schalter('Häufige Kleidungsstücke anzeigen', 'Zeigt oben die Kleidungsstücke und Marken, die auf diesem Gerät am häufigsten gewählt wurden.', haeufigAn(), (v) => {
+          setze('haeufig', v);
           geaendert?.();
         }),
         h('h3', { class: 'ansicht-zwischentitel' }, 'Ansicht und Hilfe'),

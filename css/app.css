@@ -950,3 +950,36 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
   :root[data-schrift='sehr-gross'] .daumenleiste { gap: 0; padding-left: 2px; padding-right: 2px; }
   :root[data-schrift='sehr-gross'] .preisleiste-marke { -webkit-line-clamp: 1; }
 }
+
+/* Schieberegler beim Material (Carsten 29.11.2026): Bahn hellrosa, Punkt kräftig, auch bei 0 % gut als Regler erkennbar.
+   --wert (aus JS) färbt den gewählten Teil der Bahn. */
+.ordner-material input[type='range'] {
+  --regler-bahn: #f6cfe4; --regler-rand: #e3a6c8; --regler-voll: var(--beere);
+  -webkit-appearance: none; appearance: none; background: transparent; height: 44px; cursor: pointer; margin: 4px 0;
+}
+.ordner-material input[type='range']::-webkit-slider-runnable-track {
+  height: 12px; border-radius: 999px; border: 1px solid var(--regler-rand);
+  background: linear-gradient(to right, var(--regler-voll) var(--wert, 0%), var(--regler-bahn) var(--wert, 0%));
+}
+.ordner-material input[type='range']::-moz-range-track {
+  height: 12px; border-radius: 999px; border: 1px solid var(--regler-rand); background: var(--regler-bahn);
+}
+.ordner-material input[type='range']::-moz-range-progress { height: 12px; border-radius: 999px; background: var(--regler-voll); }
+.ordner-material input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%;
+  background: var(--beere); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--regler-rand), 0 2px 6px rgb(0 0 0 / .25);
+}
+.ordner-material input[type='range']::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--beere); border: 4px solid #fff;
+  box-shadow: 0 0 0 2px var(--regler-rand), 0 2px 6px rgb(0 0 0 / .25);
+}
+.ordner-material input[type='range']:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus='hell']):not([data-kontrast='hell']) .ordner-material input[type='range'] { --regler-bahn: #5c2f4e; --regler-rand: #8a4f77; }
+}
+:root[data-modus='dunkel'] .ordner-material input[type='range'], :root[data-kontrast='dunkel'] .ordner-material input[type='range'] { --regler-bahn: #5c2f4e; --regler-rand: #8a4f77; }
+:root[data-kontrast='dunkel'] .ordner-material input[type='range'] { --regler-voll: #ffd34d; }
+:root[data-kontrast='hell'] .ordner-material input[type='range'] { --regler-bahn: #fff; --regler-rand: #000; --regler-voll: #000; }
+
+/* KW über dem Preis (Carsten 29.11.2026): klein, grau, rechtsbündig */
+.kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 15px; letter-spacing: .04em; color: var(--text-leise); }
