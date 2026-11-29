@@ -582,7 +582,41 @@ OBER_FARBEN = {
 }
 
 
-def ober_svg(name, hinten, vorne, farben=None):
+# Carsten 29.11.2026: Farben der Oberkategorien als „Markenfamilie“ (Vorschlag B):
+# jedes Bild zweifarbig aus Beere, Gold und Navy, Helligkeit wie im Original.
+BEERE = ['#360125', '#852767', '#c76aa6', '#f3d7e8']
+GOLD = ['#5a3d06', '#b8860b', '#e3bf5e', '#fbf0d0']
+NAVY = ['#141b36', '#222e59', '#6f7fb8', '#dde3f3']
+FAMILIE = {i: (BEERE, GOLD) for i in ['oberteile', 'strick', 'kleider', 'bademode', 'struempfe']}
+FAMILIE.update({i: (NAVY, BEERE) for i in ['anzuege', 'hosen', 'sport', 'textil', 'waesche']})
+FAMILIE.update({i: (GOLD, BEERE) for i in ['accessoires', 'jacken', 'leder', 'vintage']})
+
+
+def _hell(farbe):
+    f = farbe.lstrip('#')
+    f = ''.join(c * 2 for c in f) if len(f) == 3 else f
+    r, g, b = (int(f[k:k + 2], 16) / 255 for k in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _rampe(stopps, x):
+    x = min(max(x, 0), 1)
+    n = len(stopps) - 1
+    k = min(int(x * n), n - 1)
+    f = x * n - k
+    a = [int(stopps[k][j:j + 2], 16) for j in (1, 3, 5)]
+    b = [int(stopps[k + 1][j:j + 2], 16) for j in (1, 3, 5)]
+    return '#%02x%02x%02x' % tuple(round(a[j] + (b[j] - a[j]) * f) for j in range(3))
+
+
+def familie(text, stopps):
+    """Färbt ein Bild in eine Farbrampe um; Weiß bleibt weiß."""
+    return re.sub(r'#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b',
+                  lambda m: '#fff' if m.group(0).lower() in ('#fff', '#ffffff') else _rampe(stopps, _hell(m.group(0)) * 1.05),
+                  text)
+
+
+def ober_svg(name, hinten, vorne, farben=None, oid=None):
     a = BILDER[hinten][0]
     b = BILDER[vorne][0]
     fa, fb = farben or ({}, {})
@@ -590,6 +624,8 @@ def ober_svg(name, hinten, vorne, farben=None):
         a = a.replace(alt, neu)
     for alt, neu in fb.items():
         b = b.replace(alt, neu)
+    if oid in FAMILIE:
+        a, b = familie(a, FAMILIE[oid][0]), familie(b, FAMILIE[oid][1])
     inhalt = (f'<svg x="0" y="0" width="42" height="42" viewBox="0 0 64 64">{a}</svg>'
               f'<svg x="22" y="22" width="42" height="42" viewBox="0 0 64 64">{b}</svg>')
     return svg(name, inhalt)
@@ -621,7 +657,7 @@ def main():
     for o in daten.get('oberkategorien', []):
         if o['id'] not in OBER:
             raise SystemExit(f'Oberkategorie ohne Bild: {o["id"]}')
-        text = ober_svg(o['name'], *OBER[o['id']], OBER_FARBEN.get(o['id']))
+        text = ober_svg(o['name'], *OBER[o['id']], OBER_FARBEN.get(o['id']), o['id'])
         schluessel = hashlib.sha1(re.sub(r'<title>.*?</title>', '', text).encode()).hexdigest()
         if schluessel in gesehen:
             raise SystemExit(f'Doppeltes Bild: ober-{o["id"]} und {gesehen[schluessel]}')
