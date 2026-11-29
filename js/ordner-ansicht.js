@@ -556,10 +556,10 @@ function renderTeil(schritt) {
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
       u.kachel({ titel: 'Suche mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
-    // Reihenfolge: A–Z-Leiste (nur in der langen Liste), dann die Suche direkt über den Kleidungsstücken.
+    // A–Z-Leiste nur in der langen Liste.
     buchstaben.length > 1 && (ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
       buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Kleidungsstücken mit ${b}`, onclick: () => springe(b) }, b))),
-    mitX(suche, () => { teilSuche = ''; zeichne(); suche.focus(); }),
+    // Carsten 29.11.2026: kein eigenes Suchfeld mehr hier, gesucht wird über „Suchen“ in der Leiste unten.
     ergebnis];
 }
 
