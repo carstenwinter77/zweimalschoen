@@ -157,7 +157,8 @@ export function initAnsicht(knopf, { geaendert } = {}) {
             h('li', {}, 'Edles Material vom Etikett mit Anteil eintragen, sonst „Kein besonderes Material“.'),
             h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
             h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'),
-            h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.')),
+            h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.'),
+            h('li', {}, 'Sprechen: unten auf „Sprechen“ tippen, z. B. „Esprit Bluse“. Auf dem iPhone nur in Safari und nur, wenn Siri an ist (Einstellungen › Siri) und die Diktierfunktion an ist (Einstellungen › Allgemein › Tastatur). Sonst das Mikrofon der Tastatur nutzen.')),
           h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { dialog.close(); zeigeEinfuehrung(true); } }, 'Einführung noch einmal ansehen')),
         aktionen()));
   };

@@ -520,7 +520,7 @@ function oeffneSuche({ sprechen = false } = {}) {
       aufhoeren();
       if (!fertig) {
         status.textContent = gestartet ? 'Nichts verstanden. Noch einmal auf das Mikrofon tippen.'
-          : `Die Spracherkennung startet hier nicht. Meist ist auf dem iPhone die Diktierfunktion aus: Einstellungen › Allgemein › Tastatur › „Diktierfunktion“. ${tastatur}`;
+          : `Die Spracherkennung startet hier nicht. Auf dem iPhone müssen Siri (Einstellungen › Siri) und die Diktierfunktion (Einstellungen › Allgemein › Tastatur) eingeschaltet sein. ${tastatur}`;
         if (!gestartet) feld.focus();
       }
     }, 10000);
