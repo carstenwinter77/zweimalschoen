@@ -337,6 +337,10 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .rechenweg dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; }
 .rechenweg dt { margin: 0; }
 .rechenweg dd { margin: 0; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* „A“ (Absprache): Preisfindung noch nicht fertig, gelb statt lila (Carsten 29.11.2026). In allen Farbschemata dunkle Schrift. */
+.preis-karte.preis-offen, .preisleiste.preis-offen { background: var(--gold); color: #2a001c; }
+.preis-offen .preis-label, .preis-offen .kw-in-karte, .preisleiste.preis-offen .preisleiste-marke { color: #4a2a00 !important; }
+.preis-offen-hinweis { margin: 4px auto 0; max-width: 34em; font-size: 17px; line-height: 1.4; color: #2a001c; }
 .warnung { background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; margin: 12px 0 0; color: var(--warn-text); font-size: 16px; }
 .ok { color: var(--ok); font-weight: 400; }
 

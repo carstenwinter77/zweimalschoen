@@ -269,7 +269,7 @@ export function renderOrdner(umgebung) {
     renderUebersicht(liste.filter((x) => x.id !== 'ergebnis'), index),
     h('section', { class: 'buehne', 'aria-live': 'polite' }, inhalt),
     mitPreis && h('aside', { class: 'preis-spalte', 'aria-label': 'Preis' }, preisSpalteInhalt())),
-  mitPreis && h('button', { type: 'button', class: 'preisleiste', hidden: !s.teil, onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt()),
+  mitPreis && h('button', { type: 'button', class: `preisleiste${s.marke?.absprache ? ' preis-offen' : ''}`, hidden: !s.teil, onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt()),
   daumenleiste()];
 }
 
@@ -296,18 +296,25 @@ function preisSpalteInhalt() {
 // Nach jeder Änderung (z. B. am Material-Regler) Leiste und Spalte neu rechnen, ohne die Seite neu zu zeichnen.
 function aktualisierePreis() {
   const leiste = document.querySelector('.preisleiste');
-  if (leiste) { leere(leiste, preisleisteInhalt()); leiste.hidden = !s.teil; }
+  if (leiste) { leere(leiste, preisleisteInhalt()); leiste.hidden = !s.teil; leiste.classList.toggle('preis-offen', Boolean(s.marke?.absprache)); }
   const spalte = document.querySelector('.preis-spalte');
   if (spalte) leere(spalte, preisSpalteInhalt());
   const blatt = document.querySelector('.rechenweg-blatt[open] .blatt-inhalt');
   if (blatt) leere(blatt, preisSpalteInhalt());
 }
 
+// Aus der Mappe: „Bei besonderen Teilen bitte den Preis nach fachkundiger Beurteilung gestalten.“
+export const ABSPRACHE_HINWEIS = 'Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem Fachwissen fest. Der Betrag ist noch ohne Markenaufschlag.';
+
 function preisKarte(r, gross = false) {
   const preisText = spanne(r.von, r.bis, r.ab);
-  return vorlesbar(h('div', { class: `preis-karte${gross ? '' : ' preis-karte-klein'}`, role: 'status' },
+  // Carsten 29.11.2026: Bei „A“ (Absprache) ist die Preisfindung noch nicht fertig, deshalb gelb statt lila und ein Hinweis.
+  const offen = Boolean(s.marke?.absprache);
+  return vorlesbar(h('div', { class: `preis-karte${gross ? '' : ' preis-karte-klein'}${offen ? ' preis-offen' : ''}`, role: 'status' },
     h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : s.markeGesetzt ? 'ohne Marke' : 'Marke offen'}`),
-    h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText)), () => ansage(preisText));
+    h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText),
+    offen && h('p', { class: 'preis-offen-hinweis' }, ABSPRACHE_HINWEIS)),
+  () => (offen ? `${ansage(preisText)} ${ABSPRACHE_HINWEIS}` : ansage(preisText)));
 }
 
 // Rechenweg als Balken: Grundpreis, Marke und Material in eigenen Farben, darunter die Zeilen dazu.
