@@ -121,40 +121,62 @@ export function ostersonntag(jahr) {
 }
 
 // Carsten 29.11.2026: Weihnachtszeit (1. Advent bis 6. Januar) mit Schneeflocken,
-// Osterzeit (Palmsonntag bis Ostermontag) mit Ostereiern, Herbst und Halloween. Sonst null.
+// Osterzeit (Palmsonntag bis Ostermontag) mit Ostereiern, dazu Herbst, Halloween und alle weiteren Zeiten des Jahres.
 export function saison(jetzt = new Date()) {
   const tag = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-  const j = tag.getFullYear();
+  const j = tag.getFullYear(), m = tag.getMonth(), d = tag.getDate();
+  const plus = (datum, n) => new Date(datum.getFullYear(), datum.getMonth(), datum.getDate() + n);
+  // Carsten 29.11.2026: das ganze Jahr über eine passende Animation, besondere Tage zuerst.
+  if (m === 11 && d === 31) return 'silvester';
+  if (m === 0 && d === 1) return 'neujahr';
   const heiligabend = new Date(j, 11, 24);
   const advent = new Date(j, 11, 24 - heiligabend.getDay() - 21); // 4. Sonntag vor dem 25.12.
-  if (tag >= advent || (tag.getMonth() === 0 && tag.getDate() <= 6)) return 'weihnachten';
+  if (tag >= advent || (m === 0 && d <= 6)) return 'weihnachten';
   const ostern = ostersonntag(j);
-  const von = new Date(j, ostern.getMonth(), ostern.getDate() - 7), bis = new Date(j, ostern.getMonth(), ostern.getDate() + 1);
-  if (tag >= von && tag <= bis) return 'ostern';
-  // Carsten 29.11.2026: Halloween (24.–31. Oktober) mit Fledermäusen und Kürbissen, sonst ab Oktober Herbstblätter bis zum 1. Advent.
-  if (tag.getMonth() === 9 && tag.getDate() >= 24) return 'halloween';
-  if (tag.getMonth() === 9 || tag.getMonth() === 10) return 'herbst';
-  return null;
+  if (tag >= plus(ostern, -7) && tag <= plus(ostern, 1)) return 'ostern';
+  if (tag >= plus(ostern, -52) && tag <= plus(ostern, -46)) return 'fasching'; // Weiberfastnacht bis Aschermittwoch
+  if (m === 1 && d === 14) return 'valentin';
+  if (m === 9 && d >= 24) return 'halloween';
+  if (m === 9 || m === 10) return 'herbst';
+  if (m <= 1) return 'winter';
+  if (m <= 4) return 'fruehling';
+  if (m <= 7) return 'sommer';
+  return 'spaetsommer';
 }
 
+// Ohne eigene Grüße (gruss) kommen die üblichen Begrüßungen, nur mit dem Symbol der Jahreszeit.
+// Bewegung je Zeichen: Standard fallen; flieg = quer fliegen, steig = aufsteigen, funkel = aufleuchten,
+// o = Seifenblase, k = Feuerwerk (mit CSS gezeichnet, weil die Feuerwerk-Emojis eckige Bilder sind).
 const SAISON = {
+  silvester: { symbol: '🥂', zeichen: ['k', '✨', 'k', 'k', '✨'], anzahl: 16, gruss: [['Guten Rutsch!', 'Danke für deine Zeit und deine Hilfe in diesem Jahr.']] },
+  neujahr: { symbol: '🍀', zeichen: ['k', '✨', 'k', 'k', '✨'], anzahl: 16, gruss: [['Frohes neues Jahr!', 'Schön, dass du heute da bist.']] },
   weihnachten: { symbol: '🎄', zeichen: ['❄', '❅', '❆'], gruss: [['Schöne Adventszeit!', 'Danke, dass du in dieser Zeit für andere da bist.'], ['Frohe Weihnachtszeit!', 'Schön, dass du heute hier bist.']] },
-  herbst: { symbol: '🍂', zeichen: ['🍂', '🍁', '🍃', '🍁'], gruss: [['Schöner Herbsttag!', 'Schön, dass du heute da bist.'], ['Hallo im Herbst!', 'Danke für deine Zeit und deine Hilfe.']] },
-  halloween: { symbol: '🎃', zeichen: ['🦇', '🎃', '🦇', '🎃', '🦇'], gruss: [['Happy Halloween!', 'Schaurig schön, dass du heute da bist.'], ['Buh!', 'Keine Angst, nur ein Dankeschön für deine Hilfe.']] },
+  winter: { symbol: '⛄', zeichen: ['❄', '❅', '❆'], anzahl: 12 },
+  fasching: { symbol: '🎭', zeichen: ['🎊', '🎉', '🎭', '🎊'], gruss: [['Helau und Alaaf!', 'Schön, dass du heute da bist.'], ['Bunte Grüße!', 'Danke für deine Zeit und deine Hilfe.']] },
+  valentin: { symbol: '💕', zeichen: ['💕', '❤️', '💗', '❤️'], gruss: [['Alles Liebe!', 'Schön, dass du heute da bist.']] },
+  fruehling: { symbol: '🌸', zeichen: ['🌸', '🦋', '🌸', '🌼'] },
   ostern: { symbol: '🐣', zeichen: ['🥚', '🐣', '🐰', '🌷'], gruss: [['Frohe Ostern!', 'Schön, dass du heute da bist.'], ['Schöne Osterzeit!', 'Danke für deine Zeit und deine Hilfe.']] },
+  sommer: { symbol: '☀️', zeichen: ['o', 'o', '☀️', 'o', 'o'] },
+  spaetsommer: { symbol: '🌻', zeichen: ['🌻', '🍎', '🌻', '🍏'] },
+  herbst: { symbol: '🍂', zeichen: ['🍂', '🍁', '🍃', '🍁'], anzahl: 18, gruss: [['Schöner Herbsttag!', 'Schön, dass du heute da bist.'], ['Hallo im Herbst!', 'Danke für deine Zeit und deine Hilfe.']] },
+  halloween: { symbol: '🎃', zeichen: ['🦇', '🎃', '🦇', '🎃', '🦇'], gruss: [['Happy Halloween!', 'Schaurig schön, dass du heute da bist.'], ['Buh!', 'Keine Angst, nur ein Dankeschön für deine Hilfe.']] },
 };
+const BEWEGUNG = { '🦇': 'flieg', '🦋': 'flieg', '💕': 'steig', '❤️': 'steig', '💗': 'steig', o: 'blase', k: 'knall', '✨': 'funkel', '☀️': 'funkel' };
+const KLASSE = { silvester: 'feuerwerk', neujahr: 'feuerwerk', winter: 'weihnachten', fruehling: 'herbst', spaetsommer: 'herbst' };
 
-/** Kurzer Regen aus Schneeflocken oder Ostereiern, nur zur Begrüßung. */
+/** Kurzer Regen aus Schneeflocken, Blättern, Herzen … nur zur Begrüßung. */
 function saisonRegen(art) {
-  const zeichen = SAISON[art].zeichen;
-  const n = { weihnachten: 26, herbst: 18 }[art] ?? 14;
-  const regen = h('div', { class: `saison-regen saison-${art}`, 'aria-hidden': 'true' },
-    Array.from({ length: n }, (_, i) => h('span', {
-      // Fledermäuse fliegen quer über den Bildschirm, alles andere fällt.
-      class: zeichen[i % zeichen.length] === '🦇' ? 'flieg' : null,
-      style: `left:${Math.round(Math.random() * 96)}%;--h:${Math.round(8 + Math.random() * 55)}%;--d:${(Math.random() * 1.6).toFixed(2)}s;--t:${(2.6 + Math.random() * 1.6).toFixed(2)}s;`
-        + `--s:${(0.7 + Math.random() * 0.7).toFixed(2)};--x:${Math.round(Math.random() * 60 - 30)}px`,
-    }, zeichen[i % zeichen.length])));
+  const { zeichen, anzahl } = SAISON[art];
+  const n = anzahl ?? (art === 'weihnachten' ? 26 : 14);
+  const regen = h('div', { class: `saison-regen saison-${art} saison-${KLASSE[art] ?? art}`, 'aria-hidden': 'true' },
+    Array.from({ length: n }, (_, i) => {
+      const z = zeichen[i % zeichen.length];
+      return h('span', {
+        class: BEWEGUNG[z] ?? null,
+        style: `left:${Math.round(Math.random() * 96)}%;--h:${Math.round(8 + Math.random() * 55)}%;--d:${(Math.random() * 1.6).toFixed(2)}s;--t:${(2.6 + Math.random() * 1.6).toFixed(2)}s;`
+          + `--s:${(0.7 + Math.random() * 0.7).toFixed(2)};--x:${Math.round(Math.random() * 60 - 30)}px`,
+      }, z === 'o' || z === 'k' ? '' : z);
+    }));
   document.body.append(regen);
   setTimeout(() => regen.remove(), 5200);
 }
@@ -168,8 +190,9 @@ export function begruesse(jetzt = new Date()) {
     localStorage.setItem(GRUSS_KEY, heute);
   } catch { return; } // ohne Speicher lieber gar nicht, sonst kommt der Gruß bei jedem Start
   const zeit = saison(jetzt);
-  const auswahl = zeit ? SAISON[zeit].gruss : [...GRUSS[tageszeit(jetzt.getHours())], ...GRUSS.immer, ...(GRUSS.tag[jetzt.getDay()] ?? [])];
-  const [titel, text] = waehle(auswahl, zeit ? `gruss-${zeit}` : 'gruss');
+  const eigene = zeit && SAISON[zeit].gruss;
+  const auswahl = eigene ? SAISON[zeit].gruss : [...GRUSS[tageszeit(jetzt.getHours())], ...GRUSS.immer, ...(GRUSS.tag[jetzt.getDay()] ?? [])];
+  const [titel, text] = waehle(auswahl, eigene ? `gruss-${zeit}` : 'gruss');
   setTimeout(() => { zeige(titel, text, 'gruss', 3600, zeit && SAISON[zeit].symbol); if (zeit) saisonRegen(zeit); }, 400);
 }
 

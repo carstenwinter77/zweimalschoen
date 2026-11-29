@@ -699,7 +699,42 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(-10deg); }
 }
 .saison-halloween span { font-size: calc(26px * var(--s)); }
-.saison-halloween span.flieg { left: -50px !important; top: var(--h); animation-name: saison-flug; animation-timing-function: linear; }
+.saison-regen span.flieg { left: -50px !important; top: var(--h); animation-name: saison-flug; animation-timing-function: linear; }
+/* Valentinstag: Herzen steigen auf. Sommer: Seifenblasen steigen auf. Silvester: Feuerwerk leuchtet auf. */
+.saison-regen span.steig, .saison-regen span.blase { top: auto; bottom: -50px; animation-name: saison-steig; animation-timing-function: ease-out; }
+.saison-regen span.blase {
+  width: calc(28px * var(--s)); height: calc(28px * var(--s)); border-radius: 50%;
+  border: 1.5px solid rgb(120 170 220 / .8); background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / .95) 0 12%, rgb(180 215 245 / .25) 35%, rgb(240 180 220 / .18) 70%, transparent 72%);
+}
+@keyframes saison-steig {
+  0% { opacity: 0; transform: translate(0, 0) scale(.8); }
+  12% { opacity: .95; }
+  50% { transform: translate(calc(var(--x) * -1), -50dvh) scale(1); }
+  85% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--x), calc(-100dvh / var(--zoom, 1) - 40px)) scale(1.05); }
+}
+.saison-regen span.funkel { top: var(--h); font-size: calc(34px * var(--s)); animation-name: saison-funkel; animation-duration: calc(var(--t) * .6); }
+.saison-regen span.knall {
+  top: var(--h); width: 8px; height: 8px; border-radius: 50%; background: currentColor; color: #e3bf5e;
+  --r: calc(52px * var(--s)); --q: calc(37px * var(--s));
+  box-shadow: 0 calc(var(--r) * -1) currentColor, var(--q) calc(var(--q) * -1) currentColor, var(--r) 0 currentColor, var(--q) var(--q) currentColor,
+    0 var(--r) currentColor, calc(var(--q) * -1) var(--q) currentColor, calc(var(--r) * -1) 0 currentColor, calc(var(--q) * -1) calc(var(--q) * -1) currentColor;
+  animation-name: saison-knall; animation-duration: calc(var(--t) * .55); animation-timing-function: ease-out;
+}
+.saison-regen span.knall:nth-child(3n + 1) { color: #c76aa6; }
+.saison-regen span.knall:nth-child(3n + 2) { color: #6f9fd8; }
+@keyframes saison-knall {
+  0% { opacity: 0; transform: scale(.1); }
+  15% { opacity: 1; }
+  70% { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25) translateY(10px); }
+}
+@keyframes saison-funkel {
+  0% { opacity: 0; transform: scale(.2) rotate(0); }
+  30% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  60% { opacity: .9; transform: scale(1) rotate(30deg); }
+  100% { opacity: 0; transform: scale(1.4) rotate(45deg); }
+}
 @keyframes saison-flug {
   0% { opacity: 0; transform: translate(0, 0) scaleX(-1); }
   8% { opacity: .95; }
