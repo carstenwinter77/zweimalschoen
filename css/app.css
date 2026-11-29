@@ -34,7 +34,8 @@
   --rand-breite: 2px;
   --zoom: 1;
   --akzent: var(--beere);          /* Flächen: Hauptknopf, erledigte Schritte */
-  --akzent-stark: var(--pflaume);  /* Flächen: Preis-Karte, aktiver Schritt */
+  /* Carsten 29.11.2026: statt dunklem Brombeerton überall der Zweimalschön-Farbton aus dem Logo (#852767). */
+  --akzent-stark: #852767;         /* Flächen: Preis-Karte, aktiver Schritt */
 }
 
 /* ---------- Dunkler Modus ----------
@@ -46,7 +47,7 @@
     color-scheme: dark;
     --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
     --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #21111b;
-    --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #4e1240;
+    --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #852767;
     --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
   }
 }
@@ -55,7 +56,7 @@
   color-scheme: dark;
   --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
   --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #21111b;
-  --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #4e1240;
+  --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #852767;
   --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
 }
 
@@ -111,7 +112,7 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
   padding: 8px var(--abstand);
   background: var(--flaeche);
   color: var(--text);
-  border-bottom: 4px solid var(--pflaume);
+  border-bottom: 4px solid var(--akzent-stark);
 }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
 /* Original-Logo auf weißem Grund, damit es auch im Dunkelmodus lesbar bleibt. */
@@ -345,7 +346,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   border: 2px solid var(--beere); font-weight: 400; font-size: 18px;
 }
 .knopf-haupt { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
-@media (hover: hover) { .knopf-haupt:hover { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); } }
+@media (hover: hover) { .knopf-haupt:hover { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); filter: brightness(.88); } }
 .knopf-leise { background: var(--flaeche); color: var(--beere); }
 @media (hover: hover) { .knopf-leise:hover { background: var(--beere-hell); } }
 .aktionen .knopf { flex: 1 1 220px; }
@@ -856,18 +857,18 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 /* ---------- Rechenweg als Balken ---------- */
 .balken { display: flex; gap: 3px; height: 34px; margin: 4px 0 14px; border-radius: 10px; overflow: hidden; }
 .balken-teil { display: grid; place-items: center; min-width: 44px; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.balken-grund { background: #360125; }
-.balken-marke { background: #b0397f; }
+.balken-grund { background: #852767; }
+.balken-marke { background: #222e59; }
 .balken-material { background: #9f6e00; }
 .rechenweg-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .posten { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; }
 .posten-punkt { width: 12px; height: 12px; border-radius: 3px; background: var(--beere-rand); transform: translateY(1px); }
-.posten-grund .posten-punkt { background: #360125; }
-.posten-marke .posten-punkt { background: #b0397f; }
+.posten-grund .posten-punkt { background: #852767; }
+.posten-marke .posten-punkt { background: #222e59; }
 .posten-material .posten-punkt { background: #9f6e00; }
 .posten-rundung { color: var(--text-leise); font-size: .92em; }
 .posten-wert { font-variant-numeric: tabular-nums; white-space: nowrap; }
-:root[data-modus='dunkel'] .posten-grund .posten-punkt, :root[data-modus='dunkel'] .balken-grund { background: #7a2a63; }
+:root[data-modus='dunkel'] .posten-grund .posten-punkt, :root[data-modus='dunkel'] .balken-grund { background: #852767; }
 
 /* ---------- Blätter von unten (Suche, Rechenweg) ---------- */
 dialog.blatt {
@@ -1130,3 +1131,6 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
   .ansicht-bereich-pfeil { font-size: 22px; }
   .ansicht-kopf h2 { font-size: 20px; }
 }
+/* Rechenweg im Dunkelmodus: Marken-Blau etwas heller, damit es sich vom Hintergrund abhebt. */
+:root[data-modus='dunkel'] .posten-marke .posten-punkt, :root[data-modus='dunkel'] .balken-marke { background: #3f5196; }
+@media (prefers-color-scheme: dark) { :root:not([data-modus='hell']):not([data-modus='dunkel']):not([data-kontrast='hell']):not([data-kontrast='dunkel']) :is(.posten-marke .posten-punkt, .balken-marke) { background: #3f5196; } }
