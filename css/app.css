@@ -818,6 +818,13 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .knopf-mit-pfeil { display: flex; align-items: center; padding: 0 0 0 24px; overflow: hidden; }
 .knopf-mit-pfeil-text { flex: 1; text-align: center; padding: 10px 0; }
 .knopf-mit-pfeil .pfeil-feld { margin: 0 0 0 12px; width: 58px; padding: 0 16px; }
+/* Material-Karten mit Pfeilfeld rechts (Carsten 29.11.2026, Variante A): hellrosa bei 0 %, lila sobald ein Anteil gewählt ist. */
+.ordner-material.ordner-material-mit-pfeil { grid-template-columns: minmax(0, 1fr) auto; padding-right: 0; overflow: hidden; }
+.ordner-material-mit-pfeil > * { grid-column: 1; }
+.ordner-material-mit-pfeil > .material-weiter { grid-column: 2; grid-row: 1 / span 3; margin: -12px 0; width: 52px; padding: 0 15px; border: 0; cursor: pointer; background: var(--akzent); color: var(--auf-dunkel); }
+.ordner-material-mit-pfeil > .material-weiter.aus { background: var(--beere-hell); color: var(--akzent); }
+.material-weiter:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.material-weiter:active { filter: brightness(.9); }
 /* „Fertig 🎉 / Nächstes Kleidungsstück“: zwei ruhige Zeilen statt zufälligem Umbruch, am Laptop in einer Zeile. */
 .knopf-zeile { display: block; }
 .knopf-zeile:first-child { font-weight: 600; }
@@ -852,7 +859,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .ordner-material input[type='range'] { width: 100%; accent-color: var(--beere); min-height: 32px; }
 .ordner-schnellanteil { display: flex; gap: 8px; flex-wrap: wrap; }
 .knopf.knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 16px; flex: 1 1 70px; }
-.ordner-schnellanteil .knopf-klein { flex: 1 1 0; min-width: 0; padding: 6px 4px; white-space: nowrap; }
+.ordner-schnellanteil .knopf-klein { flex: 1 1 auto; min-width: 0; padding: 6px 4px; white-space: nowrap; }
 .ordner-schnellanteil .knopf-klein.aktiv { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
 .ordner-tabelle { margin-top: var(--abstand); }
 .ordner-tabelle .tabelle { max-width: 360px; }

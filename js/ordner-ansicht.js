@@ -747,12 +747,24 @@ function renderMaterial(schritt) {
         wert.textContent = `${a} %`;
         e.target.style.setProperty('--wert', `${a}%`);
         markiere(a);
+        weiter.classList.toggle('aus', a === 0);
         zeigeSumme();
       },
     });
+    // Carsten 29.11.2026 (Variante A): Pfeilfeld rechts an jeder Karte führt direkt zum Preis,
+    // damit man nicht bis „Weiter zum Preis“ wischen muss. Bei 0 % gilt dann 100 % dieses Materials.
+    const weiter = pfeilFeld('button');
+    weiter.type = 'button';
+    weiter.classList.add('material-weiter');
+    weiter.setAttribute('aria-label', `Mit ${m.name} weiter zum Preis`);
+    weiter.addEventListener('click', () => {
+      if (!(s.materialien[m.id] > 0)) s.materialien[m.id] = 100;
+      s.materialGesetzt = true; gehe('ergebnis');
+    });
+    weiter.classList.toggle('aus', !(s.materialien[m.id] > 0));
     markiere(s.materialien[m.id] ?? 0);
     regler.style.setProperty('--wert', `${s.materialien[m.id] ?? 0}%`);
-    return h('div', { class: 'ordner-material' },
+    return h('div', { class: 'ordner-material ordner-material-mit-pfeil' }, weiter,
       h('div', { class: 'ordner-material-kopf' }, h('strong', {}, m.name), h('span', { class: 'kachel-unter' }, `+${euro(m.aufschlag)} bei 100 %`), wert),
       regler,
       h('div', { class: 'ordner-schnellanteil' }, knoepfe));
@@ -773,8 +785,8 @@ function renderMaterial(schritt) {
 }
 
 // Pfeil als abgesetztes Feld am rechten Rand (Carsten 29.11.2026, Variante D).
-function pfeilFeld() {
-  const feld = h('span', { class: 'pfeil-feld', 'aria-hidden': 'true' });
+function pfeilFeld(tag = 'span') {
+  const feld = h(tag, tag === 'span' ? { class: 'pfeil-feld', 'aria-hidden': 'true' } : { class: 'pfeil-feld' });
   feld.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
   return feld;
 }
