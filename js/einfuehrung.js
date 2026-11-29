@@ -9,19 +9,22 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installiere
 const istIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const alsApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
+// Android: Chrome bietet meist einen eigenen Installieren-Knopf an (siehe oben). Sonst geht es über das Menü.
+const ANDROID_ANLEITUNG = 'Im Browser oben rechts auf das Menü (⋮) tippen, dann „Zum Startbildschirm hinzufügen“ oder „App installieren“.';
+
 function karten() {
   const liste = [
-    { symbol: '👋', titel: 'Willkommen beim Preisfinder', text: 'In wenigen Tipps zum richtigen Preis, genau wie im Ordner.' },
-    { symbol: '👕', titel: '1. Kleidungsstück wählen', text: 'Über die Oberkategorie, die Liste A–Z oder die Suche. Häufige Kleidungsstücke stehen bald ganz oben.' },
-    { symbol: '🏷️', titel: '2. Marke und Material', text: 'Teure Marken und edle Stoffe geben einen Aufschlag. Alles andere einfach überspringen.' },
-    { symbol: '💶', titel: 'Der Preis steht immer unten', text: 'Er rechnet bei jeder Wahl sofort mit. Antippen zeigt, wie er zustande kommt.' },
+    { symbol: '👋', titel: 'Willkommen beim Preisfinder', text: 'Mit wenigen Klicks zum richtigen Preis.' },
+    { symbol: '👕', titel: '1. Kleidungsstück auswählen', text: 'Über die Oberkategorie oder die alphabetische Liste den Grundpreis ermitteln.' },
+    { symbol: '🏷️', titel: '2. Marke und Material', text: 'Marken und edle Stoffe geben einen Aufschlag.' },
+    { symbol: '💶', titel: 'Der Preis steht immer unten', text: 'Er rechnet bei jedem Schritt mit. Antippen zeigt, wie der Preis zustande kommt.' },
     { symbol: '🎤', titel: 'Suchen oder sprechen', text: 'Unten auf „Sprechen“ tippen und zum Beispiel „Esprit Bluse“ sagen. Ungefähre Namen und Tippfehler versteht die Suche auch.' },
     { symbol: '👈', titel: 'Zurück mit einem Wisch', text: 'Vom linken Rand nach rechts wischen, und du bist eine Seite zurück. Oder unten auf „Zurück“.' },
   ];
   if (!alsApp()) {
     liste.push(istIOS
-      ? { symbol: '📲', titel: 'Als App auf den Home-Bildschirm', text: 'In Safari unten auf Teilen tippen (das Quadrat mit dem Pfeil nach oben), dann „Zum Home-Bildschirm“. So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.' }
-      : { symbol: '📲', titel: 'Als App installieren', text: 'So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.', installieren: true });
+      ? { symbol: '📲', titel: 'Als App auf dem Home-Bildschirm', text: 'Im Browser unten auf Teilen tippen (das Quadrat mit dem Pfeil nach oben), dann „Zum Home-Bildschirm“. So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.' }
+      : { symbol: '📲', titel: 'Als App auf dem Home-Bildschirm', text: 'So startet der Preisfinder wie eine App und funktioniert auch ohne Internet.', installieren: true });
   }
   return liste;
 }
@@ -56,9 +59,8 @@ export function zeigeEinfuehrung(erzwingen = false) {
     leere(d, h('div', { class: 'einf-inhalt' },
       h('div', { class: 'einf-symbol', 'aria-hidden': 'true' }, k.symbol),
       h('h2', { id: 'einf-titel' }, k.titel),
-      h('p', {}, k.text),
+      h('p', {}, k.installieren && !installieren ? `${ANDROID_ANLEITUNG} ${k.text}` : k.text),
       k.installieren && installieren && h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: async () => { installieren.prompt(); await installieren.userChoice.catch(() => {}); installieren = null; fertig(); } }, 'Jetzt installieren'),
-      k.installieren && !installieren && h('p', { class: 'erklaerung' }, 'Im Browser-Menü (⋮) auf „App installieren“ oder „Zum Startbildschirm hinzufügen“ tippen.'),
       h('div', { class: 'einf-punkte', 'aria-hidden': 'true' }, liste.map((_, n) => h('span', { class: n === i ? 'an' : '' }))),
       h('p', { class: 'einf-zaehler' }, `${i + 1} von ${liste.length}`),
       h('div', { class: 'einf-knoepfe' },
