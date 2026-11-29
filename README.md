@@ -7,6 +7,12 @@ Man tippt sich durch **Kleidungsstück → Marke → Material** und bekommt den 
 Dieses Dokument ist die **Übergabe-Doku**: Es beschreibt den Stand, den Aufbau, die Regeln und alles,
 was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an KI-Assistenten gleichermaßen.
 
+> **Grundregel: Die README wird bei jeder Änderung mitgepflegt.**
+> Wer (Mensch oder KI) etwas an der App ändert, aktualisiert im selben Commit auch diese README:
+> neue oder geänderte Funktionen, Dateien, Regeln, Einstellungen, Entscheidungen und den Stand oben
+> (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
+> So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
+
 > **Stand:** 29.11.2026, Service-Worker-Version `v134` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
@@ -371,7 +377,8 @@ Für Browser-Tests: In Testskripten vorher `localStorage` `zms:einfuehrung` = `1
 3. **`VERSION` in `sw.js` hochzählen**, neue Dateien in `DATEIEN` eintragen.
 4. Format der Preisliste geändert? `js/preisliste-pruefung.js` **und** `pruefePreisliste()` in `speichern.php` anpassen.
 5. Texte im Du, ohne Bindestrich-Trennung, Wortwahl wie in Abschnitt 11.
-6. Diese README aktualisieren, wenn sich Verhalten, Dateien oder Entscheidungen ändern.
+6. **Diese README im selben Commit aktualisieren** (Pflicht, siehe Grundregel oben): Funktionen, Dateien, Regeln,
+   Entscheidungen, offene Punkte und den Stand (Datum, `VERSION`). Ohne README-Aktualisierung ist eine Änderung nicht fertig.
 
 ### Typische Aufgaben
 
@@ -396,6 +403,7 @@ Nicht gefundene Wörter aus Praxistests dort ergänzen.
 
 ### Hinweise für KI-Assistenten
 
+- **Pflicht: Aktualisiere diese README bei jeder Änderung automatisch mit, ohne dass jemand darum bitten muss.**
 - Lies zuerst diese README, dann `js/ordner.js`, `js/ordner-ansicht.js` und `data/preisliste.json`.
 - Die Codekommentare nennen oft, wer was wann entschieden hat („Carsten 29.11.2026: …“). Diese Entscheidungen gelten.
 - Kein Build-Schritt, keine Bibliotheken einführen, keine Frameworks. Kein Tracking, keine externen Dienste, keine KI im Browser.
