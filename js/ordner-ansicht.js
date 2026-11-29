@@ -462,7 +462,11 @@ function renderTeil(schritt) {
   };
   // Einstellung geändert: zurück zur Übersicht.
   if (mitOber !== oberkategorienAn()) { mitOber = oberkategorienAn(); ober = null; }
-  const teile = daten.teile.filter((t) => t.bereich === bereich);
+  // Carsten 29.11.2026: Vintage und Textil sind eigene Kategorien unten in der Liste, kein Umschalter „Kategorie A–Z“ mehr.
+  bereich = 'teile';
+  const sonder = daten.bereiche.filter((b) => b.id !== 'teile').map((b) => ({
+    id: b.id, name: b.name, sonder: true, teile: daten.teile.filter((t) => t.bereich === b.id).map((t) => t.id) }));
+  const teile = daten.teile.filter((t) => t.bereich === 'teile');
   const gruppen = new Map();
   for (const t of teile) {
     const b = bereich === 'teile' ? buchstabe(t.name) : '';
@@ -491,7 +495,7 @@ function renderTeil(schritt) {
           : h('p', { class: 'erklaerung' }, 'Nichts gefunden. Anders schreiben oder über die Liste wählen. Bei besonderen Kleidungsstücken den Preis bitte nach fachkundiger Beurteilung festlegen.'));
       return;
     }
-    const oberliste = bereich === 'teile' && mitOber ? (daten.oberkategorien ?? []) : [];
+    const oberliste = mitOber && daten.oberkategorien?.length ? [...daten.oberkategorien].sort((a, b) => a.name.localeCompare(b.name, 'de')).concat(sonder) : [];
     const zurUebersicht = () => h('button', { type: 'button', class: 'knopf knopf-leise ober-zurueck', onclick: () => waehleOber(null) }, '‹ Alle Kategorien');
     const oft = haeufigAn() && bereich === 'teile' && !ober ? haeufig(daten.teile, 'teile', 6) : [];
     const oftZeile = oft.length > 0 && [h('h3', { class: 'zwischentitel' }, 'Häufig bei dir'), h('div', { class: 'kacheln kacheln-kompakt ordner-haeufig' }, oft.map(tile))];
@@ -500,7 +504,7 @@ function renderTeil(schritt) {
       leere(ergebnis,
         oftZeile,
         oft.length > 0 && h('h3', { class: 'zwischentitel' }, 'Alle Oberkategorien'),
-        h('div', { class: 'kacheln ordner-ober' }, [...oberliste].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((o) => u.kachel({
+        h('div', { class: 'kacheln ordner-ober' }, oberliste.map((o) => u.kachel({
           titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, onclick: () => waehleOber(o.id) }))),
         h('div', { class: 'kacheln kacheln-schnell ordner-alle' },
           u.kachel({ titel: 'Alle Kleidungsstücke A–Z', icon: '🔤', klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
@@ -513,6 +517,7 @@ function renderTeil(schritt) {
         .sort((a, b) => a.name.localeCompare(b.name, 'de'));
       leere(ergebnis,
         zurUebersicht(),
+        gewaehlt.id === 'vintage' && daten.hinweise?.vintage && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise.vintage),
         h('section', { class: 'ordner-gruppe', 'aria-label': gewaehlt.name },
           h('h3', { class: 'ordner-buchstabe' }, gewaehlt.name),
           h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile))));
@@ -524,14 +529,20 @@ function renderTeil(schritt) {
       !oberliste.length && oftZeile,
       sortiert.map(([b, liste]) => h('section', { class: b ? 'ordner-gruppe' : null, 'aria-label': b ? `Kleidungsstücke mit ${b}` : null },
         b && h('h3', { class: 'ordner-buchstabe', id: `teile-${b}` }, b),
-        h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))));
+        h('div', { class: 'kacheln kacheln-kompakt' }, liste.map(tile)))),
+      // Ohne Oberkategorien: Vintage und Textil als eigene Abschnitte am Ende der langen Liste.
+      !oberliste.length && sonder.map((o) => h('section', { class: 'ordner-gruppe', 'aria-label': o.name },
+        h('h3', { class: 'ordner-buchstabe', id: `teile-${o.id}` }, o.name),
+        o.id === 'vintage' && daten.hinweise?.vintage && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise.vintage),
+        h('div', { class: 'kacheln kacheln-kompakt' }, o.teile.map((id) => daten.teile.find((t) => t.id === id)).filter(Boolean)
+          .sort((a, b) => a.name.localeCompare(b.name, 'de')).map(tile)))));
     requestAnimationFrame(klebeOben);
   };
   const waehleOber = (id) => {
     ober = id;
     merke();
     // Vorlesen: sagen, wo man jetzt ist.
-    u.sprich(id === 'alle' ? 'Alle Kleidungsstücke von A bis Z' : id ? (daten.oberkategorien ?? []).find((o) => o.id === id)?.name?.replace('&', 'und') : 'Alle Kategorien');
+    u.sprich(id === 'alle' ? 'Alle Kleidungsstücke von A bis Z' : id ? [...(daten.oberkategorien ?? []), ...sonder].find((o) => o.id === id)?.name?.replace('&', 'und') : 'Alle Kategorien');
     // Nach dem Wechsel die Liste oben zeigen, nicht irgendwo mitten drin.
     zeige(id ? 'vor' : 'zurueck', () => requestAnimationFrame(() => document.querySelector('.ordner-teile')?.scrollIntoView({ block: 'start' })));
   };
@@ -540,20 +551,13 @@ function renderTeil(schritt) {
     autocomplete: 'off', enterkeyhint: 'search',
     oninput: (e) => { teilSuche = e.target.value; zeichne(); },
   });
-  const reiter = h('div', { class: 'segmente ordner-bereiche', role: 'group', 'aria-label': 'Liste' },
-    daten.bereiche.map((b) => h('button', {
-      type: 'button', class: `segment-knopf${bereich === b.id ? ' aktiv' : ''}`, 'aria-pressed': String(bereich === b.id),
-      onclick: () => { bereich = b.id; teilSuche = ''; ober = null; merke(); u.sprich(b.name.replace('A–Z', 'A bis Z')); zeige('vor'); },
-    }, bereichsName(b.name))));
   zeichne();
   return [kopf(schritt),
     h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
       u.kachel({ titel: 'Neuware mit Etikett', icon: '🏷️', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('neuware'); } }),
       u.kachel({ titel: 'Suche mit Google Lens', icon: '📷', klasse: 'kachel-neutral', onclick: () => { s.neupreis = null; gehe('lens'); } })),
-    // Reihenfolge: Liste wählen, A–Z, dann die Suche direkt über den Kleidungsstücken.
-    reiter,
-    bereich === 'vintage' && h('p', { class: 'hinweisband', role: 'note' }, daten.hinweise?.vintage),
-    buchstaben.length > 1 && (bereich !== 'teile' || ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
+    // Reihenfolge: A–Z-Leiste (nur in der langen Liste), dann die Suche direkt über den Kleidungsstücken.
+    buchstaben.length > 1 && (ober === 'alle' || !mitOber || !daten.oberkategorien?.length) && h('div', { class: 'abc abc-sprung', role: 'group', 'aria-label': 'Zu Anfangsbuchstabe springen' },
       buchstaben.map((b) => h('button', { type: 'button', class: 'abc-knopf', 'aria-label': `Zu Kleidungsstücken mit ${b}`, onclick: () => springe(b) }, b))),
     mitX(suche, () => { teilSuche = ''; zeichne(); suche.focus(); }),
     ergebnis];
