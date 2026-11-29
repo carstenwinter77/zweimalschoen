@@ -811,7 +811,13 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .ordner-kein-material-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .ordner-kein-material-text strong { font-size: 21px; font-weight: 600; line-height: 1.2; }
 .ordner-kein-material-text span { font-size: 15px; opacity: .9; }
-.ordner-kein-material-pfeil { font-size: 30px; line-height: 1; }
+.ordner-kein-material { padding-right: 0; overflow: hidden; }
+/* Pfeil als abgesetztes, dunkleres Feld am rechten Rand (Carsten 29.11.2026, Variante D). */
+.pfeil-feld { flex: none; align-self: stretch; display: grid; place-items: center; width: 56px; padding: 0 16px; margin: -12px 0 -12px auto; background: rgb(0 0 0 / .18); }
+.pfeil-feld svg { width: 100%; height: auto; max-height: 30px; }
+.knopf-mit-pfeil { display: flex; align-items: center; padding: 0 0 0 24px; overflow: hidden; }
+.knopf-mit-pfeil-text { flex: 1; text-align: center; padding: 10px 0; }
+.knopf-mit-pfeil .pfeil-feld { margin: 0 0 0 12px; width: 58px; padding: 0 16px; }
 .segment-knopf {
   flex: 1 1 110px; min-height: 46px; padding: 6px 12px; border-radius: 12px;
   border: var(--rand-breite) solid var(--beere-rand); background: var(--flaeche); color: var(--text);

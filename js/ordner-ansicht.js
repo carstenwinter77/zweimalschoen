@@ -763,12 +763,20 @@ function renderMaterial(schritt) {
     // Der häufigste Fall zuerst: ein Tipp, und es geht direkt zum Preis.
     h('button', { type: 'button', class: 'ordner-kein-material', onclick: keins },
       h('span', { class: 'ordner-kein-material-text' }, h('strong', {}, 'Kein besonderes Material'), h('span', {}, 'Tippen und direkt zum Preis')),
-      h('span', { class: 'ordner-kein-material-pfeil', 'aria-hidden': 'true' }, '→')),
+      pfeilFeld()),
     h('p', { class: 'erklaerung' }, 'Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle und Daunen. Steht weniger als 100 % auf dem Etikett, wird der Aufschlag je nach prozentualem Anteil berechnet.'),
     h('div', { class: 'ordner-materialien' }, zeilen),
     summe,
     h('div', { class: 'aktionen' },
-      h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: () => { s.materialGesetzt = true; gehe('ergebnis'); } }, 'Weiter zum Preis'))];
+      h('button', { type: 'button', class: 'knopf knopf-haupt knopf-mit-pfeil', onclick: () => { s.materialGesetzt = true; gehe('ergebnis'); } },
+        h('span', { class: 'knopf-mit-pfeil-text' }, 'Weiter zum Preis'), pfeilFeld()))];
+}
+
+// Pfeil als abgesetztes Feld am rechten Rand (Carsten 29.11.2026, Variante D).
+function pfeilFeld() {
+  const feld = h('span', { class: 'pfeil-feld', 'aria-hidden': 'true' });
+  feld.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+  return feld;
 }
 
 // ---------- Ergebnis ----------
