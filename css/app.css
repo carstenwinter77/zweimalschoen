@@ -431,7 +431,8 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 }
 
 /* Breite Ansicht: iPad quer, Desktop, Handy quer → Seitenleiste mit der Auswahl */
-@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+/* Carsten 29.11.2026: Seitenleiste nur am Computer (Maus) und am Handy quer; iPads und Tablets wie das Handy. */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px), (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
   .ablauf { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; align-items: start; }
   .uebersicht {
     margin: 0; padding: 0; flex-direction: column; align-items: stretch; gap: 12px;
@@ -451,7 +452,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 }
 
 /* Großer Bildschirm / Desktop */
-@media (min-width: 1200px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1200px) {
   :root { --kachel-min: 180px; --kachel-hoehe: 120px; }
 }
 
@@ -912,7 +913,7 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 .preis-karte-klein { padding: 18px 20px; }
 .preis-karte-klein .preis { font-size: clamp(36px, 16cqi, 64px); margin-bottom: 4px; }
 .preis-spalte .rechenweg, .blatt .rechenweg { margin-top: 12px; }
-@media (min-width: 768px) and (min-height: 521px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 521px) {
   :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
   :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
   :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
@@ -920,7 +921,7 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
   :root:not([data-schrift='sehr-gross']) .preisleiste { display: none !important; }
   :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
-@media (min-width: 1150px) and (min-height: 521px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1150px) and (min-height: 521px) {
   :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
   :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
   :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
@@ -928,7 +929,7 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
   :root[data-schrift='sehr-gross'] .preisleiste { display: none !important; }
   :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
-@media (min-width: 900px) and (min-height: 521px), (orientation: landscape) and (min-width: 1000px) {
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) and (min-height: 521px), (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 1000px) {
   /* :root:not(...) wie oben, sonst gewinnt die Regel darüber und die Schritte stehen als drei breite Balken oben. */
   :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte, .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste buehne spalte'; }
 }
@@ -1137,8 +1138,8 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 body:has(.daumenleiste) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
 .preisleiste { bottom: calc(56px + env(safe-area-inset-bottom)); }
-@media (min-width: 768px) and (min-height: 521px) { :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
-@media (min-width: 1150px) and (min-height: 521px) { :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 521px) { :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1150px) and (min-height: 521px) { :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
 
 /* ---------- Hinweis „Als App auf den Home-Bildschirm“ (Carsten 29.11.2026) ---------- */
 .install-hinweis {
