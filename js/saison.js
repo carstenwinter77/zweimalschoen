@@ -4,7 +4,7 @@
 
 export const ZEITEN = [
   { id: 'silvester', name: 'Silvester', symbol: '🥂', bild: 'Feuerwerk', von: '12-31', bis: '12-31' },
-  { id: 'neujahr', name: 'Neujahr', symbol: '🍀', bild: 'Feuerwerk', von: '01-01', bis: '01-01' },
+  { id: 'neujahr', name: 'Neujahr', symbol: '🍀', bild: 'Feuerwerk, Glücksbringer und Neujahrswünsche', von: '01-01', bis: '01-06' },
   { id: 'weihnachten', name: 'Weihnachtszeit', symbol: '🎄', bild: 'Tannenzweige und lila Kugeln', auto: '1. Advent bis 6. Januar' },
   { id: 'ostern', name: 'Ostern', symbol: '🐣', bild: 'Ostereier, Küken und Hasen', auto: 'Palmsonntag bis Ostermontag' },
   { id: 'fasching', name: 'Fasching', symbol: '🎭', bild: 'Konfetti und Masken', auto: 'Weiberfastnacht bis Aschermittwoch' },

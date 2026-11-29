@@ -119,7 +119,12 @@ export { ostersonntag } from './saison.js';
 // o = Seifenblase, z = Tannenzweig, b = Weihnachtskugel in Zweimalschön-Lila (Carsten 29.11.), k = Feuerwerk (mit CSS gezeichnet, weil die Feuerwerk-Emojis eckige Bilder sind).
 const SAISON = {
   silvester: { symbol: '🥂', zeichen: ['k', '✨', 'k', 'k', '✨'], anzahl: 16, gruss: [['Guten Rutsch!', 'Danke für deine Zeit und deine Hilfe in diesem Jahr.']] },
-  neujahr: { symbol: '🍀', zeichen: ['k', '✨', 'k', 'k', '✨'], anzahl: 16, gruss: [['Frohes neues Jahr!', 'Schön, dass du heute da bist.']] },
+  // Carsten 29.11.2026: Neujahr mit Glückwünschen, 1. bis 6. Januar (am 1. Januar sind die Läden meist zu).
+  neujahr: { symbol: '🍀', zeichen: ['k', '🍀', 'k', '🐞', '✨', 'k', '🐷', '🍀'], anzahl: 22, gruss: [
+    ['Frohes neues Jahr!', 'Viel Glück, Gesundheit und Freude im neuen Jahr. Schön, dass du da bist.'],
+    ['Ein gutes neues Jahr!', 'Alles Gute für dich im neuen Jahr und danke für deine Hilfe.'],
+    ['Prosit Neujahr!', 'Wir wünschen dir ein glückliches, gesundes neues Jahr.'],
+    ['Willkommen im neuen Jahr!', 'Schön, dass du wieder dabei bist. Auf ein gutes Jahr zusammen!']] },
   weihnachten: { symbol: '🎄', zeichen: ['z', 'b', 'z', 'b', 'z'], anzahl: 20, gruss: [['Schöne Adventszeit!', 'Danke, dass du in dieser Zeit für andere da bist.'], ['Frohe Weihnachtszeit!', 'Schön, dass du heute hier bist.']] },
   winter: { symbol: '⛄', zeichen: ['❄', '❅', '❆'], anzahl: 12 },
   fasching: { symbol: '🎭', zeichen: ['🎊', '🎉', '🎭', '🎊'], gruss: [['Helau und Alaaf!', 'Schön, dass du heute da bist.'], ['Bunte Grüße!', 'Danke für deine Zeit und deine Hilfe.']] },
