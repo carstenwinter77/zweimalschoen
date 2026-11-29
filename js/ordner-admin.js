@@ -288,7 +288,7 @@ function setzeOber(teilId, ids) {
   }
 }
 
-// ---------- Sicherung laden (Carsten 29.11.2026) ----------
+// ---------- Sicherung wiederherstellen (Carsten 29.11.2026) ----------
 // Eine früher heruntergeladene preisliste.json zurückholen. Die App kann die gültige Datei nicht selbst
 // überschreiben: Die Sicherung wird erst nach deutlicher Rückfrage zum Entwurf, danach wie jede Änderung
 // herunterladen und die Datei ersetzen.
@@ -301,7 +301,7 @@ function sicherungKnopf() {
     } });
     document.body.append(wahl);
     wahl.click();
-  } }, 'Sicherung laden …');
+  } }, 'Preisliste aus Sicherung wiederherstellen …');
 }
 
 function istPreisliste(x) {
@@ -315,7 +315,7 @@ async function pruefeSicherung(datei) {
   try { neu = JSON.parse(await datei.text()); } catch { neu = null; }
   if (!istPreisliste(neu)) {
     leere(sicherungBox, h('div', { class: 'pflege-sicherung-fehler', role: 'alert' },
-      h('p', {}, h('strong', {}, 'Diese Datei ist keine Preisliste. '), `„${datei.name}“ wurde nicht geladen, es hat sich nichts geändert.`),
+      h('p', {}, h('strong', {}, 'Diese Datei ist keine Preisliste. '), `„${datei.name}“ wurde nicht verwendet, es hat sich nichts geändert.`),
       h('p', { class: 'leise' }, `Eine Sicherung ist eine Datei wie „${PREISLISTE_DATEI}“, die vorher hier mit „Sicherung herunterladen“ oder „Entwurf herunterladen“ gespeichert wurde.`),
       h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => leere(sicherungBox) }, 'Schließen'))));
     sicherungBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -337,9 +337,9 @@ async function pruefeSicherung(datei) {
     box?.querySelector('.pflege-liste-aenderungen')?.setAttribute('open', '');
     box?.querySelector('.pflege-hilfe')?.setAttribute('open', '');
     box?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  } }, 'Ja, alle Preise ersetzen');
+  } }, 'Ja, Preisliste wiederherstellen');
   leere(sicherungBox, h('div', { class: 'pflege-sicherung-frage', role: 'alertdialog', 'aria-labelledby': 'sicherung-titel' },
-    h('p', { class: 'pflege-sicherung-titel', id: 'sicherung-titel' }, '⚠️ Wirklich alle Preise durch die Sicherung ersetzen?'),
+    h('p', { class: 'pflege-sicherung-titel', id: 'sicherung-titel' }, '⚠️ Preisliste wirklich aus der Sicherung wiederherstellen?'),
     h('p', {}, 'Die Sicherung ', h('strong', {}, `„${datei.name}“`), ` (${neu.stand ?? 'ohne Stand'}) mit ${neu.teile.length} Kleidungsstücken und ${neu.marken.length} Marken überspielt die komplette Preisliste: Grundpreise, Marken, Material, Oberkategorien, Regeln und Neuware.`),
     h('p', {}, unterschiede.length === 0
       ? 'Sie ist genau gleich wie die gültige Preisliste. Es würde sich nichts ändern.'
