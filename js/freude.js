@@ -146,11 +146,11 @@ export function saison(jetzt = new Date()) {
 
 // Ohne eigene Grüße (gruss) kommen die üblichen Begrüßungen, nur mit dem Symbol der Jahreszeit.
 // Bewegung je Zeichen: Standard fallen; flieg = quer fliegen, steig = aufsteigen, funkel = aufleuchten,
-// o = Seifenblase, k = Feuerwerk (mit CSS gezeichnet, weil die Feuerwerk-Emojis eckige Bilder sind).
+// o = Seifenblase, z = Tannenzweig, b = Weihnachtskugel in Zweimalschön-Lila (Carsten 29.11.), k = Feuerwerk (mit CSS gezeichnet, weil die Feuerwerk-Emojis eckige Bilder sind).
 const SAISON = {
   silvester: { symbol: '🥂', zeichen: ['k', '✨', 'k', 'k', '✨'], anzahl: 16, gruss: [['Guten Rutsch!', 'Danke für deine Zeit und deine Hilfe in diesem Jahr.']] },
   neujahr: { symbol: '🍀', zeichen: ['k', '✨', 'k', 'k', '✨'], anzahl: 16, gruss: [['Frohes neues Jahr!', 'Schön, dass du heute da bist.']] },
-  weihnachten: { symbol: '🎄', zeichen: ['❄', '❅', '❆'], gruss: [['Schöne Adventszeit!', 'Danke, dass du in dieser Zeit für andere da bist.'], ['Frohe Weihnachtszeit!', 'Schön, dass du heute hier bist.']] },
+  weihnachten: { symbol: '🎄', zeichen: ['z', 'b', 'z', 'b', 'z'], anzahl: 20, gruss: [['Schöne Adventszeit!', 'Danke, dass du in dieser Zeit für andere da bist.'], ['Frohe Weihnachtszeit!', 'Schön, dass du heute hier bist.']] },
   winter: { symbol: '⛄', zeichen: ['❄', '❅', '❆'], anzahl: 12 },
   fasching: { symbol: '🎭', zeichen: ['🎊', '🎉', '🎭', '🎊'], gruss: [['Helau und Alaaf!', 'Schön, dass du heute da bist.'], ['Bunte Grüße!', 'Danke für deine Zeit und deine Hilfe.']] },
   valentin: { symbol: '💕', zeichen: ['💕', '❤️', '💗', '❤️'], gruss: [['Alles Liebe!', 'Schön, dass du heute da bist.']] },
@@ -161,7 +161,7 @@ const SAISON = {
   herbst: { symbol: '🍂', zeichen: ['🍂', '🍁', '🍃', '🍁'], anzahl: 18, gruss: [['Schöner Herbsttag!', 'Schön, dass du heute da bist.'], ['Hallo im Herbst!', 'Danke für deine Zeit und deine Hilfe.']] },
   halloween: { symbol: '🎃', zeichen: ['🦇', '🎃', '🦇', '🎃', '🦇'], gruss: [['Happy Halloween!', 'Schaurig schön, dass du heute da bist.'], ['Buh!', 'Keine Angst, nur ein Dankeschön für deine Hilfe.']] },
 };
-const BEWEGUNG = { '🦇': 'flieg', '🦋': 'flieg', '💕': 'steig', '❤️': 'steig', '💗': 'steig', o: 'blase', k: 'knall', '✨': 'funkel', '☀️': 'funkel' };
+const BEWEGUNG = { '🦇': 'flieg', '🦋': 'flieg', '💕': 'steig', '❤️': 'steig', '💗': 'steig', o: 'blase', k: 'knall', z: 'zweig', b: 'kugel', '✨': 'funkel', '☀️': 'funkel' };
 const KLASSE = { silvester: 'feuerwerk', neujahr: 'feuerwerk', winter: 'weihnachten', fruehling: 'herbst', spaetsommer: 'herbst' };
 
 /** Kurzer Regen aus Schneeflocken, Blättern, Herzen … nur zur Begrüßung. */
@@ -175,7 +175,7 @@ function saisonRegen(art) {
         class: BEWEGUNG[z] ?? null,
         style: `left:${Math.round(Math.random() * 96)}%;--h:${Math.round(8 + Math.random() * 55)}%;--d:${(Math.random() * 1.6).toFixed(2)}s;--t:${(2.6 + Math.random() * 1.6).toFixed(2)}s;`
           + `--s:${(0.7 + Math.random() * 0.7).toFixed(2)};--x:${Math.round(Math.random() * 60 - 30)}px`,
-      }, z === 'o' || z === 'k' ? '' : z);
+      }, ['o', 'k', 'z', 'b'].includes(z) ? '' : z);
     }));
   document.body.append(regen);
   setTimeout(() => regen.remove(), 5200);

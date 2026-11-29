@@ -730,6 +730,10 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   70% { opacity: .9; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.25) translateY(10px); }
 }
+.saison-regen span.zweig, .saison-regen span.kugel { width: calc(32px * var(--s)); height: calc(30px * var(--s)); background: center / contain no-repeat; }
+.saison-regen span.zweig { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M6 42 L42 6' stroke='%235b3a1e' stroke-width='2.2' stroke-linecap='round'/><g stroke='%232e7d4f' stroke-width='2.4' stroke-linecap='round'><path d='M12 36l-6-2M12 36l2 6M17 31l-7-3M17 31l3 7M22 26l-7-3M22 26l3 7M27 21l-7-3M27 21l3 7M32 16l-6-3M32 16l3 6M37 11l-5-2M37 11l2 5'/></g><g stroke='%233f9a63' stroke-width='1.6' stroke-linecap='round'><path d='M14.5 33.5l-5-4M19.5 28.5l-5-4M24.5 23.5l-5-4M29.5 18.5l-5-4M34.5 13.5l-4-3'/></g></svg>"); width: calc(44px * var(--s)); height: calc(44px * var(--s)); }
+.saison-regen span.kugel { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M24 2v6' stroke='%23b8860b' stroke-width='1.5'/><rect x='19' y='7' width='10' height='6' rx='1.5' fill='%23c9a227'/><circle cx='24' cy='29' r='16' fill='%23852767'/><circle cx='24' cy='29' r='16' fill='url%28%23g%29'/><defs><radialGradient id='g' cx='.35' cy='.3' r='.75'><stop offset='0' stop-color='%23fff' stop-opacity='.55'/><stop offset='.35' stop-color='%23fff' stop-opacity='.08'/><stop offset='1' stop-color='%23360125' stop-opacity='.45'/></radialGradient></defs><path d='M10 27q14 6 28 0' stroke='%23e3bf5e' stroke-width='1.6' fill='none' opacity='.8'/></svg>"); }
+.saison-weihnachten span.zweig, .saison-weihnachten span.kugel { animation-name: saison-blatt; }
 @keyframes saison-funkel {
   0% { opacity: 0; transform: scale(.2) rotate(0); }
   30% { opacity: 1; transform: scale(1.15) rotate(20deg); }
