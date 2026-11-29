@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v149` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v150` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -110,7 +110,7 @@ Preis im Laden = Grundpreis des Kleidungsstücks + Markenaufschlag + Materialauf
 - **Strick und Sweatshirts/Hoodies** bekommen **immer** den halben Aufschlag (Feld `halbeMarke: true` am Kleidungsstück).
 - **Blazer (Jersey, Strick)** bekommt bewusst den **vollen** Aufschlag (Carsten, 29.11.2026).
 - „ab“-Preise unter 10 € bekommen den halben Aufschlag. Das ist so gewollt.
-- **„A“ = Absprache** (`absprache: true`): kein Aufschlag, stattdessen im Rechenweg der Hinweis „Prüfe den Preis mit Google
+- **„A“ = Absprache** (`absprache: true`): kein Aufschlag, stattdessen im Rechenweg der Hinweis „<Marke> steht in der Liste mit „A“ = Absprache. Prüfe den Preis mit Google
   Lens und/oder sprich mit einer Kollegin, wenn du dir nicht sicher bist.“ (Carsten 29.11.2026).
   Preisfeld und Preisleiste sind dann **gelb statt lila** (Preisfindung noch nicht fertig, Carsten 29.11.2026), im Preisfeld
   steht `ABSPRACHE_HINWEIS` (`js/ordner-ansicht.js`), frei nach der Mappe „Bei besonderen Teilen bitte den Preis nach
