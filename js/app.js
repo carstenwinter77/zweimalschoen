@@ -32,7 +32,6 @@ function methodenReiter() {
 }
 
 const app = document.getElementById('app');
-const filialName = document.getElementById('filiale-name');
 
 const ctx = {
   filialen: null,
@@ -631,7 +630,6 @@ async function start() {
     raeumeAlteLokaleDatenAuf();
     ctx.daten = await ladeDaten(ctx.filiale.id);
     await ladeOrdner();
-    filialName.textContent = `Filiale ${ctx.daten.filiale?.name ?? ctx.filiale.name}`;
     render();
     // Hinweis „Als App auf den Home-Bildschirm“ oben, bis er weggeklickt oder die App installiert ist.
     const hinweis = installHinweis();

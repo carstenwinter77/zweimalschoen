@@ -562,18 +562,28 @@ OBER = {
     'hosen': ('hose-jeans-lang-und-7-8', 'hose-shorts'),
     'kleider': ('kleid-festlich', 'rock-kurz'),
     'anzuege': ('blazer-jackett', 'anzug-hosenanzug-2-teile'),
-    'leder': ('lederrock', 'lederjacke-echt'),
+    'leder': ('handschuhe-leder', 'lederjacke-echt'),
     'sport': ('sporthose-kurz', 'sportshirt-funktion'),
     'waesche': ('schlafanzug-lang', 'bh-spitze'),
-    'bademode': ('badehose', 'bikini'),
+    'bademode': ('badeanzug-tankini', 'dirndl-zweiteilig'),
     'accessoires': ('gurtel-breit', 'mutze-woll-u-a'),
     'struempfe': ('strumpfhose-dick-neuwertig', 'socken-strumpfe-paar'),
 }
 
 
-def ober_svg(name, hinten, vorne):
+# Carsten 29.11.2026: Bluse und Kleid in Zweimalschön-Lila, bei Leder ein dunkelbrauner Handschuh.
+OBER_FARBEN = {
+    'oberteile': {'#fff4d6': '#852767', '#c9a86a': '#5e1a49'},
+    'kleider': {'#9b2226': '#852767', '#6f181b': '#5e1a49'},
+    'leder': {'#6b3f22': '#4a2814', '#4a2a16': '#2e170a', '#8a5a39': '#6b4128'},
+}
+
+
+def ober_svg(name, hinten, vorne, farben=None):
     a = BILDER[hinten][0]
     b = BILDER[vorne][0]
+    for alt, neu in (farben or {}).items():
+        a = a.replace(alt, neu)
     inhalt = (f'<svg x="0" y="0" width="42" height="42" viewBox="0 0 64 64">{a}</svg>'
               f'<svg x="22" y="22" width="42" height="42" viewBox="0 0 64 64">{b}</svg>')
     return svg(name, inhalt)
@@ -605,7 +615,7 @@ def main():
     for o in daten.get('oberkategorien', []):
         if o['id'] not in OBER:
             raise SystemExit(f'Oberkategorie ohne Bild: {o["id"]}')
-        text = ober_svg(o['name'], *OBER[o['id']])
+        text = ober_svg(o['name'], *OBER[o['id']], OBER_FARBEN.get(o['id']))
         schluessel = hashlib.sha1(re.sub(r'<title>.*?</title>', '', text).encode()).hexdigest()
         if schluessel in gesehen:
             raise SystemExit(f'Doppeltes Bild: ober-{o["id"]} und {gesehen[schluessel]}')
