@@ -499,7 +499,9 @@ export function zeigeOrdnerAdmin(app, umgebung) {
 
   leere(app, h('div', { class: 'admin pflege' },
     h('div', { class: 'admin-kopf' },
-      h('h2', {}, 'Preisliste'),
+      // Carsten 29.11.2026: Hinweis für die Testphase, bis der Bereich auf dem Webspace geschützt ist.
+      h('div', { class: 'admin-titel' }, h('h2', {}, 'Preisliste'),
+        h('p', { class: 'admin-schutz-hinweis' }, h('span', { 'aria-hidden': 'true' }, '🔒 '), 'Dieser Bereich ist später passwortgeschützt.')),
       h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: fertig }, 'Fertig')),
     h('div', { class: 'pflege-formel' },
       h('p', { class: 'pflege-formel-titel' }, 'So rechnet die App jeden Preis:'),
