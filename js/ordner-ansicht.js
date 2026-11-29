@@ -774,7 +774,7 @@ function renderMaterial(schritt) {
   return [kopf(schritt, () => gehe('marke')),
     // Der häufigste Fall zuerst: ein Tipp, und es geht direkt zum Preis.
     h('button', { type: 'button', class: 'ordner-kein-material', onclick: keins },
-      h('span', { class: 'ordner-kein-material-text' }, h('strong', {}, 'Kein besonderes Material'), h('span', {}, 'Tippen und direkt zum Preis')),
+      h('span', { class: 'ordner-kein-material-text' }, h('strong', {}, 'Kein besonderes Material'), h('span', {}, 'Weiter zum Preis')),
       pfeilFeld()),
     h('p', { class: 'erklaerung' }, 'Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle und Daunen. Steht weniger als 100 % auf dem Etikett, wird der Aufschlag je nach prozentualem Anteil berechnet.'),
     h('div', { class: 'ordner-materialien' }, zeilen),

@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v139` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v140` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -46,6 +46,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
 - **Marke**: 564 Marken aus dem Ordner, per Suche oder Buchstabenleiste A–Z. „Ohne Marke“ ist immer möglich.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
+  Oben „Kein besonderes Material / Weiter zum Preis“; ist der Knopf breiter als 520 px (Tablet, iPad, Laptop), stehen
+  beide Texte in einer Zeile (Container-Abfrage).
   „Kein besonderes Material“ (oben) und „Weiter zum Preis“ (unten) tragen rechts ein abgesetztes, dunkleres Pfeilfeld
   (`pfeilFeld()` in `js/ordner-ansicht.js`, Carsten 29.11.2026, Variante D). Jede Material-Karte hat rechts ebenfalls ein Pfeilfeld
   (hellrosa bei 0 %, lila mit Anteil), das direkt zum Preis führt; bei 0 % gilt dann 100 % dieses Materials (Variante A).
