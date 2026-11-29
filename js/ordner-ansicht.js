@@ -304,7 +304,7 @@ function aktualisierePreis() {
 }
 
 // Aus der Mappe: „Bei besonderen Teilen bitte den Preis nach fachkundiger Beurteilung gestalten.“
-export const ABSPRACHE_HINWEIS = 'Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem Fachwissen fest. Der Betrag ist noch ohne Markenaufschlag.';
+export const ABSPRACHE_HINWEIS = 'Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem Fachwissen fest.';
 
 function preisKarte(r, gross = false) {
   const preisText = spanne(r.von, r.bis, r.ab);
