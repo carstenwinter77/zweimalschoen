@@ -571,19 +571,25 @@ OBER = {
 }
 
 
-# Carsten 29.11.2026: Bluse und Kleid in Zweimalschön-Lila, bei Leder ein dunkelbrauner Handschuh.
+# Carsten 29.11.2026: Bluse und Kleid in Zweimalschön-Lila, bei Leder ein dunkelbrauner Handschuh,
+# Strumpfhose hautfarben, BH hellblau. Je Oberkategorie: (Farben hinten, Farben vorne).
 OBER_FARBEN = {
-    'oberteile': {'#fff4d6': '#852767', '#c9a86a': '#5e1a49'},
-    'kleider': {'#9b2226': '#852767', '#6f181b': '#5e1a49'},
-    'leder': {'#6b3f22': '#4a2814', '#4a2a16': '#2e170a', '#8a5a39': '#6b4128'},
+    'oberteile': ({'#fff4d6': '#852767', '#c9a86a': '#5e1a49'}, {}),
+    'kleider': ({'#9b2226': '#852767', '#6f181b': '#5e1a49'}, {}),
+    'leder': ({'#6b3f22': '#4a2814', '#4a2a16': '#2e170a', '#8a5a39': '#6b4128'}, {}),
+    'struempfe': ({'#2b2b30': '#e8b896', '#111': '#c4916c'}, {}),
+    'waesche': ({}, {'#2d2d3a': '#8ec5ea', '#1a1a22': '#4f8fbf'}),
 }
 
 
 def ober_svg(name, hinten, vorne, farben=None):
     a = BILDER[hinten][0]
     b = BILDER[vorne][0]
-    for alt, neu in (farben or {}).items():
+    fa, fb = farben or ({}, {})
+    for alt, neu in fa.items():
         a = a.replace(alt, neu)
+    for alt, neu in fb.items():
+        b = b.replace(alt, neu)
     inhalt = (f'<svg x="0" y="0" width="42" height="42" viewBox="0 0 64 64">{a}</svg>'
               f'<svg x="22" y="22" width="42" height="42" viewBox="0 0 64 64">{b}</svg>')
     return svg(name, inhalt)

@@ -137,7 +137,7 @@ export function initAnsicht(knopf, { geaendert } = {}) {
       ] },
     { id: 'liste', symbol: '👕', titel: 'Kleidungsstücke', unter: () => `Oberkategorien ${anAus(oberkategorienAn())}, Häufige ${anAus(haeufigAn())}`,
       inhalt: () => [
-        schalter('Oberkategorien', 'An: erst die Warengruppe wählen (z. B. Jacken & Mäntel), dann das Kleidungsstück. Aus: alle Kleidungsstücke in einer langen Liste A–Z, Vintage und Textil am Ende.', oberkategorienAn(), (v) => { setze('oberkategorien', v); geaendert?.(); }),
+        schalter('Oberkategorien', 'An: erst die Warengruppe wählen (z. B. Jacken & Mäntel), dann das Kleidungsstück. Aus: alle Kleidungsstücke in einer langen Liste A–Z, Vintage und Textil & Handtücher am Ende.', oberkategorienAn(), (v) => { setze('oberkategorien', v); geaendert?.(); }),
         schalter('Häufige Kleidungsstücke anzeigen', 'Zeigt oben die Kleidungsstücke und Marken, die auf diesem Gerät am häufigsten gewählt wurden.', haeufigAn(), (v) => { setze('haeufig', v); geaendert?.(); }),
       ] },
     { id: 'gefuehl', symbol: '✨', titel: 'Vorlesen, Haptik und Animation', unter: () => `Vorlesen ${anAus(einstellungen.vorlesen)}, Haptik ${anAus(einstellungen.haptik)}`,
