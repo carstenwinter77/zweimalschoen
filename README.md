@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v146` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v147` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -46,9 +46,11 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
 - **Marke**: 564 Marken aus dem Ordner, per Buchstabenleiste A–Z (auf dem Handy 9 schmale Buchstaben je Zeile, also drei
   Zeilen) oder über das Suchfeld unten in der Daumenleiste. Das eigene Suchfeld unter den Buchstaben ist entfernt
-  (Carsten 29.11.2026). Über den Buchstaben ein Hinweis mit rundem „i“: „Zum Suchen Buchstaben antippen oder
-  durchscrollen. „A“ steht für Absprache.“ Oben „Ohne Marke“ und „Google Lens“ einzeilig nebeneinander, so groß wie „Neuware mit Etikett“
-  und „Suche mit Google Lens“ auf der Startseite.
+  (Carsten 29.11.2026). Über den Buchstaben ein Hinweis mit rundem „i“: „Zum Suchen der Marke den Buchstaben antippen
+  oder durchscrollen. „A“ steht für Absprache.“ Oben eine kleine quadratische **Lupe** (`.lupe-knopf`), daneben „Ohne Marke“
+  und „Google Lens“, alle drei in einer Reihe. Ein Tipp auf die Lupe klappt an ihrer Stelle ein breites Suchfeld auf
+  (statt der drei Knöpfe), das ✕ schließt es wieder und bringt die Knöpfe zurück (Carsten 29.11.2026). Bei sehr großer
+  Schrift auf Handys unter 380 px fallen die Icons der beiden Kacheln weg, damit die Titel lesbar bleiben.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
   Oben „Kein besonderes Material / Weiter zum Preis“; ist der Knopf breiter als 520 px (Tablet, iPad, Laptop), stehen
   beide Texte in einer Zeile (Container-Abfrage). Der Erklärtext zum Materialaufschlag hat ebenfalls das runde „i“.
@@ -112,7 +114,9 @@ Preis im Laden = Grundpreis des Kleidungsstücks + Markenaufschlag + Materialauf
   Preisfeld und Preisleiste sind dann **gelb statt lila** (Preisfindung noch nicht fertig, Carsten 29.11.2026), im Preisfeld
   steht `ABSPRACHE_HINWEIS` (`js/ordner-ansicht.js`), frei nach der Mappe „Bei besonderen Teilen bitte den Preis nach
   fachkundiger Beurteilung gestalten“: „Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem
-  Fachwissen fest.“
+  Fachwissen fest.“ Der Satz steht **fett**, und vor dem Preis (im Preisfeld und in der Preisleiste) steht ein
+  **Warndreieck mit Ausrufezeichen** (`warnZeichen()`), damit klar ist, dass das noch nicht der richtige Preis ist
+  (Carsten 29.11.2026).
 - Unbekannte Marke oder „ohne Marke“: kein Aufschlag.
 - Doppelte Marken im Ordner: der höhere Wert gilt. Steht eine Marke einmal mit A und einmal ohne, gilt A.
 - Zweitnamen über das Feld `auch` (z. B. „edc by Esprit“ und „Esprit“ sind dieselbe Marke).

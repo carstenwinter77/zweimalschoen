@@ -1515,3 +1515,26 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 .marken-schnell + .info-hinweis + .abc { margin-top: 8px; }
 .abc + .marken-ergebnisse { margin-top: 14px; }
 .material-info { margin: 4px 0 12px; }
+/* Marke: Lupe klein und quadratisch links neben „Ohne Marke“ und „Google Lens“; aufgeklappt das Suchfeld über die ganze Breite (Carsten 29.11.2026). */
+.marken-oben { display: flex; gap: 6px; align-items: stretch; }
+.marken-oben > .ordner-schnell { flex: 1; min-width: 0; container-type: inline-size; }
+.lupe-knopf { flex: none; aspect-ratio: 1; min-height: 46px; display: grid; place-items: center; padding: 0; border: 2px dashed var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--akzent); cursor: pointer; }
+.lupe-knopf svg { width: 24px; height: 24px; }
+.lupe-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.marken-oben.offen .marken-suchfeld { flex: 1; animation: suche-auf .18s ease-out; transform-origin: left center; }
+@keyframes suche-auf { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }
+.ruhig .marken-oben.offen .marken-suchfeld { animation: none; }
+.such-mit-x .suchfeld:placeholder-shown + .marken-suche-zu { display: block; }
+/* Kurze Titel („Ohne Marke“, „Google Lens“) neben der Lupe: Schrift an die schmalere Reihe anpassen. */
+.marken-oben .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 43px) / 6)); }
+
+/* Warndreieck vor dem Preis bei „A“ (Carsten 29.11.2026) */
+.warn-zeichen { display: inline-block; width: .78em; height: .78em; margin-right: .18em; vertical-align: -.04em; color: #2a001c; flex: none; }
+.warn-zeichen svg { display: block; width: 100%; height: 100%; }
+.preisleiste-preis .warn-zeichen { width: .9em; height: .9em; vertical-align: -.12em; }
+.preis-offen-hinweis strong { font-weight: 700; }
+/* Sehr große Schrift auf kleinen Handys: Icons in den Marken-Schnellkacheln weglassen, damit die Titel lesbar bleiben */
+@media (max-width: 379px) {
+  :root[data-schrift='sehr-gross'] .marken-oben .kachel-icon { display: none; }
+  :root[data-schrift='sehr-gross'] .marken-oben .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 16px) / 6)); }
+}

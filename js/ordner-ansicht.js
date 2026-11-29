@@ -281,7 +281,7 @@ function preisleisteInhalt() {
   return [h('span', { class: 'preisleiste-text' },
     h('span', { class: 'preisleiste-was' }, s.teil.name),
     h('span', { class: 'preisleiste-marke' }, s.marke ? (s.marke.absprache ? `${s.marke.name} · A = Absprache` : s.marke.name) : s.markeGesetzt ? 'ohne Markenaufschlag' : 'Marke noch offen')),
-  h('span', { class: 'preisleiste-preis' }, spanne(r.von, r.bis, r.ab)),
+  h('span', { class: 'preisleiste-preis' }, s.marke?.absprache && warnZeichen(), spanne(r.von, r.bis, r.ab)),
   h('span', { class: 'preisleiste-pfeil', 'aria-hidden': 'true' }, '›')];
 }
 function preisSpalteInhalt() {
@@ -306,14 +306,21 @@ function aktualisierePreis() {
 // Aus der Mappe: „Bei besonderen Teilen bitte den Preis nach fachkundiger Beurteilung gestalten.“
 export const ABSPRACHE_HINWEIS = 'Besonderes Teil: Schau es dir bitte genau an und leg den Preis mit deinem Fachwissen fest.';
 
+// Carsten 29.11.2026: Warndreieck vor dem Preis bei „A“, damit klar ist: Das ist noch nicht der richtige Preis.
+function warnZeichen() {
+  const z = h('span', { class: 'warn-zeichen', role: 'img', 'aria-label': 'Achtung, Preis noch offen' });
+  z.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 1.4 21h21.2z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.8" r="1.5" fill="#fff"/></svg>';
+  return z;
+}
+
 function preisKarte(r, gross = false) {
   const preisText = spanne(r.von, r.bis, r.ab);
   // Carsten 29.11.2026: Bei „A“ (Absprache) ist die Preisfindung noch nicht fertig, deshalb gelb statt lila und ein Hinweis.
   const offen = Boolean(s.marke?.absprache);
   return vorlesbar(h('div', { class: `preis-karte${gross ? '' : ' preis-karte-klein'}${offen ? ' preis-offen' : ''}`, role: 'status' },
     h('p', { class: 'preis-label' }, `${s.teil.name} · ${s.marke ? s.marke.name : s.markeGesetzt ? 'ohne Marke' : 'Marke offen'}`),
-    h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, preisText),
-    offen && h('p', { class: 'preis-offen-hinweis' }, ABSPRACHE_HINWEIS)),
+    h('p', { class: `preis${r.bis != null || r.ab ? ' preis-spanne' : ''}` }, offen && warnZeichen(), preisText),
+    offen && h('p', { class: 'preis-offen-hinweis' }, h('strong', {}, ABSPRACHE_HINWEIS))),
   () => (offen ? `${ansage(preisText)} ${ABSPRACHE_HINWEIS}` : ansage(preisText)));
 }
 
@@ -714,9 +721,25 @@ function renderMarke(schritt) {
     },
   });
   zeichne();
-  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, schnell()),
+  // Carsten 29.11.2026: kleine quadratische Lupe links neben „Ohne Marke“. Ein Tipp klappt das Suchfeld über die ganze Breite auf,
+  // das ✕ klappt es wieder zu. So bleiben Lupe, „Ohne Marke“ und „Google Lens“ in einer Reihe.
+  const oben = h('div', { class: 'marken-oben' });
+  const lupe = h('button', { type: 'button', class: 'lupe-knopf', 'aria-label': 'Marke suchen', 'aria-expanded': 'false' });
+  lupe.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  const zu = h('button', { type: 'button', class: 'feld-leeren marken-suche-zu', 'aria-label': 'Suche schließen' }, '✕');
+  const feldZeile = h('div', { class: 'feld-mit-x such-mit-x marken-suchfeld' }, suche, zu);
+  const auf = (offen) => {
+    leere(oben, offen ? feldZeile : [lupe, schnell()]);
+    oben.classList.toggle('offen', offen);
+    if (offen) suche.focus(); else lupe.focus({ preventScroll: true });
+  };
+  lupe.addEventListener('click', () => auf(true));
+  zu.addEventListener('click', () => { suche.value = ''; markenSuche = ''; zeichne(); auf(false); });
+  auf(Boolean(markenSuche));
+  if (!markenSuche) document.activeElement?.blur?.();
+  return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, oben),
     // Carsten 29.11.2026: Hinweis mit Info-Zeichen über den Buchstaben.
-    h('p', { class: 'info-hinweis' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Zum Suchen Buchstaben antippen oder durchscrollen. „A“ steht für Absprache.')),
+    h('p', { class: 'info-hinweis' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Zum Suchen der Marke den Buchstaben antippen oder durchscrollen. „A“ steht für Absprache.')),
     leiste, ergebnisse]; // Suchfeld unter den Buchstaben entfernt (Carsten 29.11.2026), gesucht wird unten in der Daumenleiste.
 }
 
