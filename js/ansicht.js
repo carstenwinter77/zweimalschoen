@@ -3,9 +3,10 @@
 import { h, leere } from './dom.js';
 import { zeigeEinfuehrung } from './einfuehrung.js';
 import { alsApp, anleitungInhalt } from './installieren.js';
+import { ZEITEN, autoFenster, festerZeitraum, mmtt, saison } from './saison.js';
 
 const SCHLUESSEL = 'zms:ansicht';
-const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true, haeufig: false };
+const STANDARD = { modus: 'auto', schrift: 'normal', kontrast: 'normal', vorlesen: false, ruhig: false, haptik: true, freude: true, oberkategorien: true, haeufig: false, saison: {} };
 
 const MODUS = [['auto', 'Automatisch (wie Gerät)'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
 const SCHRIFT = [['normal', 'Normal'], ['gross', 'Groß'], ['sehr-gross', 'Sehr groß']];
@@ -55,6 +56,8 @@ export function sprich(text, erzwingen = false) {
 
 /** Begrüßung und Nachrichten bei schönen Funden. */
 export const freudeAn = () => einstellungen.freude;
+/** Eigene Einstellungen der Saison-Animationen: { id: { aus, von: 'MM-TT', bis: 'MM-TT' } }. */
+export const saisonEigen = () => einstellungen.saison ?? {};
 export const vorlesenAn = () => !!einstellungen.vorlesen;
 export const oberkategorienAn = () => einstellungen.oberkategorien !== false;
 // Carsten 29.11.2026: „Häufig bei dir“ nur auf Wunsch, Standard aus.
@@ -149,6 +152,10 @@ export function initAnsicht(knopf, { geaendert } = {}) {
         schalter('Begrüßung und schöne Funde', 'Ein kurzes Hallo beim ersten Start am Tag und eine Nachricht mit Konfetti, wenn der Preis 100 € oder mehr beträgt.', einstellungen.freude, (v) => setze('freude', v)),
         schalter('Weniger Bewegung', 'Schaltet Animationen ab, auch das Konfetti.', einstellungen.ruhig, (v) => setze('ruhig', v)),
       ] },
+    { id: 'animationen', symbol: '🎉', titel: 'Animationen',
+      unter: () => { const an = ZEITEN.filter((z) => !saisonEigen()[z.id]?.aus).length; const heute = ZEITEN.find((z) => z.id === saison(new Date(), saisonEigen()));
+        return `${an} von ${ZEITEN.length} an${heute ? `, heute: ${heute.name}` : ''}`; },
+      inhalt: () => saisonInhalt() },
     { id: 'app', symbol: '📲', titel: 'Als App installieren', unter: () => (alsApp() ? 'Schon installiert' : 'So kommt der Preisfinder auf den Home-Bildschirm'),
       inhalt: () => [anleitungInhalt(() => zeichne('app'))] },
     { id: 'hilfe', symbol: '❓', titel: 'Hilfe', unter: () => 'So funktioniert der Preisfinder',
@@ -160,12 +167,64 @@ export function initAnsicht(knopf, { geaendert } = {}) {
           h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
           h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'),
           h('li', {}, 'Eine Seite zurück: vom linken Rand nach rechts wischen.'),
-          h('li', {}, 'Suchen: unten auf „Suchen“ tippen und z. B. „Esprit Bluse“ schreiben. Tippfehler und ungefähre Namen findet die Suche auch.')),
+          h('li', {}, 'Suchen: unten ins Suchfeld tippen und z. B. „Bluse Zara“ schreiben. Tippfehler und ungefähre Namen findet die Suche auch.')),
         h('div', { class: 'ansicht-knoepfe' },
           h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { dialog.close(); zeigeEinfuehrung(true); } }, 'Einführung noch einmal ansehen'),
           h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => zeichne('app') }, 'Als App installieren: Anleitung')),
       ] },
   ];
+
+  // Carsten 29.11.2026: eigener Bereich für die Animationen, jede mit Zeitfenster zum Anpassen.
+  const MONATE = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+  const datumText = (d) => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  const mmttText = (w) => `${Number(w.slice(3))}. ${MONATE[Number(w.slice(0, 2)) - 1]}`;
+  const setzeSaison = (id, wert) => {
+    const alle = { ...saisonEigen() };
+    if (wert && Object.keys(wert).length) alle[id] = wert; else delete alle[id];
+    setze('saison', alle);
+  };
+  const datumWahl = (label, wert, onchange) => {
+    const [mm, tt] = wert.split('-').map(Number);
+    const tag = h('select', { 'aria-label': `${label} Tag`, onchange: () => onchange(`${String(monat.value).padStart(2, '0')}-${String(tag.value).padStart(2, '0')}`) },
+      Array.from({ length: 31 }, (_, i) => h('option', { value: i + 1, selected: i + 1 === tt }, `${i + 1}.`)));
+    const monat = h('select', { 'aria-label': `${label} Monat`, onchange: () => onchange(`${String(monat.value).padStart(2, '0')}-${String(tag.value).padStart(2, '0')}`) },
+      MONATE.map((m, i) => h('option', { value: i + 1, selected: i + 1 === mm }, m)));
+    return h('span', { class: 'saison-datum' }, h('span', { class: 'saison-datum-label' }, label), tag, monat);
+  };
+  const saisonInhalt = () => {
+    const eigen = saisonEigen();
+    const heute = new Date();
+    return [
+      h('p', { class: 'erklaerung ansicht-notiz' }, 'Jede Animation erscheint nur beim ersten Öffnen des Tages und nur in ihrem Zeitraum. Überschneiden sich Zeiträume, gilt der obere Eintrag. „Weniger Bewegung“ und „Begrüßung“ (unter „Vorlesen, Haptik und Animation“) schalten alle ab.'),
+      h('ul', { class: 'saison-liste' }, ZEITEN.map((z) => {
+        const e = eigen[z.id] ?? {};
+        const fest = festerZeitraum(z, eigen);
+        const auto = !fest;
+        const geaendert = Boolean(e.von);
+        const neu = () => zeichne('animationen');
+        let zeitraum;
+        if (auto) {
+          const [von, bis] = autoFenster(z.id, heute);
+          zeitraum = [
+            h('span', { class: 'saison-auto' }, `Automatisch: ${z.auto}`, h('br'), `(${datumText(von)} bis ${datumText(bis)})`),
+            h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: () => { setzeSaison(z.id, { ...e, von: mmtt(von), bis: mmtt(bis) }); neu(); } }, 'Eigenen Zeitraum festlegen'),
+          ];
+        } else {
+          zeitraum = [
+            h('span', { class: 'saison-von-bis' },
+              datumWahl('von', fest[0], (w) => { setzeSaison(z.id, { ...saisonEigen()[z.id], von: w, bis: festerZeitraum(z, saisonEigen())[1] }); }),
+              datumWahl('bis', fest[1], (w) => { setzeSaison(z.id, { ...saisonEigen()[z.id], von: festerZeitraum(z, saisonEigen())[0], bis: w }); })),
+            geaendert && h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: () => { const { aus } = e; setzeSaison(z.id, aus ? { aus } : null); neu(); } },
+              z.auto ? 'Wieder automatisch' : `Standard (${mmttText(z.von)} bis ${mmttText(z.bis)})`),
+          ];
+        }
+        return h('li', { class: `saison-zeile${e.aus ? ' saison-aus' : ''}` },
+          schalter(`${z.symbol} ${z.name}`, z.bild, !e.aus, (v) => { const rest = { ...saisonEigen()[z.id] }; if (v) delete rest.aus; else rest.aus = true; setzeSaison(z.id, rest); neu(); }),
+          h('div', { class: 'saison-zeitraum' }, zeitraum,
+            h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: () => { dialog.close(); import('./freude.js').then((m) => m.zeigeSaison(z.id)); } }, 'Ansehen')));
+      })),
+    ];
+  };
 
   const zeichne = (seite = null) => {
     const b = BEREICHE.find((x) => x.id === seite);

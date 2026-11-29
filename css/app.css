@@ -1439,3 +1439,15 @@ button, .knopf, .kachel, .kachel *, .schritt-chip, .segment span { hyphens: none
 .daumen-suchfeld:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @media (hover: hover) { .daumen-suchfeld:hover { border-color: var(--beere); } }
 @media (max-width: 479px) { :root[data-schrift='sehr-gross'] .daumen-suchfeld { padding: 0 12px; gap: 6px; } }
+
+/* Einstellungen: Animationen im Jahr (Carsten 29.11.2026) */
+.saison-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.saison-zeile { border: 1px solid var(--beere-rand); border-radius: 14px; padding: 12px 14px; background: var(--flaeche); display: grid; gap: 10px; }
+.saison-zeile.saison-aus .saison-zeitraum { opacity: .5; }
+.saison-zeitraum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 15px; color: var(--text-leise); }
+.saison-auto { flex: 1 1 14em; min-width: 0; }
+.saison-von-bis { display: flex; flex-wrap: wrap; gap: 6px 14px; flex: 1 1 16em; }
+.saison-datum { display: inline-flex; align-items: center; gap: 6px; }
+.saison-datum-label { min-width: 1.8em; }
+.saison-datum select { min-height: 40px; padding: 4px 6px; border: 1px solid var(--beere-rand); border-radius: 10px; background: var(--flaeche); color: var(--text); font: inherit; font-size: 16px; }
+.knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 15px; }

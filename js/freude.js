@@ -1,7 +1,8 @@
 // Kleine Freuden: Begrüßung beim ersten Start des Tages und eine Nachricht bei einem schönen Fund
 // (Marke der Stufe Premium oder Luxus). Abschaltbar unter „Aa“, Animationen folgen „Weniger Bewegung“.
 import { h } from './dom.js';
-import { freudeAn } from './ansicht.js';
+import { freudeAn, saisonEigen } from './ansicht.js';
+import { saison, ZEITEN } from './saison.js';
 
 const GRUSS_KEY = 'zms:gruss-tag';
 const zuletzt = {};
@@ -111,38 +112,7 @@ export function feiereFund(stufeId, marke) {
   zeige(titel, text.replace('{marke}', marke || 'Diese Marke'), luxus ? 'luxus' : 'premium');
 }
 
-// Ostersonntag (gregorianisch, anonymer Algorithmus nach Meeus/Jones/Butcher).
-export function ostersonntag(jahr) {
-  const a = jahr % 19, b = Math.floor(jahr / 100), c = jahr % 100, d = Math.floor(b / 4), e = b % 4;
-  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), hh = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451);
-  const monat = Math.floor((hh + l - 7 * m + 114) / 31), tag = ((hh + l - 7 * m + 114) % 31) + 1;
-  return new Date(jahr, monat - 1, tag);
-}
-
-// Carsten 29.11.2026: Weihnachtszeit (1. Advent bis 6. Januar) mit Schneeflocken,
-// Osterzeit (Palmsonntag bis Ostermontag) mit Ostereiern, dazu Herbst, Halloween und alle weiteren Zeiten des Jahres.
-export function saison(jetzt = new Date()) {
-  const tag = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-  const j = tag.getFullYear(), m = tag.getMonth(), d = tag.getDate();
-  const plus = (datum, n) => new Date(datum.getFullYear(), datum.getMonth(), datum.getDate() + n);
-  // Carsten 29.11.2026: das ganze Jahr über eine passende Animation, besondere Tage zuerst.
-  if (m === 11 && d === 31) return 'silvester';
-  if (m === 0 && d === 1) return 'neujahr';
-  const heiligabend = new Date(j, 11, 24);
-  const advent = new Date(j, 11, 24 - heiligabend.getDay() - 21); // 4. Sonntag vor dem 25.12.
-  if (tag >= advent || (m === 0 && d <= 6)) return 'weihnachten';
-  const ostern = ostersonntag(j);
-  if (tag >= plus(ostern, -7) && tag <= plus(ostern, 1)) return 'ostern';
-  if (tag >= plus(ostern, -52) && tag <= plus(ostern, -46)) return 'fasching'; // Weiberfastnacht bis Aschermittwoch
-  if (m === 1 && d === 14) return 'valentin';
-  if (m === 9 && d >= 24) return 'halloween';
-  if (m === 9 || m === 10) return 'herbst';
-  if (m <= 1) return 'winter';
-  if (m <= 4) return 'fruehling';
-  if (m <= 7) return 'sommer';
-  return 'spaetsommer';
-}
+export { ostersonntag } from './saison.js';
 
 // Ohne eigene Grüße (gruss) kommen die üblichen Begrüßungen, nur mit dem Symbol der Jahreszeit.
 // Bewegung je Zeichen: Standard fallen; flieg = quer fliegen, steig = aufsteigen, funkel = aufleuchten,
@@ -181,6 +151,15 @@ function saisonRegen(art) {
   setTimeout(() => regen.remove(), 5200);
 }
 
+/** Vorschau aus den Einstellungen: Gruß und Animation sofort zeigen. */
+export function zeigeSaison(art) {
+  const z = SAISON[art];
+  if (!z) return;
+  const [titel, text] = z.gruss?.[0] ?? [ZEITEN.find((x) => x.id === art)?.name ?? 'Hallo!', 'So sieht die Animation aus.'];
+  zeige(titel, text, 'gruss', 3600, z.symbol);
+  saisonRegen(art);
+}
+
 /** Beim ersten Start des Tages. */
 export function begruesse(jetzt = new Date()) {
   if (!freudeAn()) return;
@@ -189,7 +168,7 @@ export function begruesse(jetzt = new Date()) {
     if (localStorage.getItem(GRUSS_KEY) === heute) return;
     localStorage.setItem(GRUSS_KEY, heute);
   } catch { return; } // ohne Speicher lieber gar nicht, sonst kommt der Gruß bei jedem Start
-  const zeit = saison(jetzt);
+  const zeit = saison(jetzt, saisonEigen());
   const eigene = zeit && SAISON[zeit].gruss;
   const auswahl = eigene ? SAISON[zeit].gruss : [...GRUSS[tageszeit(jetzt.getHours())], ...GRUSS.immer, ...(GRUSS.tag[jetzt.getDay()] ?? [])];
   const [titel, text] = waehle(auswahl, eigene ? `gruss-${zeit}` : 'gruss');
