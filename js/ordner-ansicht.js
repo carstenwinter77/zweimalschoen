@@ -826,7 +826,9 @@ function renderNeuware(schritt, lens) {
     if (s.neupreis > 0) {
       const r = neuwarePreis(daten, s.neupreis);
       preis.textContent = euro(r.preis);
-      weg.textContent = `${anteilText(daten)} von ${euro(s.neupreis)}, auf 0,50 € abgerundet`;
+      weg.textContent = r.mindest
+        ? `${anteilText(daten)} von ${euro(s.neupreis)} wäre weniger als 0,50 €, deshalb gilt der Mindestpreis von 0,50 €`
+        : `${anteilText(daten)} von ${euro(s.neupreis)}, auf 0,50 € abgerundet`;
     } else {
       preis.textContent = '–';
       weg.textContent = `Neupreis eintragen. Der Preis ist ${anteilText(daten)} davon.`;

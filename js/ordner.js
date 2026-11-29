@@ -100,9 +100,16 @@ export function anteilText(daten) {
   return istDrittel(a) ? '1/3' : `${String(Math.round(a * 10) / 10).replace('.', ',')} %`;
 }
 
-/** Neuware mit Etikett und Google Lens: eingestellter Anteil vom Neupreis (Vorgabe 1/3), auf 0,50 € abgerundet. */
+/** Mindestpreis bei Neuware und Google Lens (Carsten 29.11.2026): Ein Neupreis bis 1,49 € ergäbe sonst 0,00 €. */
+export const MINDESTPREIS = 0.5;
+
+/**
+ * Neuware mit Etikett und Google Lens: eingestellter Anteil vom Neupreis (Vorgabe 1/3), auf 0,50 € abgerundet,
+ * mindestens 0,50 €. Greift der Mindestpreis, ist zusätzlich mindest: true gesetzt.
+ */
 export function neuwarePreis(daten, neupreis) {
-  return { preis: Math.floor((neupreis * neuwareAnteil(daten)) / 100 / 0.5 + 1e-9) * 0.5 };
+  const preis = Math.floor((neupreis * neuwareAnteil(daten)) / 100 / 0.5 + 1e-9) * 0.5;
+  return neupreis > 0 && preis < MINDESTPREIS ? { preis: MINDESTPREIS, mindest: true } : { preis };
 }
 
 export function sucheOrdner(liste, text) {

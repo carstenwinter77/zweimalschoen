@@ -92,3 +92,10 @@ test('Anteil vom Neupreis einstellbar (Vorgabe 1/3)', async () => {
   const d35 = { ...d, regeln: { ...d.regeln, neuwareAnteil: 35 } };
   assert.equal(neuwarePreis(d35, 100).preis, 35);
 });
+
+test('Neuware und Lens: Mindestpreis 0,50 € (Carsten 29.11.2026)', () => {
+  assert.deepEqual(neuwarePreis(d, 0.99), { preis: 0.5, mindest: true });
+  assert.deepEqual(neuwarePreis(d, 1.49), { preis: 0.5, mindest: true });
+  assert.deepEqual(neuwarePreis(d, 1.5), { preis: 0.5 });
+  assert.deepEqual(neuwarePreis(d, 3), { preis: 1 });
+});

@@ -861,7 +861,7 @@ function neuwareTab(neuZeichnen) {
     const z = zahl(probe.value);
     if (!(z > 0)) { probeErgebnis.textContent = 'Trag einen Neupreis ein.'; return; }
     const r = neuwarePreis(d, z);
-    leere(probeErgebnis, 'Preis im Laden: ', h('strong', {}, euro(r.preis)), weg(z));
+    leere(probeErgebnis, 'Preis im Laden: ', h('strong', {}, euro(r.preis)), r.mindest ? ' (Mindestpreis 0,50 €)' : weg(z));
   };
   const zeigeAnteil = () => {
     leere(beispiele, h('p', { class: 'pflege-rechnung-titel' }, `So rechnet die App mit ${anteilText(d)} vom Neupreis:`),
