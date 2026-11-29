@@ -493,7 +493,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     protokoll(`→ Tastatur-Mikrofon (${grund})`);
     aufhoeren();
     feld.value = ''; alternativen = []; zeichne();
-    status.textContent = 'Tippe jetzt unten auf der Tastatur auf das Mikrofon 🎤 und sprich, zum Beispiel „Esprit Bluse“. Keine Tastatur zu sehen? Einmal ins Suchfeld tippen.';
+    status.textContent = 'Das iPhone gibt das Mikrofon gerade nicht frei. Tippe jetzt unten auf der Tastatur auf das Mikrofon 🎤 und sprich, zum Beispiel „Esprit Bluse“. Keine Tastatur zu sehen? Einmal ins Suchfeld tippen.';
     feld.focus();
   }
   // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
@@ -514,9 +514,6 @@ function oeffneSuche({ sprechen = false } = {}) {
       feld.focus();
       return;
     }
-    // Safari auf dem iPhone hört je Seitenbesuch nur beim ersten Mal wirklich zu (Carstens Protokolle 29.11.).
-    // Ab dem zweiten Mal gleich das Tastatur-Mikrofon nehmen, das klappt zuverlässig.
-    if (iPhoneSafari && sitzungen > 0) { zurTastatur('zweites Mal'); return; }
     // Neuer Versuch: altes Ergebnis leeren, damit man sieht, ob etwas Neues ankommt.
     if (!automatisch) { feld.value = ''; alternativen = []; zeichne(); }
     let r = erkenner(true);
@@ -548,7 +545,7 @@ function oeffneSuche({ sprechen = false } = {}) {
         zurTastatur('taub');
       }
     };
-    r.onaudiostart = () => { gestartet = true; if (hoerer === r) hoertWirklich = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
+    r.onaudiostart = () => { gestartet = true; if (hoerer !== r) return; hoertWirklich = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
     r.onresult = (e) => {
       if (hoerer !== r) return;
       bekam = true;
