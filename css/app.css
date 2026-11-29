@@ -117,7 +117,8 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
 /* Original-Logo auf weißem Grund, damit es auch im Dunkelmodus lesbar bleibt. */
 /* App-Zeichen links neben dem Schriftzug (Carsten 29.11.2026, zum Testen); Höhe wie der Schriftzug samt Rand. */
-.app-zeichen { display: block; height: 56px; width: auto; border-radius: 12px; margin-right: 8px; flex: none; }
+.app-zeichen { height: 56px; width: auto; margin-right: 8px; flex: none; }
+.app-zeichen.logo-fuer-dunkel { background: transparent; }
 .logo-bild { display: block; height: 48px; width: auto; background: #fff; border-radius: 8px; padding: 4px 6px; box-sizing: content-box; }
 .kachel-bild { display: block; width: 1.15em; height: 1.15em; }
 .kopf-text { display: flex; flex-direction: column; line-height: 1.15; border-left: 1px solid var(--beere-rand); padding-left: 16px; min-width: 0; }
@@ -416,7 +417,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   :root { --kachel-min: 130px; --kachel-hoehe: 92px; --kopf-hoehe: 60px; }
   body { font-size: 17px; }
   .logo-bild { height: 38px; padding: 3px 5px; }
-  .app-zeichen { height: 44px; border-radius: 10px; margin-right: 6px; }
+  .app-zeichen { height: 44px; margin-right: 6px; }
   .kopf { gap: 10px; }
   .kopf-text { padding-left: 10px; }
   .kopf-titel { font-size: 14px; }
@@ -439,7 +440,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   :root[data-schrift='sehr-gross'] .kopf-beschriftung { font-size: 10px; letter-spacing: 0; }
   :root[data-schrift='sehr-gross'] .admin-zahnrad { margin-left: 6px; }
   :root[data-schrift='sehr-gross'] .logo-bild { height: 26px; }
-  :root[data-schrift='sehr-gross'] .app-zeichen { height: 32px; border-radius: 7px; margin-right: 4px; }
+  :root[data-schrift='sehr-gross'] .app-zeichen { height: 32px; margin-right: 4px; }
   .neu-knopf { display: none; }
   .rechenweg { padding: 16px; font-size: 16px; }
 }
@@ -905,7 +906,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 @media (max-width: 379px) {
   :root[data-schrift='gross'] .logo-bild { height: 32px; }
   /* Kleine Handys: App-Zeichen und Schriftzug etwas kleiner, damit Einstellungen und Preisliste daneben passen. */
-  .app-zeichen { height: 30px; border-radius: 7px; margin-right: 4px; }
+  .app-zeichen { height: 30px; margin-right: 4px; }
   .logo-bild { height: 28px; }
   /* Mit großer Schrift ist auf so kleinen Handys kein Platz: dann nur der Schriftzug. */
   :root[data-schrift='gross'] .app-zeichen, :root[data-schrift='sehr-gross'] .app-zeichen { display: none; }
@@ -1506,3 +1507,6 @@ button, .knopf, .kachel, .kachel *, .schritt-chip, .segment span { hyphens: none
 dialog.saison-buehne { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
 dialog.saison-buehne::backdrop { background: transparent; }
 dialog.saison-buehne .saison-regen { position: absolute; }
+/* Sehr große Schrift bis Tablet-Breite: App-Zeichen weglassen, sonst passt der Kopf nicht (Carsten 29.11.2026). */
+@media (max-width: 699px) { :root[data-schrift='sehr-gross'] .app-zeichen { display: none; } }
+.marken-schnell .ordner-schnell { margin-bottom: 0; }

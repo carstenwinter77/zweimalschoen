@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v141` (siehe `sw.js`).
+> **Stand:** 29.11.2026, Service-Worker-Version `v142` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -46,7 +46,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
 - **Marke**: 564 Marken aus dem Ordner, per Buchstabenleiste A–Z (auf dem Handy 9 schmale Buchstaben je Zeile, also drei
   Zeilen) oder über das Suchfeld unten in der Daumenleiste. Das eigene Suchfeld unter den Buchstaben ist entfernt
-  (Carsten 29.11.2026). „Ohne Marke“ ist immer möglich.
+  (Carsten 29.11.2026). Oben „Ohne Marke“ und „Google Lens“ einzeilig nebeneinander, so groß wie „Neuware mit Etikett“
+  und „Suche mit Google Lens“ auf der Startseite.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
   Oben „Kein besonderes Material / Weiter zum Preis“; ist der Knopf breiter als 520 px (Tablet, iPad, Laptop), stehen
   beide Texte in einer Zeile (Container-Abfrage).
@@ -64,8 +65,10 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 - **Suchen** (Daumenleiste unten): fehlertolerant, ohne KI. Erkennt Kleidungsstück und Marke in einem Satz
   („Esprit Bluse“), verträgt Tippfehler (Levenshtein), ähnlichen Klang (Kölner Phonetik), Synonyme und zerlegt
   zusammengesetzte Wörter („Winterjacke“). Allgemeine Wörter („Jacke“) zeigen alle passenden Stücke mit Preis.
-- **Kopf**: links das App-Zeichen (`icons/icon-192.png`, zum Testen, Carsten 29.11.2026) neben dem Schriftzug Zweimalschön.
-  Auf sehr kleinen Handys (unter 380 px) mit großer Schrift entfällt das Zeichen, damit Einstellungen und Preisliste passen.
+- **Kopf**: links das freigestellte App-Zeichen, nur Kleiderpuppe und Preisschild (`icons/logo-zeichen.svg`, im Dunkelmodus
+  `icons/logo-zeichen-hell.svg`; zum Testen, Carsten 29.11.2026), neben dem Schriftzug Zweimalschön.
+  Auf sehr kleinen Handys (unter 380 px) mit großer Schrift und bei sehr großer Schrift unter 700 px entfällt das Zeichen,
+  damit Einstellungen und Preisliste passen.
 - **Bedienung**: Daumenleiste unten (Zurück und langes Suchfeld „Suche, z. B. Bluse Zara“), darüber die Preisleiste mit Live-Preis.
   Jeder gewählte Schritt lässt sich antippen und ändern. Die Zurück-Geste des Browsers geht einen Schritt zurück.
 

@@ -651,10 +651,11 @@ function renderTeil(schritt) {
 function renderMarke(schritt) {
   const ergebnisse = h('div', { class: 'marken-ergebnisse' });
   const waehle = (m) => { Object.assign(s, { marke: m, markeGesetzt: true }); u.sprich(m ? m.name : 'Ohne Marke'); gehe(s.materialGesetzt ? 'ergebnis' : 'material'); };
-  const schnell = () => h('div', { class: 'kacheln kacheln-schnell' },
-    u.kachel({ titel: 'Ohne Marke / unbekannt', unter: 'kein Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
+  // Carsten 29.11.2026: gleich groß wie „Neuware mit Etikett“ / „Suche mit Google Lens“, einzeilig nebeneinander.
+  const schnell = () => h('div', { class: 'kacheln kacheln-schnell ordner-schnell' },
+    u.kachel({ titel: 'Ohne Marke', unter: 'kein Markenaufschlag', icon: '❔', klasse: 'kachel-neutral',
       aktiv: s.markeGesetzt && !s.marke, onclick: () => waehle(null) }),
-    u.kachel({ titel: 'Mit Google Lens suchen', unter: 'Neupreis nachsehen', icon: '📷', klasse: 'kachel-neutral',
+    u.kachel({ titel: 'Google Lens', unter: 'Neupreis nachsehen', icon: '📷', klasse: 'kachel-neutral',
       onclick: () => { s.neupreis = null; gehe('lens'); } }));
   // Ganze Liste A–Z mit klebenden Buchstaben-Zeilen. Die Leiste oben springt zum Buchstaben.
   const gruppen = new Map();

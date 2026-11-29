@@ -162,7 +162,7 @@ export function initAnsicht(knopf, { geaendert } = {}) {
       inhalt: () => [
         h('ol', { class: 'hilfe-liste' },
           h('li', {}, 'Kleidungsstück wählen: über die Oberkategorie, die Liste A–Z oder die Suche.'),
-          h('li', {}, 'Marke suchen oder über die Buchstaben A bis Z finden. Unbekannte Marken über „Ohne Marke / unbekannt“.'),
+          h('li', {}, 'Marke suchen oder über die Buchstaben A bis Z finden. Unbekannte Marken über „Ohne Marke“.'),
           h('li', {}, 'Edles Material vom Etikett mit Anteil eintragen, sonst „Kein besonderes Material“.'),
           h('li', {}, 'Der Preis erscheint groß mit Rechenweg.'),
           h('li', {}, 'Jeder gewählte Schritt oben oder links lässt sich antippen und ändern.'),
