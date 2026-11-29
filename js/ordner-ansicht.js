@@ -176,15 +176,6 @@ export function renderOrdner(umgebung) {
   if (fehler) return h('div', { class: 'fehler' }, h('h2', {}, 'Die Ordner-Preisliste konnte nicht geladen werden.'), h('p', {}, fehler));
   if (!daten) return h('p', { class: 'laden' }, 'Ordner-Preisliste wird geladen …');
   // Startpunkt im Verlauf festhalten, damit „Zurück“ bis hierher führt.
-  // Nach dem Neuladen fürs Mikrofon: Auswahl wiederherstellen und gleich zuhören.
-  let nachNeuladen = false;
-  try { nachNeuladen = sessionStorage.getItem(NEU_LADEN) === '1'; if (nachNeuladen) sessionStorage.removeItem(NEU_LADEN); } catch { /* egal */ }
-  if (nachNeuladen && history.state?.ordner) {
-    const z = history.state.ordner;
-    s = structuredClone(z.s); ober = z.ober; bereich = z.bereich; tiefe = z.tiefe;
-    // Nicht selbst starten: Carstens Protokoll zeigt, ohne Tipp bleibt das Mikrofon auch nach dem Neuladen taub.
-    setTimeout(() => { if (!document.querySelector('.such-blatt[open]')) oeffneSuche({ bereitNachLaden: true }); }, 250);
-  }
   if (!history.state?.ordner) { try { history.replaceState({ ordner: zustand() }, ''); } catch { /* egal */ } }
   const liste = schritte();
   const index = Math.max(0, liste.findIndex((x) => x.id === s.schritt));
@@ -352,13 +343,6 @@ let letztesEnde = 0; // Zeitpunkt, an dem die letzte Erkennung beendet wurde
 // vor jedem weiteren Zuhören die Seite neu, behält dabei die Auswahl und hört danach sofort zu.
 const iPhoneSafari = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let sitzungen = 0; // Erkennungen, die auf dieser Seite schon gestartet sind
-const NEU_LADEN = 'zms:sprechen-nach-neuladen';
-let zuhoerenNachLaden = false; // true nur für das automatische Zuhören direkt nach dem Neuladen (keine Schleife)
-function frischLadenUndZuhoeren() {
-  protokoll('Seite wird für frisches Mikrofon neu geladen');
-  try { history.replaceState({ ordner: zustand() }, ''); sessionStorage.setItem(NEU_LADEN, '1'); } catch { /* egal */ }
-  location.reload();
-}
 // Fehlerprotokoll für „Sprechen“ (Carsten 29.11.2026): jeder Schritt mit Zeit, damit wir das iPhone-Verhalten sehen.
 const PROTOKOLL = (() => { try { return JSON.parse(sessionStorage.getItem('zms:sprech-protokoll') ?? '[]'); } catch { return []; } })();
 const seitStart = Date.now();
@@ -411,7 +395,7 @@ function uebernimm({ teil, marke, fremdeMarke }) {
   gehe(!s.teil ? 'teil' : !s.markeGesetzt ? 'marke' : s.materialGesetzt ? 'ergebnis' : 'material');
 }
 
-function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
+function oeffneSuche({ sprechen = false } = {}) {
   const d = blatt('such-blatt', 'Suchen');
   const status = h('p', { class: 'such-status', 'aria-live': 'polite' });
   const ergebnis = h('div', { class: 'such-ergebnis' });
@@ -422,7 +406,7 @@ function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
     oninput: () => { alternativen = []; zeichne(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ergebnis.querySelector('.such-erkannt button, .kachel')?.click(); } },
   });
-  const mikro = h('button', { type: 'button', class: 'mikro-knopf', 'aria-label': 'Sprechen', onclick: (e) => { e.currentTarget.classList.remove('mikro-bereit'); hoere(); } }, symbol('sprechen'));
+  const mikro = h('button', { type: 'button', class: 'mikro-knopf', 'aria-label': 'Sprechen', onclick: () => hoere() }, symbol('sprechen'));
   const preisVon = (teil, marke) => { const r = berechneOrdnerPreis(daten, { teil, marke, materialien: {} }); return spanne(r.von, r.bis, r.ab); };
 
   // Ist eine Marke erkannt („Jack Wolfskin …“), nimmt jedes angetippte Kleidungsstück sie mit.
@@ -504,9 +488,16 @@ function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
     // sonst etwas hängen, und der nächste Start hört nichts (im Video von Carsten: jeder zweite Versuch stumm).
     if (alt) { protokoll(`#${alt.nr} abort() beim Aufräumen`); try { alt.abort(); } catch (e) { protokoll(`#${alt.nr} abort-Fehler ${e?.name}`); } }
   };
+  // Sprechen über das Mikrofon der iPhone-Tastatur: Feld leeren und fokussieren.
+  function zurTastatur(grund) {
+    protokoll(`→ Tastatur-Mikrofon (${grund})`);
+    aufhoeren();
+    feld.value = ''; alternativen = []; zeichne();
+    status.textContent = 'Tippe jetzt unten auf der Tastatur auf das Mikrofon 🎤 und sprich, zum Beispiel „Esprit Bluse“. Keine Tastatur zu sehen? Einmal ins Suchfeld tippen.';
+    feld.focus();
+  }
   // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
   function hoere(automatisch = false) {
-    const nachLaden = zuhoerenNachLaden; zuhoerenNachLaden = false;
     // Hört sie gerade wirklich zu, heißt ein Tipp „fertig“. Hängt sie nur, neu starten.
     protokoll(automatisch ? '— automatischer Neustart —' : `— Tipp auf Mikrofon — ${navigator.userAgent.match(/OS [\d_]+/)?.[0] ?? ''}, Vorlesen ${vorlesenAn() ? 'an' : 'aus'}, Ansage läuft ${window.speechSynthesis?.speaking ? 'ja' : 'nein'}, seit letztem Ende ${letztesEnde ? ((Date.now() - letztesEnde) / 1000).toFixed(1) + ' s' : '–'}`);
     if (hoerer && hoertWirklich) { hoerer.vonHand = true; protokoll(`#${hoerer.nr} stop() (Tipp = fertig)`); try { hoerer.stop(); } catch { /* egal */ } return; }
@@ -523,12 +514,9 @@ function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
       feld.focus();
       return;
     }
-    if (iPhoneSafari && sitzungen > 0) {
-      status.textContent = 'Mikrofon wird vorbereitet …';
-      d.classList.add('hoert');
-      frischLadenUndZuhoeren();
-      return;
-    }
+    // Safari auf dem iPhone hört je Seitenbesuch nur beim ersten Mal wirklich zu (Carstens Protokolle 29.11.).
+    // Ab dem zweiten Mal gleich das Tastatur-Mikrofon nehmen, das klappt zuverlässig.
+    if (iPhoneSafari && sitzungen > 0) { zurTastatur('zweites Mal'); return; }
     // Neuer Versuch: altes Ergebnis leeren, damit man sieht, ob etwas Neues ankommt.
     if (!automatisch) { feld.value = ''; alternativen = []; zeichne(); }
     let r = erkenner(true);
@@ -542,7 +530,7 @@ function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
     // Einmal von selbst neu starten, wenn der erste Versuch nichts liefert.
     const nochmal = () => {
       if (automatisch || schwer) return false;
-      if (iPhoneSafari) { if (nachLaden) return false; aufhoeren(); status.textContent = 'Mikrofon wird vorbereitet …'; frischLadenUndZuhoeren(); return true; }
+      if (iPhoneSafari) { zurTastatur('kein Ton'); return true; }
       aufhoeren();
       status.textContent = 'Einen Moment … jetzt bitte sprechen, zum Beispiel „Esprit Bluse“';
       setTimeout(() => hoere(true), 300);
@@ -552,21 +540,18 @@ function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
     r.onstart = () => {
       gestartet = true;
       // Taub erkennen: Eine echte Erkennung braucht auf dem iPhone spürbar Zeit zum Starten (im Protokoll 0,7 s).
-      // Meldet sie sich sofort, kommt kein Ton an. Dann gleich frisch laden statt 6 Sekunden zu warten.
+      // Meldet sie sich sofort, kommt kein Ton an. Dann gleich zur Tastatur statt 6 Sekunden zu warten.
       const dauer = Date.now() - (r.gestartetUm ?? Date.now());
       if (iPhoneSafari && dauer < 150 && hoerer === r) {
-        let taub = 0; try { taub = Number(sessionStorage.getItem('zms:taub') ?? 0) + 1; sessionStorage.setItem('zms:taub', String(taub)); } catch { /* egal */ }
-        protokoll(`#${r.nr} Start nach ${dauer} ms = taub (${taub}. Mal)`);
-        aufhoeren();
-        if (taub <= 2) { status.textContent = 'Mikrofon wird vorbereitet …'; frischLadenUndZuhoeren(); }
-        else { status.textContent = `Das Mikrofon des iPhones reagiert gerade nicht. ${tastatur}`; feld.focus(); try { sessionStorage.removeItem('zms:taub'); } catch { /* egal */ } }
+        protokoll(`#${r.nr} Start nach ${dauer} ms = taub`);
+        try { r.abort(); } catch { /* egal */ }
+        zurTastatur('taub');
       }
     };
     r.onaudiostart = () => { gestartet = true; if (hoerer === r) hoertWirklich = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
     r.onresult = (e) => {
       if (hoerer !== r) return;
       bekam = true;
-      try { sessionStorage.removeItem('zms:taub'); } catch { /* egal */ }
       const res = e.results[e.results.length - 1];
       feld.value = res[0].transcript;
       if (res.isFinal) {
@@ -695,11 +680,7 @@ function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
   d.addEventListener('close', () => { try { hoerer?.abort(); } catch { /* egal */ } aufhoeren(); });
   zeichne();
   d.showModal();
-  if (bereitNachLaden) {
-    protokoll('Neu geladen, warte auf Tipp');
-    status.textContent = 'Bereit: Jetzt auf das Mikrofon tippen und sprechen.';
-    mikro.classList.add('mikro-bereit');
-  } else if (sprechen) hoere(); else feld.focus();
+  if (sprechen) hoere(); else feld.focus();
 }
 
 // ---------- Teil ----------
