@@ -578,40 +578,40 @@
   },
   {
    "id": "lederhose-echt",
-   "name": "Lederhose, Echt-",
+   "name": "Lederhose, Echtleder",
    "bereich": "teile",
    "von": 30.0,
    "ab": true
   },
   {
    "id": "lederhose-kunst",
-   "name": "Lederhose, Kunst-",
+   "name": "Lederhose, Kunstleder",
    "bereich": "teile",
    "von": 18.0,
    "ab": true
   },
   {
    "id": "lederjacke-echt",
-   "name": "Lederjacke, Echt-",
+   "name": "Lederjacke, Echtleder",
    "bereich": "teile",
    "von": 45.0
   },
   {
    "id": "lederjacke-kunst",
-   "name": "Lederjacke, Kunst-",
+   "name": "Lederjacke, Kunstleder",
    "bereich": "teile",
    "von": 24.0
   },
   {
    "id": "ledermantel-jacke-lang-echt",
-   "name": "Ledermantel/-jacke, lang, Echt-",
+   "name": "Ledermantel/-jacke, lang, Echtleder",
    "bereich": "teile",
    "von": 50.0,
    "bis": 60.0
   },
   {
    "id": "ledermantel-jacke-kunst",
-   "name": "Ledermantel/-jacke, Kunst-",
+   "name": "Ledermantel/-jacke, Kunstleder",
    "bereich": "teile",
    "von": 30.0
   },

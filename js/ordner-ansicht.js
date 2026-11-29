@@ -707,7 +707,7 @@ function renderErgebnis(schritt) {
   // Für „Zuletzt“ und „Häufig“ merken, einmal je Kleidungsstück und Marke.
   if (s.gemerkt !== key) { s.gemerkt = key; merkeNutzung(s.teil.id, s.marke?.id); }
   return [kopf(schritt, () => gehe('material')),
-    h('div', { class: 'ergebnis' }, kwZeile(), preisKarte(r, true), rechenweg(r)),
+    h('div', { class: 'ergebnis' }, kwZeile(), mitKW(preisKarte(r, true)), rechenweg(r)),
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-haupt', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
 
@@ -721,6 +721,8 @@ export function etikettKW(datum = new Date()) {
   const jahrStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   return Math.ceil(((d - jahrStart) / 86400000 + 1) / 7);
 }
+// Breite Ansicht (Laptop, Desktop): KW steht rechts oben in der Preiskarte statt verloren daneben.
+const mitKW = (karte) => { const kw = etikettKW(); karte.prepend(h('span', { class: 'kw-in-karte', 'aria-label': `Kalenderwoche ${kw}` }, `KW ${kw}`)); return karte; };
 const kwZeile = () => { const kw = etikettKW(); return h('p', { class: 'kw-hinweis', 'aria-label': `Kalenderwoche ${kw}` }, `KW ${kw}`); };
 
 // Preis zum Vorlesen: nur der Betrag, ohne „Preis“ und ohne „,00“ (also „20 €“, „12,50 €“).

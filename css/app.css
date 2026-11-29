@@ -442,7 +442,12 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .uebersicht ol { flex-direction: column; overflow: visible; }
   .schritt-chip button { width: 100%; border-radius: var(--radius); padding: 8px 12px 8px 8px; min-height: 58px; }
   .chip-wert { max-width: none; white-space: normal; }
-  .ergebnis { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  /* Preis-Schritt am Laptop (Carsten 29.11.2026): Preiskarte und Rechenweg gleich hoch nebeneinander, KW in der Karte. */
+  .ergebnis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .ergebnis > .kw-hinweis { display: none; }
+  .ergebnis > .preis-karte { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: min(240px, 42vh); }
+  .ergebnis .kw-in-karte { display: block; position: absolute; top: 14px; right: 20px; font-size: 15px; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
+  .ergebnis > .preis-karte .preis { margin-bottom: 0; }
 }
 
 /* Großer Bildschirm / Desktop */
@@ -844,7 +849,8 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
   :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 900px) and (min-height: 521px), (orientation: landscape) and (min-width: 1000px) {
-  .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste buehne spalte'; }
+  /* :root:not(...) wie oben, sonst gewinnt die Regel darüber und die Schritte stehen als drei breite Balken oben. */
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte, .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste buehne spalte'; }
 }
 /* Große Schrift vergrößert alles (zoom): drei Spalten erst, wenn danach noch genug Breite bleibt. */
 @media (max-width: 1149px) {
@@ -991,6 +997,7 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 :root[data-kontrast='hell'] .ordner-material input[type='range'] { --regler-bahn: #fff; --regler-rand: #000; --regler-voll: #000; }
 
 /* KW über dem Preis (Carsten 29.11.2026): klein, grau, rechtsbündig */
+.kw-in-karte { display: none; }
 .kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 15px; letter-spacing: .04em; color: var(--text-leise); }
 
 /* Schritt „Welches Kleidungsstück?“: kompakte Kacheln mit großem Bild und gut lesbarer Schrift,
