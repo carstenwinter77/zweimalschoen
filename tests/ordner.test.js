@@ -80,3 +80,14 @@ test('Suche findet Teile und Marken', () => {
   assert.equal(sucheOrdner(d.marken, 'marc o')[0].name, "Marc O'Polo");
   assert.ok(sucheOrdner(d.teile, 'jeans').some((t) => t.name === 'Jeansjacke'));
 });
+
+test('Anteil vom Neupreis einstellbar (Vorgabe 1/3)', async () => {
+  const { anteilText } = await import('../js/ordner.js');
+  assert.equal(anteilText(d), '1/3');
+  const d40 = { ...d, regeln: { ...d.regeln, neuwareAnteil: 40 } };
+  // Tabelle gilt nur bei 1/3: 39,99 € → 40 % = 15,99 → abgerundet 15,50 €
+  assert.deepEqual(neuwarePreis(d40, 39.99), { preis: 15.5, ausTabelle: false });
+  assert.equal(anteilText(d40), '40 %');
+  const d35 = { ...d, regeln: { ...d.regeln, neuwareAnteil: 35 } };
+  assert.equal(neuwarePreis(d35, 100).preis, 35);
+});

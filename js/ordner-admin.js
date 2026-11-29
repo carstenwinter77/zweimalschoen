@@ -10,7 +10,7 @@ import { h, leere } from './dom.js';
 import { slug, zahl } from './csv.js';
 import { buchstabe } from './pricing.js';
 import { download } from './store.js';
-import { berechneOrdnerPreis, neuwarePreis, spanne } from './ordner.js';
+import { anteilText, berechneOrdnerPreis, DRITTEL, istDrittel, neuwareAnteil, neuwarePreis, spanne } from './ordner.js';
 
 let tab = 'grund';
 let bereich = 'teile';
@@ -189,6 +189,7 @@ function aenderungen() {
   const r = d.regeln; const ra = orig.regeln;
   if (r.vollerMarkenaufschlagAb !== ra.vollerMarkenaufschlagAb) liste.push(`Volle Marke ab Grundpreis: ${euroKurz(ra.vollerMarkenaufschlagAb)} → ${euroKurz(r.vollerMarkenaufschlagAb)}`);
   if (r.halberFaktor !== ra.halberFaktor) liste.push(`Darunter zählt die Marke: ${Math.round(ra.halberFaktor * 100)} % → ${Math.round(r.halberFaktor * 100)} %`);
+  if (anteilText(d) !== anteilText(orig)) liste.push(`Neuware und Google Lens: ${anteilText(orig)} → ${anteilText(d)} vom Neupreis`);
   if (r.rundung !== ra.rundung) liste.push(`Runden auf: ${euro(ra.rundung)} → ${euro(r.rundung)}`);
   if ((d.stand ?? '') !== (orig.stand ?? '')) liste.push(`Stand der Preisliste: „${d.stand ?? ''}“`);
   // Neuware
@@ -256,8 +257,7 @@ function zeigeStatusInhalt() {
 
 let neuZeichnenJetzt = () => {};
 
-// ---------- Oberkategorien wählen (bis zu vier, Carsten 29.11.2026) ----------
-const MAX_OBER = 4;
+// ---------- Oberkategorien wählen (beliebig viele, Carsten 29.11.2026) ----------
 /** Auswahlfelder mit ✕ und „+ weitere Oberkategorie“. slots: Liste von Oberkategorie-Ids ('' = noch leer). */
 function oberWahl(slots, setze) {
   const el = h('div', { class: 'ober-wahl' });
@@ -271,10 +271,10 @@ function oberWahl(slots, setze) {
           alle.filter((o) => o.id === id || !slots.includes(o.id)).map((o) => h('option', { value: o.id, selected: o.id === id }, o.name))),
         h('button', { type: 'button', class: 'chip-weg', 'aria-label': 'Diese Oberkategorie entfernen', title: 'Entfernen',
           onclick: () => { slots.splice(i, 1); fertig(); zeichne(); } }, '✕'))),
-      slots.length < Math.min(MAX_OBER, alle.length)
+      slots.length < alle.length
         ? h('button', { type: 'button', class: 'ober-plus', onclick: () => { slots.push(''); zeichne(); el.querySelector('.ober-wahl-zeile:last-of-type select')?.focus(); } },
           h('span', { class: 'ober-plus-zeichen', 'aria-hidden': 'true' }, '+'), slots.length ? 'weitere Oberkategorie' : 'Oberkategorie wählen')
-        : h('p', { class: 'leise' }, `Mehr als ${MAX_OBER} Oberkategorien gehen nicht.`));
+        : h('p', { class: 'leise' }, 'Alle Oberkategorien sind gewählt.'));
   };
   zeichne();
   return el;
@@ -360,7 +360,7 @@ const TABS = [
   { id: 'material', icon: '🧶', name: 'Material', unter: 'Aufschlag für Seide & Co.' },
   { id: 'ober', icon: '🗂️', name: 'Oberkategorien', unter: 'Wo man was findet' },
   { id: 'regeln', icon: '⚙️', name: 'Regeln', unter: 'Halbe Marke, Runden' },
-  { id: 'neuware', icon: '🆕', name: 'Neuware', unter: 'Mit Etikett' },
+  { id: 'neuware', icon: '🆕', name: 'Neuware & Lens', unter: 'Anteil vom Neupreis' },
 ];
 
 /**
@@ -436,7 +436,7 @@ function teileTab(neuZeichnen) {
       bereich === 'teile' && d.oberkategorien?.length && h('div', { class: 'pflege-ober-teil' },
         h('p', { class: 'pflege-rechnung-titel' }, `Im Laden zu finden unter:`),
         oberWahl((d.oberkategorien ?? []).filter((o) => o.teile.includes(t.id)).map((o) => o.id), (ids) => { setzeOber(t.id, ids); sichere(fid, d); geaendert = true; zeigeStatus(); }),
-        h('p', { class: 'leise' }, 'Mit „+“ kannst du es in bis zu vier Oberkategorien zeigen.')),
+        h('p', { class: 'leise' }, 'Mit „+“ kannst du es in so vielen Oberkategorien zeigen, wie du möchtest.')),
       h('p', { class: 'pflege-rechnung-titel' }, `So rechnet die App mit „${t.name}“:`),
       h('div', { class: 'pflege-rechnungen' },
         rechnung('Ohne Marke, ohne besonderes Material', { teil: t }),
@@ -495,7 +495,7 @@ function teileTab(neuZeichnen) {
     h('div', { class: 'pflege-neu-felder' },
       h('label', { class: 'pflege-feld breit' }, h('span', {}, 'Name'), neuName),
       h('label', { class: 'pflege-feld' }, h('span', {}, 'Grundpreis €'), neuPreis),
-      neuOber && h('div', { class: 'pflege-feld pflege-feld-ober' }, h('span', {}, 'Oberkategorie (bis zu vier)'), neuOber),
+      neuOber && h('div', { class: 'pflege-feld pflege-feld-ober' }, h('span', {}, 'Oberkategorie'), neuOber),
       h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
     neuOber && h('p', { class: 'leise' }, 'Die Oberkategorie bestimmt, wo man das Kleidungsstück im Laden findet. Mit „+“ kann es in mehreren stehen. Unter „Alle Kleidungsstücke A–Z“ steht es immer.')),
     tippHinweis('Tippe auf ein Kleidungsstück: Darunter kannst du seine Oberkategorien ändern und siehst ein Rechenbeispiel, das sich beim Ändern sofort mitändert.'),
@@ -752,20 +752,50 @@ function neuwareTab(neuZeichnen) {
   const np = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: '0,00' });
   const vk = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: '0,00' });
   const probe = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'z. B. 39,99' });
-  const probeErgebnis = h('p', { class: 'pflege-live', 'aria-live': 'polite' }, 'Trag einen Neupreis ein.');
-  probe.addEventListener('input', () => {
+  const probeErgebnis = h('p', { class: 'pflege-live', 'aria-live': 'polite' });
+  const beispiele = h('div', { class: 'pflege-live', 'aria-live': 'polite' });
+  const tabellenHinweis = h('p', { class: 'leise' });
+  const weg = (z, r) => (r.ausTabelle ? ' (steht so in der Tabelle unten)' : ` (${anteilText(d)} von ${euro(z)}, auf 0,50 € abgerundet)`);
+  const zeigeProbe = () => {
     const z = zahl(probe.value);
     if (!(z > 0)) { probeErgebnis.textContent = 'Trag einen Neupreis ein.'; return; }
-    const { preis, ausTabelle } = neuwarePreis(d, z);
-    leere(probeErgebnis, 'Preis im Laden: ', h('strong', {}, euro(preis)), ausTabelle ? ' (steht so in der Tabelle unten)' : ` (ein Drittel von ${euro(z)}, auf 0,50 € abgerundet)`);
-  });
+    const r = neuwarePreis(d, z);
+    leere(probeErgebnis, 'Preis im Laden: ', h('strong', {}, euro(r.preis)), weg(z, r));
+  };
+  const zeigeAnteil = () => {
+    leere(beispiele, h('p', { class: 'pflege-rechnung-titel' }, `So rechnet die App mit ${anteilText(d)} vom Neupreis:`),
+      h('ul', { class: 'pflege-beispiele' }, [19.99, 39.99, 99.99].map((z) => {
+        const r = neuwarePreis(d, z);
+        return h('li', {}, h('span', {}, `Neupreis ${euro(z)}`), h('span', { class: 'pflege-kette' }, '→ ', h('strong', {}, euro(r.preis)), r.ausTabelle ? ' (Tabelle)' : ''));
+      })));
+    tabellenHinweis.textContent = istDrittel(neuwareAnteil(d))
+      ? 'Bei 1/3 gilt zusätzlich die Tabelle aus dem Ordner (weiter unten), wenn der Neupreis dort genau so steht.'
+      : `Die Tabelle aus dem Ordner ist für 1/3 gerechnet und gilt deshalb gerade nicht. Die App rechnet überall mit ${anteilText(d)}.`;
+    zeigeProbe();
+  };
+  probe.addEventListener('input', zeigeProbe);
+  const prozent = (a) => Math.round(a * 10) / 10;
+  const anteilFeld = zahlFeld(prozent(neuwareAnteil(d)), (z) => {
+    if (!(z > 0 && z <= 100)) return;
+    if (istDrittel(z)) delete d.regeln.neuwareAnteil; else d.regeln.neuwareAnteil = z;
+  }, { label: 'Anteil vom Neupreis in Prozent', vorher: prozent(neuwareAnteil(orig)) });
+  anteilFeld.addEventListener('input', () => setTimeout(zeigeAnteil));
+  zeigeAnteil();
   return [
     erklaerKasten(
-      ['Die Tabelle für ', h('strong', {}, 'Neuware mit Etikett'), ': welcher Neupreis zu welchem Preis im Laden gehört.'],
-      ['Steht der Neupreis in der Tabelle, gilt genau dieser Preis. Sonst rechnet die App ein Drittel vom Neupreis und rundet auf 0,50 € ab. Marke und Material zählen bei Neuware nicht.']),
+      ['Wie viel ', h('strong', {}, 'vom Neupreis'), ' ein Kleidungsstück kostet, wenn der Neupreis bekannt ist: bei Neuware mit Etikett und bei der Suche mit Google Lens. Vorgabe ist 1/3.'],
+      ['Die App nimmt den eingestellten Anteil vom Neupreis und rundet auf 0,50 € ab. Marke und Material zählen dabei nicht. Bei 40 % statt 1/3 wird zum Beispiel aus 39,99 € Neupreis 15,50 € statt 13,00 €.']),
+    h('section', { class: 'pflege-regel' },
+      h('h3', {}, 'Anteil vom Neupreis'),
+      h('p', { class: 'leise' }, '33,3 heißt 1/3, die Vorgabe. Bei 35 oder 40 wird alles mit Neupreis etwas teurer, zum Beispiel wenn die Preise allgemein steigen.'),
+      h('div', { class: 'pflege-neu-felder' },
+        h('label', { class: 'pflege-feld' }, h('span', {}, 'Anteil in %'), anteilFeld),
+        h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { delete d.regeln.neuwareAnteil; speichern(); neuZeichnen(); } }, 'Zurück auf 1/3')),
+      beispiele, tabellenHinweis),
     h('div', { class: 'pflege-probe' },
       h('p', { class: 'pflege-neu-titel' }, 'Ausprobieren'),
       h('label', { class: 'pflege-feld' }, h('span', {}, 'Neupreis €'), probe), probeErgebnis),
+    h('h3', { class: 'zwischentitel' }, 'Tabelle aus dem Ordner (nur bei 1/3)'),
     h('form', { class: 'pflege-neu', onsubmit: (e) => {
       e.preventDefault();
       const a = zahl(np.value); const b = zahl(vk.value);

@@ -87,11 +87,30 @@ export function spanne(von, bis = null, ab = false, vorzeichen = '') {
   return `${ab ? 'ab ' : ''}${t(von)} €`;
 }
 
-/** Neuware mit Etikett: Wert aus der Ordner-Tabelle, sonst 1/3 vom Neupreis auf 0,50 € abgerundet. */
+/** Anteil vom Neupreis in % (Neuware mit Etikett und Google Lens). Vorgabe 1/3, in der Preisliste änderbar. */
+export const DRITTEL = 100 / 3;
+export function neuwareAnteil(daten) {
+  const a = Number(daten?.regeln?.neuwareAnteil);
+  return Number.isFinite(a) && a > 0 && a <= 100 ? a : DRITTEL;
+}
+export const istDrittel = (anteil) => Math.abs(anteil - DRITTEL) < 0.05;
+/** „1/3“ oder „35 %“ */
+export function anteilText(daten) {
+  const a = neuwareAnteil(daten);
+  return istDrittel(a) ? '1/3' : `${String(Math.round(a * 10) / 10).replace('.', ',')} %`;
+}
+
+/**
+ * Neuware mit Etikett: Wert aus der Ordner-Tabelle, sonst Anteil vom Neupreis (Vorgabe 1/3) auf 0,50 € abgerundet.
+ * Die Ordner-Tabelle ist für 1/3 gerechnet und gilt deshalb nur, solange der Anteil 1/3 ist.
+ */
 export function neuwarePreis(daten, neupreis) {
-  const treffer = daten.neuware?.find(([np]) => Math.abs(np - neupreis) < 0.005);
-  if (treffer) return { preis: treffer[1], ausTabelle: true };
-  return { preis: Math.floor((neupreis / 3) / 0.5) * 0.5, ausTabelle: false };
+  const anteil = neuwareAnteil(daten);
+  if (istDrittel(anteil)) {
+    const treffer = daten.neuware?.find(([np]) => Math.abs(np - neupreis) < 0.005);
+    if (treffer) return { preis: treffer[1], ausTabelle: true };
+  }
+  return { preis: Math.floor((neupreis * anteil) / 100 / 0.5 + 1e-9) * 0.5, ausTabelle: false };
 }
 
 export function sucheOrdner(liste, text) {
