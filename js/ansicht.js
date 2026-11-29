@@ -146,7 +146,7 @@ export function initAnsicht(knopf, { geaendert } = {}) {
         schalter('Haptik', haptikVerfuegbar
           ? 'Sanftes Antippen-Gefühl bei jedem Knopf und wenn der Preis erscheint.'
           : 'Auf diesem Gerät nicht verfügbar (nur Handy und Tablet).', einstellungen.haptik, (v) => setze('haptik', v)),
-        schalter('Begrüßung und schöne Funde', 'Ein kurzes Hallo beim ersten Start am Tag und eine Nachricht bei Premium- und Luxusmarken.', einstellungen.freude, (v) => setze('freude', v)),
+        schalter('Begrüßung und schöne Funde', 'Ein kurzes Hallo beim ersten Start am Tag und eine Nachricht mit Konfetti, wenn der Preis 100 € oder mehr beträgt.', einstellungen.freude, (v) => setze('freude', v)),
         schalter('Weniger Bewegung', 'Schaltet Animationen ab, auch das Konfetti.', einstellungen.ruhig, (v) => setze('ruhig', v)),
       ] },
     { id: 'app', symbol: '📲', titel: 'Als App installieren', unter: () => (alsApp() ? 'Schon installiert' : 'So kommt der Preisfinder auf den Home-Bildschirm'),

@@ -697,9 +697,11 @@ function renderErgebnis(schritt) {
   const preisText = spanne(r.von, r.bis, r.ab);
   u.haptik('ergebnis');
   const key = `${s.teil.id}|${s.marke?.id}`;
-  if (s.marke && s.gefeiert !== key && (s.marke.absprache || (s.marke.aufschlag?.von ?? 0) >= 20)) {
+  // Carsten 29.11.2026: Schöner Fund mit Konfetti, wenn der Preis am Ende mindestens 100 € beträgt (bei Spannen der obere Wert).
+  const endpreis = r.bis ?? r.von ?? 0;
+  if (s.gefeiert !== key && endpreis >= 100) {
     s.gefeiert = key;
-    u.feiereFund(s.marke.absprache ? 'luxus' : 'premium', s.marke.name);
+    u.feiereFund('premium', s.marke?.name);
   }
   u.sprich(`${ansage(preisText)}. ${r.hinweise.join(' ')}`);
   // Für „Zuletzt“ und „Häufig“ merken, einmal je Kleidungsstück und Marke.
@@ -755,10 +757,21 @@ function renderNeuware(schritt, lens) {
       weg.textContent = `Neupreis eintragen. Der Preis ist ${anteilText(daten)} davon.`;
     }
   };
+  // Schöner Fund ab 100 € (Carsten 29.11.2026): erst wenn das Tippen kurz ruht, damit „3000“ nicht schon bei „300“ feiert.
+  let feierUhr = null;
+  const feiereSpaeter = (sofort) => {
+    clearTimeout(feierUhr);
+    feierUhr = setTimeout(() => {
+      if (!(s.neupreis > 0) || !feld.isConnected) return;
+      const key = `neu|${s.neupreis}`;
+      if (s.gefeiert !== key && neuwarePreis(daten, s.neupreis).preis >= 100) { s.gefeiert = key; u.feiereFund('premium', null); }
+    }, sofort ? 0 : 1200);
+  };
   const feld = h('input', {
     type: 'text', inputmode: 'decimal', class: 'neupreis-feld', id: 'ordner-neupreis', autocomplete: 'off', size: 6, placeholder: '0,00',
     value: s.neupreis ? String(s.neupreis).replace('.', ',') : '',
-    oninput: (e) => { s.neupreis = lesen(e.target.value); aktualisiere(); },
+    oninput: (e) => { s.neupreis = lesen(e.target.value); aktualisiere(); feiereSpaeter(); },
+    onblur: () => feiereSpaeter(true),
   });
   const leeren = h('button', { type: 'button', class: 'feld-leeren', 'aria-label': 'Neupreis löschen', onclick: () => { feld.value = ''; s.neupreis = null; aktualisiere(); feld.focus(); } }, '✕');
   aktualisiere();

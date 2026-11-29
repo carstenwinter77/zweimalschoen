@@ -105,7 +105,9 @@ function zeige(titel, text, art, dauer = 4200) {
 export function feiereFund(stufeId, marke) {
   if (!freudeAn() || !['premium', 'luxus'].includes(stufeId)) return;
   const luxus = stufeId === 'luxus';
-  const [titel, text] = waehle(luxus ? FUND_LUXUS : FUND_PREMIUM, luxus ? 'luxus' : 'premium');
+  // Ohne Marke nur Texte, die keine Marke nennen.
+  const liste = (luxus ? FUND_LUXUS : FUND_PREMIUM).filter(([, t]) => marke || !t.includes('{marke}'));
+  const [titel, text] = waehle(liste, luxus ? 'luxus' : 'premium');
   zeige(titel, text.replace('{marke}', marke || 'Diese Marke'), luxus ? 'luxus' : 'premium');
 }
 
