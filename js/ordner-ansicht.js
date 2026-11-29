@@ -333,13 +333,12 @@ addEventListener('resize', () => requestAnimationFrame(klebeOben));
 const iosFremdbrowser = /(CriOS|FxiOS|EdgiOS|OPiOS|GSA)\//.test(navigator.userAgent);
 const Erkenner = iosFremdbrowser ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
 export const spracheMoeglich = () => !!Erkenner;
-// Eine einzige Spracherkennung für die ganze App: Safari auf dem iPhone liefert bei jeder neuen oft nichts mehr.
+// Spracherkennung: pro Tipp eine frische, die alte vorher abbrechen. Eine wiederverwendete bleibt auf dem iPhone
+// nach dem ersten Mal manchmal stumm.
 let erkennerInstanz = null;
 function erkenner(neu = false) {
-  if (!erkennerInstanz || neu) {
-    try { erkennerInstanz?.abort(); } catch { /* egal */ }
-    erkennerInstanz = new Erkenner();
-  }
+  // Die alte bricht hoere() vorher ab (aufhoeren). Hier nichts abbrechen, das träfe sonst die neue.
+  if (!erkennerInstanz || neu) erkennerInstanz = new Erkenner();
   const r = erkennerInstanz;
   r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   return r;
@@ -446,13 +445,22 @@ function oeffneSuche({ sprechen = false } = {}) {
 
   // Spracheingabe: Das Gerät wandelt Sprache in Text (wie die Diktierfunktion der Tastatur).
   // Die App vergleicht dann alle Hör-Varianten fehlertolerant mit Ordner, Marken und Klang.
-  // Das iPhone verträgt nur eine Spracherkennung: eine einzige wiederverwenden (siehe oben, erkenner()),
-  // nach dem Ergebnis sofort beenden und bei Hängern nach 10 Sekunden hart zurücksetzen.
+  // Nach dem Ergebnis sofort beenden und freigeben, bei Hängern nach 10 Sekunden hart zurücksetzen.
   let hoerer = null;
+  let hoertWirklich = false;
   let wachhund = 0;
-  const aufhoeren = () => { clearTimeout(wachhund); hoerer = null; d.classList.remove('hoert'); };
-  function hoere() {
-    if (hoerer) { try { hoerer.stop(); } catch { /* egal */ } aufhoeren(); return; }
+  const aufhoeren = () => {
+    clearTimeout(wachhund);
+    const alt = hoerer; hoerer = null; hoertWirklich = false; d.classList.remove('hoert');
+    // Gibt das Mikrofon sicher frei, damit der nächste Tipp sauber startet.
+    // Sofort abbrechen, nie erst nach dem nächsten Start: sonst würgt das alte Abbrechen die neue Erkennung ab.
+    if (alt && !alt.zuEnde) { alt.zuEnde = true; try { alt.abort(); } catch { /* egal */ } }
+  };
+  // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
+  function hoere(automatisch = false) {
+    // Hört sie gerade wirklich zu, heißt ein Tipp „fertig“. Hängt sie nur, neu starten.
+    if (hoerer && hoertWirklich) { try { hoerer.stop(); } catch { /* egal */ } return; }
+    if (hoerer) aufhoeren();
     const tastatur = 'Sprich stattdessen über die Tastatur: Das Suchfeld ist offen, tippe unten auf der Tastatur auf das Mikrofon 🎤.';
     // In einer eingebetteten Vorschau (z. B. der Claude-App) gibt der Browser das Mikrofon nicht frei.
     let eingebettet = false; try { eingebettet = window.top !== window; } catch { eingebettet = true; }
@@ -465,16 +473,28 @@ function oeffneSuche({ sprechen = false } = {}) {
       feld.focus();
       return;
     }
-    let r = erkenner();
+    let r = erkenner(true);
     hoerer = r;
     d.classList.add('hoert');
     status.textContent = 'Ich höre zu … zum Beispiel „Esprit Bluse“';
     let gestartet = false;
     let fertig = false;
+    let bekam = false;   // überhaupt etwas gehört (auch Zwischenstände)
+    let schwer = false;  // Fehler, bei dem ein neuer Versuch nichts bringt
+    // Einmal von selbst neu starten, wenn der erste Versuch nichts liefert.
+    const nochmal = () => {
+      if (automatisch || schwer) return false;
+      aufhoeren();
+      status.textContent = 'Einen Moment … jetzt bitte sprechen, zum Beispiel „Esprit Bluse“';
+      setTimeout(() => hoere(true), 300);
+      return true;
+    };
+    if (automatisch) d.classList.add('hoert');
     r.onstart = () => { gestartet = true; };
-    r.onaudiostart = () => { gestartet = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
+    r.onaudiostart = () => { gestartet = true; if (hoerer === r) hoertWirklich = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
     r.onresult = (e) => {
       if (hoerer !== r) return;
+      bekam = true;
       const res = e.results[e.results.length - 1];
       feld.value = res[0].transcript;
       if (res.isFinal) {
@@ -487,6 +507,8 @@ function oeffneSuche({ sprechen = false } = {}) {
     };
     r.onerror = (e) => {
       if (hoerer !== r) return;
+      if (e.error !== 'no-speech' && e.error !== 'aborted') schwer = true;
+      if (!schwer && !bekam && !automatisch) return; // onend startet gleich neu
       status.textContent = e.error === 'service-not-allowed'
         ? `Die Spracherkennung des iPhones ist aus. Sie braucht die Diktierfunktion (Einstellungen › Allgemein › Tastatur) und Siri (Einstellungen › Siri). ${tastatur}`
         : e.error === 'not-allowed'
@@ -503,7 +525,9 @@ function oeffneSuche({ sprechen = false } = {}) {
       if (e.error !== 'no-speech' && e.error !== 'aborted') feld.focus();
     };
     r.onend = () => {
+      r.zuEnde = true;
       if (hoerer !== r) return;
+      if (!bekam && nochmal()) return;
       aufhoeren();
       if (!feld.value && status.textContent.startsWith('Ich höre')) status.textContent = 'Nichts verstanden. Noch einmal auf das Mikrofon tippen und deutlich sprechen.';
       if (feld.value) { alternativen = alternativen.length ? alternativen : [feld.value]; zeichne(); }
@@ -513,6 +537,12 @@ function oeffneSuche({ sprechen = false } = {}) {
         : erkannt?.teil ? `${erkannt.teil.name}${erkannt.marke ? `, ${erkannt.marke.name}` : ''}?` : '';
       if (ansage) setTimeout(() => u.sprich(ansage), 300);
     };
+    // Taub-Erkennung: 6 Sekunden nach dem Start noch kein einziges Wort, dann einmal frisch neu starten.
+    setTimeout(() => {
+      if (hoerer !== r || bekam || automatisch) return;
+      try { r.abort(); } catch { /* egal */ }
+      nochmal();
+    }, 6000);
     // Wachhund: Safari meldet manchmal kein Ende. Dann hart zurücksetzen, damit der nächste Tipp wieder startet.
     wachhund = setTimeout(() => {
       if (hoerer !== r) return;
