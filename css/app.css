@@ -1310,3 +1310,15 @@ input.geaendert { border-color: var(--gold) !important; border-width: 2px !impor
 .pflege-sicherung-ok input { width: 26px; height: 26px; flex-shrink: 0; margin: 0; accent-color: var(--rot); }
 .knopf-gefahr { background: var(--rot); border-color: var(--rot); color: #fff; }
 .knopf-gefahr:disabled { opacity: .45; cursor: not-allowed; }
+/* Oberkategorien wählen: bis zu vier, mit ✕ und „+“ */
+.ober-wahl { display: grid; gap: 6px; }
+.ober-wahl-zeile { display: flex; align-items: center; gap: 4px; }
+.ober-wahl-zeile select { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 6px 10px; font-size: 17px; border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text); }
+.ober-wahl-zeile .chip-weg { width: 44px; height: 44px; }
+.ober-plus { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; padding: 4px 14px 4px 6px; border: 2px dashed var(--beere-rand); border-radius: 999px; background: var(--flaeche); color: var(--beere); font-size: 16px; }
+.ober-plus-zeichen { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--akzent); color: var(--auf-dunkel); font-size: 22px; font-weight: 600; line-height: 1; }
+@media (hover: hover) { .ober-plus:hover { border-color: var(--beere); } }
+.ober-plus:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pflege-feld-ober { flex: 2 1 240px; }
+.pflege-ober-teil { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; max-width: 520px; }
+.pflege-ober-teil .pflege-rechnung-titel { margin-top: 0; font-size: 15px; }

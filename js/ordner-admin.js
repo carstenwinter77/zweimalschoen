@@ -256,6 +256,38 @@ function zeigeStatusInhalt() {
 
 let neuZeichnenJetzt = () => {};
 
+// ---------- Oberkategorien wählen (bis zu vier, Carsten 29.11.2026) ----------
+const MAX_OBER = 4;
+/** Auswahlfelder mit ✕ und „+ weitere Oberkategorie“. slots: Liste von Oberkategorie-Ids ('' = noch leer). */
+function oberWahl(slots, setze) {
+  const el = h('div', { class: 'ober-wahl' });
+  const alle = [...(d.oberkategorien ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const zeichne = () => {
+    const fertig = () => setze(slots.filter(Boolean));
+    leere(el,
+      slots.map((id, i) => h('div', { class: 'ober-wahl-zeile' },
+        h('select', { 'aria-label': `${i + 1}. Oberkategorie`, onchange: (e) => { slots[i] = e.target.value; fertig(); zeichne(); } },
+          h('option', { value: '', selected: !id }, 'bitte wählen …'),
+          alle.filter((o) => o.id === id || !slots.includes(o.id)).map((o) => h('option', { value: o.id, selected: o.id === id }, o.name))),
+        h('button', { type: 'button', class: 'chip-weg', 'aria-label': 'Diese Oberkategorie entfernen', title: 'Entfernen',
+          onclick: () => { slots.splice(i, 1); fertig(); zeichne(); } }, '✕'))),
+      slots.length < Math.min(MAX_OBER, alle.length)
+        ? h('button', { type: 'button', class: 'ober-plus', onclick: () => { slots.push(''); zeichne(); el.querySelector('.ober-wahl-zeile:last-of-type select')?.focus(); } },
+          h('span', { class: 'ober-plus-zeichen', 'aria-hidden': 'true' }, '+'), slots.length ? 'weitere Oberkategorie' : 'Oberkategorie wählen')
+        : h('p', { class: 'leise' }, `Mehr als ${MAX_OBER} Oberkategorien gehen nicht.`));
+  };
+  zeichne();
+  return el;
+}
+/** Oberkategorien eines Kleidungsstücks im Entwurf setzen. */
+function setzeOber(teilId, ids) {
+  for (const o of d.oberkategorien ?? []) {
+    const drin = o.teile.includes(teilId);
+    if (ids.includes(o.id) && !drin) o.teile.push(teilId);
+    if (!ids.includes(o.id) && drin) o.teile = o.teile.filter((x) => x !== teilId);
+  }
+}
+
 // ---------- Sicherung laden (Carsten 29.11.2026) ----------
 // Eine früher heruntergeladene preisliste.json zurückholen. Die App kann die gültige Datei nicht selbst
 // überschreiben: Die Sicherung wird erst nach deutlicher Rückfrage zum Entwurf, danach wie jede Änderung
@@ -401,6 +433,10 @@ function teileTab(neuZeichnen) {
     }
     const a = at.get(t.id);
     const beispiel = () => [
+      bereich === 'teile' && d.oberkategorien?.length && h('div', { class: 'pflege-ober-teil' },
+        h('p', { class: 'pflege-rechnung-titel' }, `Im Laden zu finden unter:`),
+        oberWahl((d.oberkategorien ?? []).filter((o) => o.teile.includes(t.id)).map((o) => o.id), (ids) => { setzeOber(t.id, ids); sichere(fid, d); geaendert = true; zeigeStatus(); }),
+        h('p', { class: 'leise' }, 'Mit „+“ kannst du es in bis zu vier Oberkategorien zeigen.')),
       h('p', { class: 'pflege-rechnung-titel' }, `So rechnet die App mit „${t.name}“:`),
       h('div', { class: 'pflege-rechnungen' },
         rechnung('Ohne Marke, ohne besonderes Material', { teil: t }),
@@ -424,10 +460,8 @@ function teileTab(neuZeichnen) {
 
   const neuName = h('input', { type: 'text', id: 'neu-teil-name', placeholder: 'z. B. Poncho', autocomplete: 'off' });
   const neuPreis = h('input', { type: 'text', id: 'neu-teil-preis', inputmode: 'decimal', class: 'zahl', placeholder: '0,00' });
-  const neuOber = bereich === 'teile' && d.oberkategorien?.length
-    ? h('select', { id: 'neu-teil-ober' }, h('option', { value: '' }, 'keine'),
-      [...d.oberkategorien].sort((x, y) => x.name.localeCompare(y.name, 'de')).map((o) => h('option', { value: o.id }, o.name)))
-    : null;
+  const neuOberIds = [''];
+  const neuOber = bereich === 'teile' && d.oberkategorien?.length ? oberWahl(neuOberIds, () => {}) : null;
   const bereichName = (b) => (b.id === 'teile' ? 'Kleidung A–Z' : b.name);
 
   return [
@@ -454,18 +488,17 @@ function teileTab(neuZeichnen) {
       if (!name || !Number.isFinite(von)) return;
       const id = neueId(d.teile, name);
       d.teile.push({ id, name, bereich, von });
-      const o = d.oberkategorien?.find((x) => x.id === neuOber?.value);
-      if (o) o.teile.push(id);
+      if (neuOber) setzeOber(id, neuOberIds.filter(Boolean));
       speichern(); neuZeichnen();
     } },
     h('p', { class: 'pflege-neu-titel' }, `Neues Kleidungsstück in „${bereichName(d.bereiche.find((b) => b.id === bereich) ?? { id: 'teile' })}“`),
     h('div', { class: 'pflege-neu-felder' },
       h('label', { class: 'pflege-feld breit' }, h('span', {}, 'Name'), neuName),
       h('label', { class: 'pflege-feld' }, h('span', {}, 'Grundpreis €'), neuPreis),
-      neuOber && h('label', { class: 'pflege-feld' }, h('span', {}, 'Oberkategorie'), neuOber),
+      neuOber && h('div', { class: 'pflege-feld pflege-feld-ober' }, h('span', {}, 'Oberkategorie (bis zu vier)'), neuOber),
       h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
-    neuOber && h('p', { class: 'leise' }, 'Die Oberkategorie bestimmt, wo man das Kleidungsstück im Laden findet. Unter „Alle Kleidungsstücke A–Z“ steht es immer.')),
-    tippHinweis('Tippe auf ein Kleidungsstück: Darunter erscheint ein Rechenbeispiel, das sich beim Ändern sofort mitändert.'),
+    neuOber && h('p', { class: 'leise' }, 'Die Oberkategorie bestimmt, wo man das Kleidungsstück im Laden findet. Mit „+“ kann es in mehreren stehen. Unter „Alle Kleidungsstücke A–Z“ steht es immer.')),
+    tippHinweis('Tippe auf ein Kleidungsstück: Darunter kannst du seine Oberkategorien ändern und siehst ein Rechenbeispiel, das sich beim Ändern sofort mitändert.'),
     h('div', { class: 'tabelle-scroll' }, h('table', { class: 'tabelle tabelle-marken pflege-tabelle' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Kleidungsstück'), h('th', {}, 'Grundpreis €'), h('th', {}, 'bis €'), h('th', {}, 'ab'), h('th', {}, '½ Marke'), h('th', {}, h('span', { class: 'sr' }, 'Löschen')))),
       h('tbody', {}, zeilen))),
