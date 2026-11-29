@@ -777,10 +777,10 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
    Umbau Nutzererlebnis (28.11.2026)
    ====================================================================== */
 
-/* ---------- Daumenleiste unten: Zurück, Suchen, Sprechen, Nächstes ---------- */
+/* ---------- Daumenleiste unten: Zurück, Suchen, Nächstes ---------- */
 .daumenleiste {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
   padding: 6px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
   background: color-mix(in srgb, var(--flaeche) 92%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
@@ -794,10 +794,9 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 }
 .daumen-knopf:disabled { opacity: .35; cursor: default; }
 .daumen-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-.daumen-suchen, .daumen-sprechen { color: var(--beere); }
-.daumen-sprechen svg { background: var(--akzent); color: var(--auf-dunkel); border-radius: 50%; padding: 4px; width: 34px; height: 34px; margin-top: -4px; }
+.daumen-suchen { color: var(--beere); }
 @media (hover: hover) { .daumen-knopf:not(:disabled):hover { background: var(--beere-hell); } }
-@media (min-width: 700px) { .daumenleiste { grid-template-columns: repeat(4, minmax(0, 150px)); justify-content: center; } }
+@media (min-width: 700px) { .daumenleiste { grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; } }
 body:has(.daumenleiste) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
 
@@ -878,11 +877,6 @@ dialog.blatt::backdrop { background: rgba(31, 9, 21, .45); }
 /* ---------- Suche ---------- */
 .such-zeile-oben { display: flex; gap: 10px; align-items: center; padding: 0 16px; }
 .such-zeile-oben .such-mit-x { flex: 1; min-width: 0; }
-.mikro-knopf { flex-shrink: 0; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--akzent); color: var(--auf-dunkel); }
-.mikro-knopf svg { width: 28px; height: 28px; }
-.such-blatt.hoert .mikro-knopf { background: var(--rot); animation: mikro-puls 1.2s ease-in-out infinite; }
-@keyframes mikro-puls { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--rot) 25%, transparent); } }
-:root.ruhig .such-blatt.hoert .mikro-knopf { animation: none; }
 .such-status { margin: 8px 16px 0; min-height: 1.3em; font-size: 15px; color: var(--text-leise); }
 .such-status:empty { display: none; }
 .such-erkannt { margin: 8px 0 4px; }
@@ -934,13 +928,12 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 .einf-zaehler { margin: 0 0 14px !important; font-size: 13px !important; color: var(--text-leise); }
 .einf-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .einf-knoepfe .knopf-haupt { flex: 1 1 140px; }
-.daumenleiste { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.daumenleiste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .daumen-knopf span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 479px) {
   :root[data-schrift='sehr-gross'] .daumen-knopf { font-size: 11px; min-height: 48px; }
   :root[data-schrift='sehr-gross'] .daumen-knopf svg { width: 22px; height: 22px; }
-  :root[data-schrift='sehr-gross'] .daumen-sprechen svg { width: 30px; height: 30px; }
-  :root[data-schrift='sehr-gross'] .preisleiste { padding: 6px 8px 6px 12px; gap: 8px; }
+  :root[data-schrift='sehr-gross']   :root[data-schrift='sehr-gross'] .preisleiste { padding: 6px 8px 6px 12px; gap: 8px; }
   :root[data-schrift='sehr-gross'] .preisleiste-preis { font-size: 19px; }
   :root[data-schrift='sehr-gross'] .preisleiste-was, :root[data-schrift='sehr-gross'] .preisleiste-marke { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; }
   :root[data-schrift='sehr-gross'] .preisleiste-pfeil { display: none; }
@@ -983,13 +976,6 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 
 /* KW über dem Preis (Carsten 29.11.2026): klein, grau, rechtsbündig */
 .kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 15px; letter-spacing: .04em; color: var(--text-leise); }
-
-/* Vorübergehend: Protokoll der Spracherkennung zum Testen (Carsten 29.11.2026) */
-.such-protokoll { margin: 4px 0 8px; font-size: 12px; color: var(--text-leise); }
-.such-protokoll summary { cursor: pointer; font-size: 13px; }
-.such-protokoll pre { margin: 4px 0; padding: 6px 8px; max-height: 11em; overflow: auto; white-space: pre-wrap; word-break: break-word;
-  background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 8px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: var(--text); }
-/* Nach dem Neuladen fürs Mikrofon: Knopf deutlich zum Antippen anbieten */
 
 /* Schritt „Welches Kleidungsstück?“: kompakte Kacheln mit großem Bild und gut lesbarer Schrift,
    damit man wenig scrollen muss (Carsten 29.11.). */

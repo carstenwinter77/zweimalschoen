@@ -1,4 +1,4 @@
-// Fehlertolerante Suche für Kleidungsstücke und Marken, für Tippen und Sprechen.
+// Fehlertolerante Suche für Kleidungsstücke und Marken (verträgt Tippfehler und ungefähre Namen).
 // Ohne KI: Wörter werden vereinfacht, nach Klang verglichen (Kölner Phonetik), Tippfehler
 // über den Abstand zweier Wörter erkannt (Levenshtein) und gängige andere Namen über eine Liste.
 
@@ -36,7 +36,7 @@ const SYNONYME = {
 };
 
 // Kölner Phonetik: ähnlich klingende deutsche Wörter bekommen denselben Code
-// („Esprit“, „Espri“, „Esbrit“ → gleich). Hilft bei Sprechen und Verhörern.
+// („Esprit“, „Espri“, „Esbrit“ → gleich). Hilft bei Schreibfehlern nach Gehör.
 export function klang(wort) {
   const w = kompakt(wort).replace(/[0-9]/g, '');
   if (!w) return '';

@@ -18,7 +18,7 @@ function karten() {
     { symbol: '👕', titel: '1. Kleidungsstück auswählen', text: 'Über die Oberkategorie oder die alphabetische Liste den Grundpreis ermitteln.' },
     { symbol: '🏷️', titel: '2. Marke und Material', text: 'Marken und edle Stoffe geben einen Aufschlag.' },
     { symbol: '💶', titel: 'Der Preis steht immer unten', text: 'Er rechnet bei jedem Schritt mit. Antippen zeigt, wie der Preis zustande kommt.' },
-    { symbol: '🎤', titel: 'Suchen oder sprechen', text: 'Unten auf „Sprechen“ tippen und zum Beispiel „Esprit Bluse“ sagen. Ungefähre Namen und Tippfehler versteht die Suche auch.' },
+    { symbol: '🔍', titel: 'Suchen', text: 'Unten auf „Suchen“ tippen und zum Beispiel „Esprit Bluse“ schreiben. Ungefähre Namen und Tippfehler versteht die Suche auch.' },
     { symbol: '👈', titel: 'Zurück mit einem Wisch', text: 'Vom linken Rand nach rechts wischen, und du bist eine Seite zurück. Oder unten auf „Zurück“.' },
   ];
   if (!alsApp()) {
