@@ -863,7 +863,7 @@ function renderNeuware(schritt, lens) {
       h('label', { class: 'neupreis-label', for: 'ordner-neupreis' }, 'Neupreis in Euro'),
       h('div', { class: 'neupreis-zeile' }, h('div', { class: 'feld-mit-x' }, feld, leeren), h('span', { class: 'neupreis-euro', 'aria-hidden': 'true' }, '€')),
       kwZeile(),
-      vorlesbar(h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'preis-label' }, 'Preis'), preis, weg),
+      vorlesbar(mitKW(h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'preis-label' }, 'Preis'), preis, weg)),
         () => (s.neupreis > 0 ? ansage(euro(neuwarePreis(daten, s.neupreis).preis)) : 'Bitte zuerst den Neupreis eintragen.'))),
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }

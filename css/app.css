@@ -449,6 +449,10 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .ergebnis > .preis-karte { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: min(240px, 42vh); }
   .ergebnis .kw-in-karte { display: block; position: absolute; top: 12px; right: 20px; font-size: 22px; font-weight: 500; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
   .ergebnis > .preis-karte .preis { margin-bottom: 0; }
+  /* Neuware und Google Lens genauso (Carsten 29.11.2026): KW oben rechts in der lila Karte. */
+  .neupreis-form > .kw-hinweis { display: none; }
+  .neupreis-karte { position: relative; }
+  .neupreis-karte .kw-in-karte { display: block; position: absolute; top: 12px; right: 20px; font-size: 22px; font-weight: 500; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
 }
 
 /* Großer Bildschirm / Desktop */
