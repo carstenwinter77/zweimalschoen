@@ -336,9 +336,19 @@ export const spracheMoeglich = () => !!Erkenner;
 // Spracherkennung: pro Tipp eine frische, die alte vorher abbrechen. Eine wiederverwendete bleibt auf dem iPhone
 // nach dem ersten Mal manchmal stumm.
 let erkennerInstanz = null;
+let erkennerNr = 0;
+// Fehlerprotokoll für „Sprechen“ (Carsten 29.11.2026): jeder Schritt mit Zeit, damit wir das iPhone-Verhalten sehen.
+const PROTOKOLL = [];
+const seitStart = Date.now();
+let protokollAnzeige = null;
+function protokoll(text) {
+  PROTOKOLL.push(`${((Date.now() - seitStart) / 1000).toFixed(1).padStart(6)} s  ${text}`);
+  if (PROTOKOLL.length > 40) PROTOKOLL.shift();
+  if (protokollAnzeige) { protokollAnzeige.textContent = PROTOKOLL.slice(-14).join('\n'); protokollAnzeige.scrollTop = protokollAnzeige.scrollHeight; }
+}
 function erkenner(neu = false) {
   // Die alte bricht hoere() vorher ab (aufhoeren). Hier nichts abbrechen, das träfe sonst die neue.
-  if (!erkennerInstanz || neu) erkennerInstanz = new Erkenner();
+  if (!erkennerInstanz || neu) { erkennerInstanz = new Erkenner(); erkennerInstanz.nr = ++erkennerNr; }
   const r = erkennerInstanz;
   r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   return r;
@@ -456,13 +466,14 @@ function oeffneSuche({ sprechen = false } = {}) {
     // Sofort abbrechen, nie erst nach dem nächsten Start: sonst würgt das alte Abbrechen die neue Erkennung ab.
     // Auch eine schon beendete Erkennung noch einmal abbrechen: Auf dem iPhone bleibt nach einem normalen Ende
     // sonst etwas hängen, und der nächste Start hört nichts (im Video von Carsten: jeder zweite Versuch stumm).
-    if (alt) { try { alt.abort(); } catch { /* egal */ } }
+    if (alt) { protokoll(`#${alt.nr} abort() beim Aufräumen`); try { alt.abort(); } catch (e) { protokoll(`#${alt.nr} abort-Fehler ${e?.name}`); } }
   };
   // automatisch: zweiter Versuch ohne Tipp. Auf dem iPhone bleibt der erste Start nach dem Laden oft taub.
   function hoere(automatisch = false) {
     // Hört sie gerade wirklich zu, heißt ein Tipp „fertig“. Hängt sie nur, neu starten.
-    if (hoerer && hoertWirklich) { try { hoerer.stop(); } catch { /* egal */ } return; }
-    if (hoerer) aufhoeren();
+    protokoll(automatisch ? '— automatischer Neustart —' : `— Tipp auf Mikrofon — ${navigator.userAgent.match(/OS [\d_]+/)?.[0] ?? ''}`);
+    if (hoerer && hoertWirklich) { protokoll(`#${hoerer.nr} stop() (Tipp = fertig)`); try { hoerer.stop(); } catch { /* egal */ } return; }
+    if (hoerer) { protokoll(`#${hoerer.nr} hing noch, wird ersetzt`); aufhoeren(); }
     const tastatur = 'Sprich stattdessen über die Tastatur: Das Suchfeld ist offen, tippe unten auf der Tastatur auf das Mikrofon 🎤.';
     // In einer eingebetteten Vorschau (z. B. der Claude-App) gibt der Browser das Mikrofon nicht frei.
     let eingebettet = false; try { eingebettet = window.top !== window; } catch { eingebettet = true; }
@@ -506,6 +517,7 @@ function oeffneSuche({ sprechen = false } = {}) {
         status.textContent = `Verstanden: „${res[0].transcript}“`;
         fertig = true;
         // Ergebnis ist da: hart beenden statt stop(), damit der nächste Start sauber beginnt.
+        protokoll(`#${r.nr} abort() nach Ergebnis`);
         try { r.abort(); } catch { /* egal */ }
         // Falls Safari danach kein Ende meldet, selbst abschließen.
         setTimeout(() => { if (hoerer === r) r.onend?.(); }, 800);
@@ -547,12 +559,14 @@ function oeffneSuche({ sprechen = false } = {}) {
     // Taub-Erkennung: 6 Sekunden nach dem Start noch kein einziges Wort, dann einmal frisch neu starten.
     setTimeout(() => {
       if (hoerer !== r || bekam || automatisch) return;
+      protokoll(`#${r.nr} 6 s ohne Wort → abort() und Neustart`);
       try { r.abort(); } catch { /* egal */ }
       nochmal();
     }, 6000);
     // Wachhund: Safari meldet manchmal kein Ende. Dann hart zurücksetzen, damit der nächste Tipp wieder startet.
     wachhund = setTimeout(() => {
       if (hoerer !== r) return;
+      protokoll(`#${r.nr} Wachhund 10 s → abort()`);
       try { r.abort(); } catch { /* egal */ }
       aufhoeren();
       if (!fertig) {
@@ -563,14 +577,32 @@ function oeffneSuche({ sprechen = false } = {}) {
     }, 10000);
     // iPhone: Läuft gerade eine Ansage, bekommt die Spracherkennung kein Mikrofon.
     try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch { /* egal */ }
+    // Jedes Ereignis der Erkennung ins Protokoll, auch von alten Erkennungen („alt“).
+    const mitProtokoll = (x) => {
+      for (const name of ['onstart', 'onaudiostart', 'onsoundstart', 'onspeechstart', 'onspeechend', 'onsoundend', 'onaudioend', 'onresult', 'onnomatch', 'onerror', 'onend']) {
+        const orig = x[name];
+        x[name] = (e) => {
+          const alt = hoerer !== x ? ' (alt)' : '';
+          if (name === 'onresult') {
+            const res = e.results[e.results.length - 1];
+            protokoll(`#${x.nr} result${alt} ${res.isFinal ? 'FINAL' : 'zwischen'} „${res[0].transcript}“`);
+          } else protokoll(`#${x.nr} ${name.slice(2)}${alt}${e?.error ? ` ${e.error}` : ''}${e?.message ? ` (${e.message})` : ''}`);
+          orig?.(e);
+        };
+      }
+    };
+    mitProtokoll(r);
+    protokoll(`#${r.nr} start()`);
     try { r.start(); } catch (e) {
+      protokoll(`#${r.nr} start-Fehler ${e?.name}: ${e?.message ?? ''}`);
       // Läuft die alte Erkennung noch (InvalidStateError), einmal abbrechen und neu starten.
       // Mit einer frischen Erkennung und denselben Rückmeldungen.
       try {
         const neu = erkenner(true);
         for (const k of ['onstart', 'onaudiostart', 'onresult', 'onerror', 'onend']) neu[k] = r[k];
-        r = neu; hoerer = neu; neu.start();
-      } catch {
+        r = neu; hoerer = neu; mitProtokoll(neu); protokoll(`#${neu.nr} start() (Ersatz)`); neu.start();
+      } catch (e2) {
+        protokoll(`Ersatz-Start-Fehler ${e2?.name}`);
         aufhoeren();
         status.textContent = `Die Spracherkennung startet hier nicht (${e?.name ?? 'Fehler'}). Bitte die Seite neu laden. ${tastatur}`;
         feld.focus();
@@ -582,6 +614,12 @@ function oeffneSuche({ sprechen = false } = {}) {
       h('button', { type: 'button', class: 'loeschen', 'aria-label': 'Schließen', onclick: () => d.close() }, '✕')),
     h('div', { class: 'such-zeile-oben' }, mitX(feld, () => { alternativen = []; zeichne(); feld.focus(); }), mikro),
     status,
+    h('details', { class: 'such-protokoll', open: true },
+      h('summary', {}, 'Protokoll für Claude (zum Testen)'),
+      protokollAnzeige = h('pre', {}, PROTOKOLL.slice(-14).join('\n')),
+      h('button', { type: 'button', class: 'knopf knopf-leise knopf-klein', onclick: async (e) => {
+        try { await navigator.clipboard.writeText(PROTOKOLL.join('\n')); e.target.textContent = 'Kopiert'; } catch { e.target.textContent = 'Kopieren ging nicht, bitte Bildschirmfoto'; }
+      } }, 'Protokoll kopieren')),
     h('div', { class: 'blatt-inhalt' }, ergebnis));
   d.addEventListener('close', () => { try { hoerer?.abort(); } catch { /* egal */ } aufhoeren(); });
   zeichne();

@@ -983,3 +983,9 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 
 /* KW über dem Preis (Carsten 29.11.2026): klein, grau, rechtsbündig */
 .kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 15px; letter-spacing: .04em; color: var(--text-leise); }
+
+/* Vorübergehend: Protokoll der Spracherkennung zum Testen (Carsten 29.11.2026) */
+.such-protokoll { margin: 4px 0 8px; font-size: 12px; color: var(--text-leise); }
+.such-protokoll summary { cursor: pointer; font-size: 13px; }
+.such-protokoll pre { margin: 4px 0; padding: 6px 8px; max-height: 11em; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 8px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: var(--text); }
