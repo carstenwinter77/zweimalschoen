@@ -1138,3 +1138,166 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 /* iPhone als App auf dem Home-Bildschirm (Carsten 29.11.2026): Mit durchsichtiger Statusleiste („black-translucent“)
    legt iOS über den oberen Rand einen Unschärfe-Verlauf, der das Logo verwischt. Darum Statusleiste „default“
    in index.html: Die App beginnt unter der Statusleiste, nichts wird überblendet. */
+
+/* ======================================================================
+   Preisliste pflegen (Ordner-Methode): jeder Bereich erklärt sich selbst
+   ====================================================================== */
+.pflege .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pflege .leise { color: var(--text-leise); font-size: 15px; margin: 6px 0 0; }
+.pflege > * + * { margin-top: 14px; }
+.pflege-formel { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-formel-titel { margin: 0 0 8px; font-weight: 500; color: var(--pflaume); }
+.pflege-formel-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pflege-formel-teil {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px;
+  border: 2px solid var(--beere-rand); border-radius: 999px; background: var(--beere-hell); color: var(--pflaume); font-size: 17px;
+}
+.pflege-formel-teil.aktiv { border-color: var(--akzent); }
+.pflege-formel-teil:focus-visible, .pflege-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pflege-op { font-size: 22px; font-weight: 600; color: var(--text-leise); padding: 0 2px; }
+.pflege-formel-ergebnis { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: var(--akzent-stark); color: var(--auf-dunkel); font-size: 17px; }
+.pflege-formel-unter { margin: 8px 0 0; font-size: 15px; color: var(--text-leise); }
+.pflege-status { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-status > p, .entwurf-hinweis > p { margin: 0 0 6px; }
+.pflege-statusbox .aktionen { margin-top: 10px; }
+.pflege-statusbox .hilfe { margin-top: 10px; }
+.pflege-liste-aenderungen { margin: 6px 0; }
+.pflege-liste-aenderungen summary { cursor: pointer; font-weight: 500; min-height: 40px; display: flex; align-items: center; }
+.pflege-liste-aenderungen ul { margin: 4px 0 6px; padding-left: 20px; display: grid; gap: 4px; }
+
+.pflege-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+@media (max-width: 479px) { .pflege-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .pflege-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.pflege-tab {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  min-height: 60px; padding: 8px 10px; border: 2px solid var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--text);
+}
+.pflege-tab-icon { grid-row: 1 / 3; font-size: 24px; line-height: 1; }
+.pflege-tab-name { font-size: 17px; font-weight: 500; color: var(--pflaume); line-height: 1.2; overflow-wrap: break-word; hyphens: auto; min-width: 0; }
+@media (max-width: 479px) { .pflege-tab-name { font-size: 16px; } .pflege-tab { padding: 8px; column-gap: 6px; } .pflege-tab-icon { font-size: 21px; } }
+.pflege-tab-unter { font-size: 13px; color: var(--text-leise); line-height: 1.2; }
+.pflege-tab.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); }
+.pflege-tab.aktiv .pflege-tab-name, .pflege-tab.aktiv .pflege-tab-unter { color: var(--auf-dunkel); }
+@media (hover: hover) { .pflege-tab:not(.aktiv):hover { border-color: var(--beere); } }
+
+.pflege-inhalt { margin-top: 18px; }
+.pflege-erklaerung { background: var(--beere-hell); border-left: 6px solid var(--akzent); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.pflege-erklaerung p { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4; }
+.pflege-erklaerung strong { font-weight: 600; color: var(--pflaume); }
+.pflege-marke { flex-shrink: 0; font-size: 20px; line-height: 1.2; }
+.pflege-hilfe-text { padding: 10px 14px 14px; font-size: 16px; }
+.pflege-hilfe-text p { margin: 0 0 8px; }
+.pflege-hilfe-text ol { margin: 0; padding-left: 22px !important; display: grid; gap: 6px; }
+.pflege-begriffe { margin: 0; display: grid; gap: 4px; }
+.pflege-begriffe dt { font-weight: 600; color: var(--pflaume); margin-top: 6px; }
+.pflege-begriffe dd { margin: 0; }
+.pflege-tipp { margin: 0; font-size: 15px; color: var(--text-leise); }
+
+.pflege-neu { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-neu-titel { margin: 0 0 8px; font-weight: 500; color: var(--pflaume); }
+.pflege-neu-felder { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.pflege-feld { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; min-width: 0; }
+.pflege-feld.breit { flex: 3 1 200px; }
+.pflege-feld > span { font-size: 14px; color: var(--text-leise); }
+.pflege-feld input, .pflege-feld select {
+  min-height: 46px; width: 100%; padding: 6px 10px; font-size: 17px;
+  border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text);
+}
+.pflege-feld input.zahl { text-align: right; }
+.pflege-feld .zahl-zelle { display: flex; flex-direction: column; }
+.pflege-neu-felder > .knopf { flex: 0 0 auto; }
+.pflege-regel .pflege-feld { max-width: 260px; }
+.pflege-regel .pflege-feld.breit { max-width: none; }
+
+.zahl-zelle { display: inline-flex; flex-direction: column; align-items: flex-end; }
+.pflege-vorher { font-size: 13px; color: var(--warn-text); white-space: nowrap; }
+.pflege-vorher:empty { display: none; }
+input.geaendert { border-color: var(--gold) !important; border-width: 2px !important; }
+.pflege-haken { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; cursor: pointer; }
+.pflege-haken input { width: 24px; height: 24px; accent-color: var(--beere); margin: 0; }
+.pflege-haken-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.loeschen.nachfragen { width: auto; padding: 0 10px; border-radius: 999px; background: var(--rot); color: #fff; font-size: 15px; white-space: nowrap; }
+
+.pflege-tabelle tr.mit-beispiel > * { background: var(--beere-hell); }
+.beispiel-zeile > td { background: var(--beere-hell); padding: 4px 12px 14px !important; }
+.pflege-rechnung-titel { margin: 4px 0 8px; font-weight: 600; color: var(--pflaume); }
+.pflege-rechnungen { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.pflege-rechnung { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 10px 12px; }
+.pflege-rechnung .pflege-rechnung-titel { font-weight: 500; font-size: 15px; color: var(--text-leise); margin: 0 0 6px; }
+.pflege-rechnung dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 0; margin: 0; font-size: 15px; }
+.pflege-rechnung dt { margin: 0; padding-right: 12px; overflow-wrap: anywhere; }
+.pflege-rechnung dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pflege-rechnung .summe { border-top: 1px solid var(--beere-rand); padding-top: 6px; font-weight: 600; color: var(--pflaume); font-size: 16px; }
+.pflege-rechnung-hinweis { margin: 8px 0 0; font-size: 14px; color: var(--text-leise); }
+.pflege-beispiele { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pflege-beispiele li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+.pflege-kette { font-variant-numeric: tabular-nums; margin-left: auto; }
+.pflege-kette strong { color: var(--pflaume); }
+.pflege-live { background: var(--beere-hell); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.pflege-live > p { margin: 0 0 6px; }
+.pflege-probe { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-probe .pflege-feld { max-width: 260px; }
+.pflege-regel { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-regel h3 { margin: 0 !important; font-size: 18px !important; }
+.pflege-regel .leise { margin: 4px 0 10px; }
+.pflege-bereiche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pflege-bereiche .segment-knopf { min-height: 46px; padding: 4px 6px; white-space: nowrap; }
+
+.pflege-ober { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.pflege-ober-karte { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.pflege-ober-kopf { display: flex; align-items: center; gap: 10px; }
+.pflege-ober-kopf input, .pflege-ober-karte select {
+  min-height: 46px; width: 100%; min-width: 0; padding: 6px 10px; font-size: 17px;
+  border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text);
+}
+.pflege-ober-kopf input { font-weight: 500; color: var(--pflaume); }
+.pflege-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pflege-chips li { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 12px; border-radius: 999px; background: var(--beere-hell); font-size: 15px; max-width: 100%; }
+.pflege-chips li > span { overflow-wrap: anywhere; }
+.chip-weg { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 50%; background: none; color: var(--rot); font-size: 15px; }
+@media (hover: hover) { .chip-weg:hover { background: var(--flaeche); } }
+
+/* Handy: Tabellenzeilen als Karten, jede Zelle mit eigener Beschriftung */
+@media (max-width: 599px) {
+  .pflege-tabelle thead { display: none; }
+  .pflege-tabelle, .pflege-tabelle tbody { display: block; }
+  .pflege-tabelle .buchstabe-zeile { display: block; }
+  .pflege-tabelle .buchstabe-zeile th { display: block; top: 0; }
+  .pflege-tabelle tr.pflege-zeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 10px; padding: 10px 12px; border-bottom: 1px solid var(--beere-rand); }
+  .pflege-tabelle tr.pflege-zeile > * { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: 0; min-width: 0; }
+  .pflege-tabelle tr.pflege-zeile > [data-label]::before { content: attr(data-label); font-size: 13px; color: var(--text-leise); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name { flex: 1 1 calc(100% - 60px); }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name input { min-width: 0 !important; width: 100%; font-weight: 500; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-loeschen { order: -1; flex: 0 0 auto; margin-left: auto; align-self: flex-end; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name { order: -2; }
+  .pflege-tabelle tr.pflege-zeile > .mitte { align-items: center; }
+  .pflege-tabelle tr.pflege-zeile th[scope='row'] { flex: 1 1 auto; align-self: center; font-size: 17px; font-weight: 500; }
+  .pflege-tabelle-klein tr.pflege-zeile > td { margin-left: auto; }
+  .pflege-tabelle .zahl-zelle { align-items: flex-start; }
+  .pflege-tabelle input.zahl { min-width: 0 !important; width: 6.5em; }
+  .pflege-tabelle .beispiel-zeile { display: block; }
+  .pflege-tabelle .beispiel-zeile > td { display: block; }
+  .pflege-formel-teil, .pflege-formel-ergebnis { font-size: 16px; padding: 4px 10px; }
+}
+/* Unsichtbare Beschriftungen (absolut) dürfen nicht aus dem Scrollrahmen herausragen */
+.pflege .tabelle-scroll, .pflege-haken { position: relative; }
+@media (max-width: 599px) {
+  /* Kartenzeilen als Raster: oben Name und ✕, darunter die Zahlen nebeneinander */
+  .pflege-tabelle tr.pflege-zeile:has(> .zelle-name) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: start; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name { grid-column: 1 / 4; grid-row: 1; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-loeschen { grid-column: 4; grid-row: 1; justify-self: end; }
+  .pflege-tabelle tr.pflege-zeile .zahl-zelle, .pflege-tabelle tr.pflege-zeile .zahl-zelle input.zahl { width: 100%; }
+  .pflege-tabelle tr.pflege-zeile > * { background: none !important; }
+  .pflege-tabelle tr.pflege-zeile.mit-beispiel { background: var(--beere-hell); }
+}
+.pflege-ober-inhalt > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--beere); font-size: 16px; }
+.pflege-ober-inhalt > summary::after { content: ' ▾'; margin-left: 6px; }
+.pflege-ober-inhalt[open] > summary::after { content: ' ▴'; }
+.pflege-ober-inhalt[open] > * + * { margin-top: 8px; }
+.pflege-ober-inhalt select { min-height: 46px; width: 100%; padding: 6px 10px; font-size: 17px; border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text); }
+@media (max-width: 599px) {
+  .pflege-tabelle-klein tr.pflege-zeile { align-items: center; flex-wrap: nowrap; }
+  .pflege-tabelle-klein tr.pflege-zeile > td { flex: 0 0 auto; }
+  .pflege-tabelle-klein tr.pflege-zeile > td input.zahl { width: 6em !important; }
+  .pflege-tabelle-klein tr.pflege-zeile > th[data-label]::before { display: none; }
+}
