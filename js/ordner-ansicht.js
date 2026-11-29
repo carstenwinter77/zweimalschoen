@@ -182,7 +182,8 @@ export function renderOrdner(umgebung) {
   if (nachNeuladen && history.state?.ordner) {
     const z = history.state.ordner;
     s = structuredClone(z.s); ober = z.ober; bereich = z.bereich; tiefe = z.tiefe;
-    setTimeout(() => { if (!document.querySelector('.such-blatt[open]')) { zuhoerenNachLaden = true; oeffneSuche({ sprechen: true }); } }, 250);
+    // Nicht selbst starten: Carstens Protokoll zeigt, ohne Tipp bleibt das Mikrofon auch nach dem Neuladen taub.
+    setTimeout(() => { if (!document.querySelector('.such-blatt[open]')) oeffneSuche({ bereitNachLaden: true }); }, 250);
   }
   if (!history.state?.ordner) { try { history.replaceState({ ordner: zustand() }, ''); } catch { /* egal */ } }
   const liste = schritte();
@@ -410,7 +411,7 @@ function uebernimm({ teil, marke, fremdeMarke }) {
   gehe(!s.teil ? 'teil' : !s.markeGesetzt ? 'marke' : s.materialGesetzt ? 'ergebnis' : 'material');
 }
 
-function oeffneSuche({ sprechen = false } = {}) {
+function oeffneSuche({ sprechen = false, bereitNachLaden = false } = {}) {
   const d = blatt('such-blatt', 'Suchen');
   const status = h('p', { class: 'such-status', 'aria-live': 'polite' });
   const ergebnis = h('div', { class: 'such-ergebnis' });
@@ -421,7 +422,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     oninput: () => { alternativen = []; zeichne(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); ergebnis.querySelector('.such-erkannt button, .kachel')?.click(); } },
   });
-  const mikro = h('button', { type: 'button', class: 'mikro-knopf', 'aria-label': 'Sprechen', onclick: () => hoere() }, symbol('sprechen'));
+  const mikro = h('button', { type: 'button', class: 'mikro-knopf', 'aria-label': 'Sprechen', onclick: (e) => { e.currentTarget.classList.remove('mikro-bereit'); hoere(); } }, symbol('sprechen'));
   const preisVon = (teil, marke) => { const r = berechneOrdnerPreis(daten, { teil, marke, materialien: {} }); return spanne(r.von, r.bis, r.ab); };
 
   // Ist eine Marke erkannt („Jack Wolfskin …“), nimmt jedes angetippte Kleidungsstück sie mit.
@@ -548,11 +549,24 @@ function oeffneSuche({ sprechen = false } = {}) {
       return true;
     };
     if (automatisch) d.classList.add('hoert');
-    r.onstart = () => { gestartet = true; };
+    r.onstart = () => {
+      gestartet = true;
+      // Taub erkennen: Eine echte Erkennung braucht auf dem iPhone spürbar Zeit zum Starten (im Protokoll 0,7 s).
+      // Meldet sie sich sofort, kommt kein Ton an. Dann gleich frisch laden statt 6 Sekunden zu warten.
+      const dauer = Date.now() - (r.gestartetUm ?? Date.now());
+      if (iPhoneSafari && dauer < 150 && hoerer === r) {
+        let taub = 0; try { taub = Number(sessionStorage.getItem('zms:taub') ?? 0) + 1; sessionStorage.setItem('zms:taub', String(taub)); } catch { /* egal */ }
+        protokoll(`#${r.nr} Start nach ${dauer} ms = taub (${taub}. Mal)`);
+        aufhoeren();
+        if (taub <= 2) { status.textContent = 'Mikrofon wird vorbereitet …'; frischLadenUndZuhoeren(); }
+        else { status.textContent = `Das Mikrofon des iPhones reagiert gerade nicht. ${tastatur}`; feld.focus(); try { sessionStorage.removeItem('zms:taub'); } catch { /* egal */ } }
+      }
+    };
     r.onaudiostart = () => { gestartet = true; if (hoerer === r) hoertWirklich = true; status.textContent = 'Ich höre zu … jetzt sprechen, zum Beispiel „Esprit Bluse“'; };
     r.onresult = (e) => {
       if (hoerer !== r) return;
       bekam = true;
+      try { sessionStorage.removeItem('zms:taub'); } catch { /* egal */ }
       const res = e.results[e.results.length - 1];
       feld.value = res[0].transcript;
       if (res.isFinal) {
@@ -647,6 +661,7 @@ function oeffneSuche({ sprechen = false } = {}) {
     function starte() {
     protokoll(`#${r.nr} start()`);
     sitzungen += 1;
+    r.gestartetUm = Date.now();
     try { r.start(); } catch (e) {
       sitzungen -= 1;
       protokoll(`#${r.nr} start-Fehler ${e?.name}: ${e?.message ?? ''}`);
@@ -680,7 +695,11 @@ function oeffneSuche({ sprechen = false } = {}) {
   d.addEventListener('close', () => { try { hoerer?.abort(); } catch { /* egal */ } aufhoeren(); });
   zeichne();
   d.showModal();
-  if (sprechen) hoere(); else feld.focus();
+  if (bereitNachLaden) {
+    protokoll('Neu geladen, warte auf Tipp');
+    status.textContent = 'Bereit: Jetzt auf das Mikrofon tippen und sprechen.';
+    mikro.classList.add('mikro-bereit');
+  } else if (sprechen) hoere(); else feld.focus();
 }
 
 // ---------- Teil ----------

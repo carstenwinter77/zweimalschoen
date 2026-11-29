@@ -989,3 +989,7 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 .such-protokoll summary { cursor: pointer; font-size: 13px; }
 .such-protokoll pre { margin: 4px 0; padding: 6px 8px; max-height: 11em; overflow: auto; white-space: pre-wrap; word-break: break-word;
   background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 8px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: var(--text); }
+/* Nach dem Neuladen fürs Mikrofon: Knopf deutlich zum Antippen anbieten */
+.mikro-knopf.mikro-bereit { box-shadow: 0 0 0 4px var(--beere-hell), 0 0 0 7px var(--akzent); animation: mikro-bereit 1.4s ease-in-out infinite; }
+@keyframes mikro-bereit { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .mikro-knopf.mikro-bereit { animation: none; } }
