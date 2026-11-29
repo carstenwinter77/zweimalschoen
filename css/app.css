@@ -116,6 +116,8 @@ code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-
 }
 .logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
 /* Original-Logo auf weißem Grund, damit es auch im Dunkelmodus lesbar bleibt. */
+/* App-Zeichen links neben dem Schriftzug (Carsten 29.11.2026, zum Testen); Höhe wie der Schriftzug samt Rand. */
+.app-zeichen { display: block; height: 56px; width: auto; border-radius: 12px; margin-right: 8px; flex: none; }
 .logo-bild { display: block; height: 48px; width: auto; background: #fff; border-radius: 8px; padding: 4px 6px; box-sizing: content-box; }
 .kachel-bild { display: block; width: 1.15em; height: 1.15em; }
 .kopf-text { display: flex; flex-direction: column; line-height: 1.15; border-left: 1px solid var(--beere-rand); padding-left: 16px; min-width: 0; }
@@ -247,14 +249,18 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
 .suchfeld:focus { border-color: var(--beere); }
 
 /* ---------- Markenauswahl A–Z ---------- */
-.abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin-top: 12px; }
+/* Handy: 9 schmale Buchstaben je Zeile, also drei Zeilen für A–Z und # (Carsten 29.11.2026). Breite Bildschirme: so viele wie passen. */
+.abc { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+:root[data-schrift='sehr-gross'] .abc { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (min-width: 600px) { .abc { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; } }
 .abc-knopf {
-  min-height: 48px; border-radius: 10px; border: var(--rand-breite) solid var(--beere-rand);
-  background: var(--flaeche); color: var(--pflaume); font-size: 20px; font-weight: 400; padding: 0;
+  min-height: 42px; border-radius: 9px; border: var(--rand-breite) solid var(--beere-rand);
+  background: var(--flaeche); color: var(--pflaume); font-size: 19px; font-weight: 400; padding: 0;
 }
 .abc-knopf:disabled { opacity: .3; cursor: default; }
 .abc-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
 .abc-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.marken-ergebnisse > .erklaerung:first-child { margin-top: 12px; }
 .marken-ergebnisse { scroll-margin-top: calc(var(--kopf-hoehe) + 80px); }
 .kacheln-kompakt { --kachel-hoehe: 72px; }
 .kacheln-kompakt .kachel { padding: 8px 10px; gap: 2px; }
@@ -410,6 +416,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   :root { --kachel-min: 130px; --kachel-hoehe: 92px; --kopf-hoehe: 60px; }
   body { font-size: 17px; }
   .logo-bild { height: 38px; padding: 3px 5px; }
+  .app-zeichen { height: 44px; border-radius: 10px; margin-right: 6px; }
   .kopf { gap: 10px; }
   .kopf-text { padding-left: 10px; }
   .kopf-titel { font-size: 14px; }
@@ -432,6 +439,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   :root[data-schrift='sehr-gross'] .kopf-beschriftung { font-size: 10px; letter-spacing: 0; }
   :root[data-schrift='sehr-gross'] .admin-zahnrad { margin-left: 6px; }
   :root[data-schrift='sehr-gross'] .logo-bild { height: 26px; }
+  :root[data-schrift='sehr-gross'] .app-zeichen { height: 32px; border-radius: 7px; margin-right: 4px; }
   .neu-knopf { display: none; }
   .rechenweg { padding: 16px; font-size: 16px; }
 }
@@ -471,6 +479,7 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   :root { --kopf-hoehe: 52px; --kachel-hoehe: 76px; --kachel-min: 140px; --abstand: 12px; }
   .kopf { position: static; padding-top: 4px; padding-bottom: 4px; }
   .logo-bild { height: 36px; }
+  .app-zeichen { height: 44px; }
   .uebersicht { top: var(--abstand); }
   .uebersicht ol { gap: 6px; }
   .schritt-chip button { min-height: 44px; padding: 4px 10px 4px 4px; }
@@ -893,7 +902,14 @@ body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--
   .kopf { gap: 8px; }
   .admin-zahnrad { margin-left: 4px; }
 }
-@media (max-width: 379px) { :root[data-schrift='gross'] .logo-bild { height: 32px; } }
+@media (max-width: 379px) {
+  :root[data-schrift='gross'] .logo-bild { height: 32px; }
+  /* Kleine Handys: App-Zeichen und Schriftzug etwas kleiner, damit Einstellungen und Preisliste daneben passen. */
+  .app-zeichen { height: 30px; border-radius: 7px; margin-right: 4px; }
+  .logo-bild { height: 28px; }
+  /* Mit großer Schrift ist auf so kleinen Handys kein Platz: dann nur der Schriftzug. */
+  :root[data-schrift='gross'] .app-zeichen, :root[data-schrift='sehr-gross'] .app-zeichen { display: none; }
+}
 /* Schalter in den Einstellungen: bei sehr großer Schrift rutscht der Schalter unter den Text statt aus dem Bild. */
 .schalter { flex-wrap: wrap; }
 .schalter-text { flex: 1 1 9em; min-width: 0; }
