@@ -2098,6 +2098,7 @@
   {
    "id": "edc-by-esprit",
    "name": "edc by Esprit",
+   "auch": ["Esprit"],
    "absprache": false,
    "aufschlag": {
     "von": 8.0

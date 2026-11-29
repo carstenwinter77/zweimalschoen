@@ -165,7 +165,8 @@ export function bewerte(x, text, abdeckung = 0.15) {
 export function finde(liste, text, mindestens = 0.6, abdeckung) {
   if (!einfach(text)) return [];
   return liste
-    .map((x) => ({ x, wert: bewerte(x, text, abdeckung) }))
+    // „auch“: weitere Namen derselben Marke (Carsten 29.11.2026: „Esprit“ = „edc by Esprit“).
+    .map((x) => ({ x, wert: Math.max(bewerte(x, text, abdeckung), ...(x.auch ?? []).map((n) => bewerte({ ...x, name: n }, text, abdeckung))) }))
     .filter((t) => t.wert >= mindestens)
     .sort((a, b) => b.wert - a.wert || a.x.name.length - b.x.name.length || a.x.name.localeCompare(b.x.name, 'de'));
 }
