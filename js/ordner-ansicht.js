@@ -749,7 +749,7 @@ function renderNeuware(schritt, lens) {
     if (s.neupreis > 0) {
       const r = neuwarePreis(daten, s.neupreis);
       preis.textContent = euro(r.preis);
-      weg.textContent = r.ausTabelle ? `${euro(s.neupreis)} laut Ordner-Tabelle` : `${anteilText(daten)} von ${euro(s.neupreis)}, auf 0,50 € abgerundet`;
+      weg.textContent = `${anteilText(daten)} von ${euro(s.neupreis)}, auf 0,50 € abgerundet`;
     } else {
       preis.textContent = '–';
       weg.textContent = `Neupreis eintragen. Der Preis ist ${anteilText(daten)} davon.`;
@@ -775,10 +775,6 @@ function renderNeuware(schritt, lens) {
       kwZeile(),
       vorlesbar(h('div', { class: 'preis-karte neupreis-karte', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'preis-label' }, 'Preis'), preis, weg),
         () => (s.neupreis > 0 ? ansage(euro(neuwarePreis(daten, s.neupreis).preis)) : 'Bitte zuerst den Neupreis eintragen.'))),
-    h('details', { class: 'hilfe ordner-tabelle' },
-      h('summary', {}, 'Tabelle aus dem Ordner (Neuware, 1/3 vom Neupreis)'),
-      anteilText(daten) !== '1/3' && h('p', { class: 'erklaerung' }, `Gilt gerade nicht: In der Preisliste ist ${anteilText(daten)} vom Neupreis eingestellt.`),
-      h('table', { class: 'tabelle' }, h('tbody', {}, daten.neuware.map(([np, p]) => h('tr', {}, h('td', {}, euro(np)), h('td', {}, euro(p))))))),
     h('div', { class: 'aktionen' }, h('button', { type: 'button', class: 'knopf knopf-leise', onclick: naechstesTeil }, 'Nächstes Kleidungsstück'))];
 }
 

@@ -70,10 +70,11 @@ test('Spannen bleiben Spannen, „ab“ bleibt „ab“', () => {
   assert.equal(spanne(r3.von, r3.bis, r3.ab), 'ab 24,00 €');
 });
 
-test('Neuware: Tabelle aus dem Ordner, sonst 1/3 abgerundet', () => {
-  assert.deepEqual(neuwarePreis(d, 49.99), { preis: 16.5, ausTabelle: true });
-  assert.deepEqual(neuwarePreis(d, 119.99), { preis: 39, ausTabelle: true });
-  assert.deepEqual(neuwarePreis(d, 31), { preis: 10, ausTabelle: false });
+test('Neuware: 1/3 vom Neupreis, auf 0,50 € abgerundet (keine Ordner-Tabelle mehr)', () => {
+  assert.deepEqual(neuwarePreis(d, 49.99), { preis: 16.5 });
+  assert.deepEqual(neuwarePreis(d, 119.99), { preis: 39.5 });
+  assert.deepEqual(neuwarePreis(d, 31), { preis: 10 });
+  assert.equal(d.neuware, undefined);
 });
 
 test('Suche findet Teile und Marken', () => {
@@ -85,8 +86,8 @@ test('Anteil vom Neupreis einstellbar (Vorgabe 1/3)', async () => {
   const { anteilText } = await import('../js/ordner.js');
   assert.equal(anteilText(d), '1/3');
   const d40 = { ...d, regeln: { ...d.regeln, neuwareAnteil: 40 } };
-  // Tabelle gilt nur bei 1/3: 39,99 € → 40 % = 15,99 → abgerundet 15,50 €
-  assert.deepEqual(neuwarePreis(d40, 39.99), { preis: 15.5, ausTabelle: false });
+  // 39,99 € → 40 % = 15,99 → abgerundet 15,50 €
+  assert.deepEqual(neuwarePreis(d40, 39.99), { preis: 15.5 });
   assert.equal(anteilText(d40), '40 %');
   const d35 = { ...d, regeln: { ...d.regeln, neuwareAnteil: 35 } };
   assert.equal(neuwarePreis(d35, 100).preis, 35);

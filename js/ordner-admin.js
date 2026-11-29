@@ -10,7 +10,7 @@ import { h, leere } from './dom.js';
 import { slug, zahl } from './csv.js';
 import { buchstabe } from './pricing.js';
 import { download } from './store.js';
-import { anteilText, berechneOrdnerPreis, DRITTEL, istDrittel, neuwareAnteil, neuwarePreis, spanne } from './ordner.js';
+import { anteilText, berechneOrdnerPreis, istDrittel, neuwareAnteil, neuwarePreis, spanne } from './ordner.js';
 
 let tab = 'grund';
 let bereich = 'teile';
@@ -192,11 +192,6 @@ function aenderungen() {
   if (anteilText(d) !== anteilText(orig)) liste.push(`Neuware und Google Lens: ${anteilText(orig)} → ${anteilText(d)} vom Neupreis`);
   if (r.rundung !== ra.rundung) liste.push(`Runden auf: ${euro(ra.rundung)} → ${euro(r.rundung)}`);
   if ((d.stand ?? '') !== (orig.stand ?? '')) liste.push(`Stand der Preisliste: „${d.stand ?? ''}“`);
-  // Neuware
-  const nw = (xs) => new Map(xs.map(([a, b]) => [a, b]));
-  const an = nw(orig.neuware ?? []); const nn = nw(d.neuware ?? []);
-  for (const [np, p] of nn) if (!an.has(np)) liste.push(`Neuware neu: ${euro(np)} → ${euro(p)}`); else if (an.get(np) !== p) liste.push(`Neuware ${euro(np)}: ${euro(an.get(np))} → ${euro(p)}`);
-  for (const [np] of an) if (!nn.has(np)) liste.push(`Neuware gelöscht: ${euro(np)}`);
   // Oberkategorien
   const name = (id) => nt.get(id)?.name ?? at.get(id)?.name ?? id;
   for (const o of d.oberkategorien ?? []) {
@@ -749,28 +744,22 @@ function regelnTab() {
 
 // ---------- Neuware ----------
 function neuwareTab(neuZeichnen) {
-  const np = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: '0,00' });
-  const vk = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: '0,00' });
   const probe = h('input', { type: 'text', inputmode: 'decimal', class: 'zahl', placeholder: 'z. B. 39,99' });
   const probeErgebnis = h('p', { class: 'pflege-live', 'aria-live': 'polite' });
   const beispiele = h('div', { class: 'pflege-live', 'aria-live': 'polite' });
-  const tabellenHinweis = h('p', { class: 'leise' });
-  const weg = (z, r) => (r.ausTabelle ? ' (steht so in der Tabelle unten)' : ` (${anteilText(d)} von ${euro(z)}, auf 0,50 € abgerundet)`);
+  const weg = (z) => ` (${anteilText(d)} von ${euro(z)}, auf 0,50 € abgerundet)`;
   const zeigeProbe = () => {
     const z = zahl(probe.value);
     if (!(z > 0)) { probeErgebnis.textContent = 'Trag einen Neupreis ein.'; return; }
     const r = neuwarePreis(d, z);
-    leere(probeErgebnis, 'Preis im Laden: ', h('strong', {}, euro(r.preis)), weg(z, r));
+    leere(probeErgebnis, 'Preis im Laden: ', h('strong', {}, euro(r.preis)), weg(z));
   };
   const zeigeAnteil = () => {
     leere(beispiele, h('p', { class: 'pflege-rechnung-titel' }, `So rechnet die App mit ${anteilText(d)} vom Neupreis:`),
       h('ul', { class: 'pflege-beispiele' }, [19.99, 39.99, 99.99].map((z) => {
         const r = neuwarePreis(d, z);
-        return h('li', {}, h('span', {}, `Neupreis ${euro(z)}`), h('span', { class: 'pflege-kette' }, '→ ', h('strong', {}, euro(r.preis)), r.ausTabelle ? ' (Tabelle)' : ''));
+        return h('li', {}, h('span', {}, `Neupreis ${euro(z)}`), h('span', { class: 'pflege-kette' }, '→ ', h('strong', {}, euro(r.preis))));
       })));
-    tabellenHinweis.textContent = istDrittel(neuwareAnteil(d))
-      ? 'Bei 1/3 gilt zusätzlich die Tabelle aus dem Ordner (weiter unten), wenn der Neupreis dort genau so steht.'
-      : `Die Tabelle aus dem Ordner ist für 1/3 gerechnet und gilt deshalb gerade nicht. Die App rechnet überall mit ${anteilText(d)}.`;
     zeigeProbe();
   };
   probe.addEventListener('input', zeigeProbe);
@@ -791,30 +780,9 @@ function neuwareTab(neuZeichnen) {
       h('div', { class: 'pflege-neu-felder' },
         h('label', { class: 'pflege-feld' }, h('span', {}, 'Anteil in %'), anteilFeld),
         h('button', { type: 'button', class: 'knopf knopf-leise', onclick: () => { delete d.regeln.neuwareAnteil; speichern(); neuZeichnen(); } }, 'Zurück auf 1/3')),
-      beispiele, tabellenHinweis),
+      beispiele),
     h('div', { class: 'pflege-probe' },
       h('p', { class: 'pflege-neu-titel' }, 'Ausprobieren'),
       h('label', { class: 'pflege-feld' }, h('span', {}, 'Neupreis €'), probe), probeErgebnis),
-    h('h3', { class: 'zwischentitel' }, 'Tabelle aus dem Ordner (nur bei 1/3)'),
-    h('form', { class: 'pflege-neu', onsubmit: (e) => {
-      e.preventDefault();
-      const a = zahl(np.value); const b = zahl(vk.value);
-      np.classList.toggle('ungueltig', !Number.isFinite(a)); vk.classList.toggle('ungueltig', !Number.isFinite(b));
-      if (!Number.isFinite(a) || !Number.isFinite(b)) return;
-      d.neuware = [...d.neuware.filter(([x]) => Math.abs(x - a) > 0.005), [a, b]].sort((x, y) => x[0] - y[0]);
-      speichern(); neuZeichnen();
-    } },
-    h('p', { class: 'pflege-neu-titel' }, 'Zeile hinzufügen'),
-    h('div', { class: 'pflege-neu-felder' },
-      h('label', { class: 'pflege-feld' }, h('span', {}, 'Neupreis €'), np),
-      h('label', { class: 'pflege-feld' }, h('span', {}, 'Unser Preis €'), vk),
-      h('button', { type: 'submit', class: 'knopf knopf-haupt' }, 'Hinzufügen')),
-    h('p', { class: 'leise' }, 'Gibt es den Neupreis schon, wird die Zeile ersetzt.')),
-    h('div', { class: 'tabelle-scroll ordner-tabelle' }, h('table', { class: 'tabelle' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Neupreis €'), h('th', {}, 'Unser Preis €'), h('th', {}, h('span', { class: 'sr' }, 'Löschen')))),
-      h('tbody', {}, d.neuware.map((paar) => h('tr', {},
-        h('td', {}, zahlFeld(paar[0], (z) => { paar[0] = z; d.neuware.sort((x, y) => x[0] - y[0]); }, { label: 'Neupreis' })),
-        h('td', {}, zahlFeld(paar[1], (z) => { paar[1] = z; }, { label: 'Unser Preis', vorher: (orig.neuware ?? []).find(([x]) => x === paar[0])?.[1] })),
-        h('td', {}, loeschKnopf(`Zeile ${komma(paar[0])} €`, () => { d.neuware = d.neuware.filter((x) => x !== paar); speichern(); neuZeichnen(); }))))))),
   ];
 }
