@@ -536,7 +536,7 @@ function renderTeil(schritt) {
     zeige(id ? 'vor' : 'zurueck', () => requestAnimationFrame(() => document.querySelector('.ordner-teile')?.scrollIntoView({ block: 'start' })));
   };
   const suche = h('input', {
-    type: 'search', class: 'suchfeld', placeholder: 'Kategorie suchen, z. B. Bluse', value: teilSuche, 'aria-label': 'Kategorie suchen',
+    type: 'search', class: 'suchfeld', placeholder: 'Suchen, z. B. Bluse', value: teilSuche, 'aria-label': 'Kategorie suchen',
     autocomplete: 'off', enterkeyhint: 'search',
     oninput: (e) => { teilSuche = e.target.value; zeichne(); },
   });

@@ -827,12 +827,20 @@ body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(1
 .preis-karte-klein .preis { font-size: clamp(36px, 16cqi, 64px); margin-bottom: 4px; }
 .preis-spalte .rechenweg, .blatt .rechenweg { margin-top: 12px; }
 @media (min-width: 768px) and (min-height: 521px) {
-  .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
-  .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
-  .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
-  .preis-spalte { display: block; grid-area: spalte; position: sticky; top: calc(var(--klebe-oben, var(--kopf-hoehe)) + 12px); max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 110px); overflow-y: auto; }
-  .preisleiste { display: none !important; }
-  body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
+  :root:not([data-schrift='sehr-gross']) .preis-spalte { display: block; grid-area: spalte; position: sticky; top: calc(var(--klebe-oben, var(--kopf-hoehe)) + 12px); max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 110px); overflow-y: auto; }
+  :root:not([data-schrift='sehr-gross']) .preisleiste { display: none !important; }
+  :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1150px) and (min-height: 521px) {
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
+  :root[data-schrift='sehr-gross'] .preis-spalte { display: block; grid-area: spalte; position: sticky; top: calc(var(--klebe-oben, var(--kopf-hoehe)) + 12px); max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 110px); overflow-y: auto; }
+  :root[data-schrift='sehr-gross'] .preisleiste { display: none !important; }
+  :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 900px) and (min-height: 521px), (orientation: landscape) and (min-width: 1000px) {
   .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste buehne spalte'; }
@@ -1033,3 +1041,23 @@ dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
 .ordner-alle .kachel { padding: 8px 6px; }
 .ordner-alle .kachel-titel { font-size: 17.5px; line-height: 1.12; }
 .ordner-teile .kachel-titel { hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+
+/* Carsten 29.11.: Leiste „Kategorie A–Z / Vintage / Textil“ und Suchfeld so flach wie „Neuware mit Etikett“,
+   alles einzeilig; „Alle Kleidungsstücke A–Z“ flach mit Bild links; untere Leiste niedriger. */
+.ordner-bereiche { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 8px 0 6px; }
+.ordner-bereiche .segment-knopf { min-height: 46px; padding: 4px 6px; white-space: nowrap; font-size: min(17.5px, calc((100cqi - 60px) / 14.5)); line-height: 1.2; }
+.ordner-bereiche .segment-zeile { display: inline; }
+.ordner-bereiche .segment-zeile + .segment-zeile::before { content: ' '; }
+.ordner-bereiche ~ .such-mit-x .suchfeld { min-height: 46px; padding-top: 6px; padding-bottom: 6px; font-size: min(18px, calc((100cqi - 96px) / 10.6)); }
+.ordner-bereiche ~ .such-mit-x .feld-leeren { width: 40px; height: 40px; }
+.ordner-alle .kachel { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 10px; min-height: 46px; padding: 4px 10px; }
+.ordner-alle .kachel-icon { font-size: 22px; line-height: 1; }
+.ordner-alle .kachel-titel { white-space: nowrap; font-size: min(17.5px, calc((100cqi - 70px) / 12.5)); }
+.daumenleiste { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+.daumen-knopf { min-height: 44px; gap: 1px; font-size: 12.5px; }
+.daumen-knopf svg { width: 22px; height: 22px; }
+body:has(.daumenleiste) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
+.preisleiste { bottom: calc(56px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) and (min-height: 521px) { :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
+@media (min-width: 1150px) and (min-height: 521px) { :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
