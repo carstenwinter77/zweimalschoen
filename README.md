@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v164` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v165` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -52,7 +52,9 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   genau so hoch wie die beiden Kacheln (ein ResizeObserver gleicht die Breite an die Höhe an, Carsten 29.11.2026). Ein Tipp auf die Lupe klappt an ihrer Stelle ein breites Suchfeld auf
   (statt der drei Knöpfe), das ✕ schließt es wieder und bringt die Knöpfe zurück (Carsten 29.11.2026). Bei sehr großer
   Schrift auf Handys unter 380 px fallen die Icons der beiden Kacheln weg, damit die Titel lesbar bleiben.
-- **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
+- **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Jedes Material ist erst eine schmale Zeile zum Ankreuzen.
+  Angekreuzt klappt „Wie viel Prozent?“ mit Schieberegler und Knöpfen (20, 50, 80, 100 %) auf, Vorgabe 100 %.
+  Erneutes Antippen nimmt das Material wieder heraus. Handy untereinander, Tablet und Desktop zweispaltig.
   Oben „Kein besonderes Material / Weiter zum Preis“; ist der Knopf breiter als 520 px (Tablet, iPad, Laptop), stehen
   beide Texte in einer Zeile (Container-Abfrage). Der Erklärtext zum Materialaufschlag hat ebenfalls das runde „i“; er besteht seit 30.11.2026 aus einem Satz: „Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle und Daunen je nach prozentualem Anteil, z. B. bei 50 % Wolle nur der halbe Aufschlag.“ (Carstens Wortlaut).
   „Kein besonderes Material“ (oben) und „Weiter zum Preis“ (unten) tragen rechts ein abgesetztes, dunkleres Pfeilfeld
@@ -419,6 +421,8 @@ Zweimalschön-Administration sprechen.
   ohne Behauptungen über Spenden, Erlöse oder den Laden.
 - Blazer (Jersey, Strick) mit vollem Markenaufschlag, „ab“-Preise unter 10 € mit halbem, Mindestpreis 0,50 € bei Neuware/Lens.
 - „Häufige Kleidungsstücke“ sind standardmäßig aus.
+- **Material erst ankreuzen, Schieberegler bleibt** (Carsten 30.11.2026, Variante C): Die Prozentwerte werden oft
+  selbst eingestellt und sind nicht immer 100 %, deshalb gibt es weiter den Regler neben den Prozent-Knöpfen.
 
 ---
 

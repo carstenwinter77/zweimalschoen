@@ -858,10 +858,29 @@ function renderMaterial(schritt) {
     weiter.classList.toggle('aus', !(s.materialien[m.id] > 0));
     markiere(s.materialien[m.id] ?? 0);
     regler.style.setProperty('--wert', `${s.materialien[m.id] ?? 0}%`);
-    return h('div', { class: 'ordner-material ordner-material-mit-pfeil' }, weiter,
-      h('div', { class: 'ordner-material-kopf' }, h('strong', {}, m.name), h('span', { class: 'kachel-unter' }, `+${euro(m.aufschlag)} bei 100 %`), wert),
-      regler,
-      h('div', { class: 'ordner-schnellanteil' }, knoepfe));
+    // Carsten 30.11.2026 (Variante C): Material erst ankreuzen, dann erscheinen Regler und Prozent-Knöpfe
+    // (Vorgabe 100 %). So bleibt die Seite kurz. Erneutes Antippen nimmt das Material wieder heraus.
+    const box = h('span', { class: 'material-box', 'aria-hidden': 'true' });
+    box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const karte = h('div', { class: 'ordner-material ordner-material-mit-pfeil ordner-material-ankreuzen' });
+    const kopfKnopf = h('button', { type: 'button', class: 'ordner-material-kopf', role: 'checkbox', onclick: () => {
+      const auf = !karte.classList.contains('offen');
+      setzeOffen(auf);
+      regler.value = auf ? 100 : 0; regler.dispatchEvent(new Event('input'));
+      if (auf) sage(); else u.sprich(`${m.name} entfernt`);
+    } }, box, h('strong', {}, m.name), h('span', { class: 'kachel-unter' }, `+${euro(m.aufschlag)} bei 100 %`));
+    const setzeOffen = (auf) => {
+      karte.classList.toggle('offen', auf);
+      kopfKnopf.setAttribute('aria-checked', String(auf));
+      kopfKnopf.setAttribute('aria-expanded', String(auf));
+    };
+    setzeOffen(s.materialien[m.id] > 0);
+    karte.append(weiter, kopfKnopf,
+      h('div', { class: 'material-anteil' },
+        h('p', { class: 'material-frage' }, h('span', {}, 'Wie viel Prozent?'), wert),
+        regler,
+        h('div', { class: 'ordner-schnellanteil' }, knoepfe)));
+    return karte;
   });
   zeigeSumme();
   const keins = () => { s.materialien = {}; s.materialGesetzt = true; gehe('ergebnis'); };

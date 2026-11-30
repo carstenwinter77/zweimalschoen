@@ -1618,3 +1618,24 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 .ordner-teile .kachel-unter { font-size: 15.5px; }
 .kachel-absprache .kachel-unter { color: light-dark(#5e4000, #ffd77a); }
 .daumen-knopf { font-size: 15px; }
+
+/* Material Variante C (Carsten 30.11.2026): erst ankreuzen, dann Regler und Prozent-Knöpfe. */
+.ordner-materialien { align-items: start; }
+.ordner-material.ordner-material-ankreuzen { padding: 0; gap: 0; }
+.ordner-material-ankreuzen:not(.offen) { grid-template-columns: minmax(0, 1fr); }
+.ordner-material-ankreuzen:not(.offen) > .material-weiter,
+.ordner-material-ankreuzen:not(.offen) > .material-anteil,
+.ordner-material-ankreuzen:not(.offen) .ordner-anteil { display: none; }
+.ordner-material-ankreuzen.offen { border: 2px solid var(--akzent); }
+.ordner-material-mit-pfeil.ordner-material-ankreuzen > .material-weiter { grid-row: 1 / span 2; margin: 0; }
+button.ordner-material-kopf { appearance: none; background: none; border: 0; font: inherit; color: inherit; text-align: left; width: 100%;
+  padding: 12px 14px; min-height: 56px; cursor: pointer; align-items: center; flex-wrap: wrap; row-gap: 2px; -webkit-tap-highlight-color: transparent; }
+.ordner-material-ankreuzen.offen > button.ordner-material-kopf { padding: 11px 13px 6px; }
+button.ordner-material-kopf:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: var(--radius); }
+.material-box { flex: none; width: 28px; height: 28px; border: 2px solid var(--akzent); border-radius: 8px; display: grid; place-items: center; color: transparent; background: var(--flaeche); }
+.material-box svg { width: 20px; height: 20px; }
+.offen .material-box { background: var(--akzent); color: var(--auf-dunkel); }
+.material-anteil { display: grid; gap: 8px; padding: 0 13px 12px; }
+.material-frage { margin: 0; font-size: 15px; color: var(--text-neben); }
+.material-frage { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.material-frage .ordner-anteil { margin-left: auto; white-space: nowrap; }
