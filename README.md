@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v170` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v171` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -43,7 +43,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 **Preis finden**
 - **Kategorien**: 12 Oberkategorien (z. B. „Jacken & Mäntel“, „Strick“, „Hosen“) plus **Vintage** und **Textil**,
   alphabetisch, jeweils mit eigenem Bild. Darin die Kleidungsstücke der Ordner-Liste (123 Stück). Die Oberkategorien
-  lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
+  lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z. Unter den
+  Oberkategorien führt der Knopf „Zeige mir alle Kleidungsstücke A–Z als Liste an“ (Carsten 30.11.2026) zur ganzen Liste.
 - **Marke**: 564 Marken aus dem Ordner, per Buchstabenleiste A–Z (auf dem Handy 9 schmale Buchstaben je Zeile, also drei
   Zeilen) oder über die Suche oben rechts im Kopf. Das eigene Suchfeld unter den Buchstaben ist entfernt
   (Carsten 29.11.2026). Über den Buchstaben ein Hinweis mit rundem „i“: „Zum Suchen der Marke den Anfangsbuchstaben

@@ -1676,3 +1676,6 @@ body.admin-modus .such-knopf { display: none; }
 }
 .daumenleiste .daumen-zurueck { margin-left: -4px; }
 @media (hover: hover) and (pointer: fine) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: minmax(0, 1fr); } }
+/* Carsten 30.11.2026: längerer Text „Zeige mir alle Kleidungsstücke A–Z als Liste an“: darf am Handy umbrechen. */
+.ordner-alle .kachel { grid-template-columns: auto minmax(0, max-content); max-width: 100%; }
+.ordner-alle .kachel-titel { white-space: normal; text-wrap: balance; font-size: 16.5px; line-height: 1.2; text-align: left; }
