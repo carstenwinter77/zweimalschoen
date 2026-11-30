@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v163` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v164` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -76,6 +76,10 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Auf sehr kleinen Handys (unter 380 px) mit großer Schrift und bei sehr großer Schrift unter 700 px entfällt das Zeichen,
   damit Einstellungen und Preisliste passen.
   Auf Tablet und Laptop steht daneben „PREISFINDER“ etwa so groß wie der Schriftzug (bis 30 px, mit der Breite wachsend).
+- **Nebentexte lesbarer** (Carsten 30.11.2026): Kachel-Unterzeilen (Aufschläge, Preise der Kleidungsstücke), die Aufschläge
+  im Material-Schritt, „A = Absprache“ und „Zurück“ unten sind mindestens 15 px groß und in dunklerem Grau
+  (`--text-neben`, hell #4a3743, dunkel #ddcbd6; „A = Absprache“ #5e4000 bzw. #ffd77a). Usability-Check dazu:
+  https://claude.ai/artifact/2Utww9NUTX3uFDtJEtXK1o (Punkt 4).
 - **Schaltflächen mit leichtem 3D-Effekt** (Variante A „Sanfter Schatten“, etwas kräftiger; Carsten 30.11.2026): Alle
   Schaltflächen (Kacheln, Buchstaben, Knöpfe, Lupe, Zurück, Schritt-Chips, Material-Karten, Suchfeld unten, Preisleiste)
   heben sich mit einem weichen Schatten vom Hintergrund ab; beim Antippen wird der Schatten kleiner. Werte als

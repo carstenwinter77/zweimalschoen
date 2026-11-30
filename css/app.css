@@ -1608,3 +1608,13 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 
 /* „Preisliste“ ganz unten in den Einstellungen (Carsten 30.11.2026) */
 .ansicht-preisliste { width: 100%; margin-top: 14px; }
+
+/* ---------- Nebentexte größer und dunkler (Carsten 30.11.2026) ----------
+   Kachel-Unterzeilen (z. B. „Aufschlag +4,00 €“, Preise der Kleidungsstücke), Aufschläge im Material-Schritt,
+   „A = Absprache“ und „Zurück“ unten: mindestens 15 px, dunkleres Grau statt --text-leise. */
+:root { --text-neben: light-dark(#4a3743, #ddcbd6); }
+:root[data-kontrast='hell'], :root[data-kontrast='dunkel'] { --text-neben: var(--text-leise); }
+.kachel-unter, .ordner-teile .kachel-unter { font-size: 15px; color: var(--text-neben); }
+.ordner-teile .kachel-unter { font-size: 15.5px; }
+.kachel-absprache .kachel-unter { color: light-dark(#5e4000, #ffd77a); }
+.daumen-knopf { font-size: 15px; }
