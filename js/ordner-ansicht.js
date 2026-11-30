@@ -290,7 +290,7 @@ export function renderOrdner(umgebung) {
 const aktuellerPreis = () => (s.teil ? berechneOrdnerPreis(daten, s) : null);
 function preisleisteInhalt() {
   const r = aktuellerPreis();
-  if (!r) return [h('span', { class: 'preisleiste-text' }, h('span', { class: 'preisleiste-was' }, 'Noch nichts gewählt'))];
+  if (!r) return [];
   return [h('span', { class: 'preisleiste-text' },
     h('span', { class: 'preisleiste-was' }, s.teil.name),
     h('span', { class: 'preisleiste-marke' }, s.marke ? (s.marke.absprache ? `${s.marke.name} · A = Absprache` : s.marke.name) : s.markeGesetzt ? 'ohne Markenaufschlag' : 'Marke noch offen')),
@@ -422,10 +422,9 @@ const symbol = (name) => {
 // Carsten 30.11.2026: Unten steht neben „Zurück“ die Auswahl mit dem Preis (vorher das Suchfeld,
 // die Suche ist jetzt oben rechts im Kopf). Bis zum Preis-Schritt blass, auf der Preisseite kräftig.
 function setzePreisleiste(leiste) {
-  leiste.disabled = !s.teil;
+  leiste.hidden = !s.teil; // Carsten 30.11.2026: frei lassen, solange nichts gewählt ist.
   leiste.classList.toggle('preis-offen', Boolean(s.marke?.absprache));
   leiste.classList.toggle('blass', s.schritt !== 'ergebnis');
-  leiste.classList.toggle('leer', !s.teil);
 }
 function daumenleiste(mitLeiste = true) {
   const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));
