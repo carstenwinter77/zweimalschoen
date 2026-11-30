@@ -241,6 +241,12 @@ export function initAnsicht(knopf, { geaendert } = {}) {
               h('span', { class: 'ansicht-bereich-text' }, h('span', { class: 'ansicht-bereich-titel' }, x.titel), h('span', { class: 'ansicht-bereich-unter' }, x.unter())),
               h('span', { class: 'ansicht-bereich-pfeil', 'aria-hidden': 'true' }, '›'))))),
           zuruecksetzen(),
+          // Carsten 30.11.2026: „Preisliste“ (Bearbeitungsbereich) aus dem Kopf hierher, ganz nach unten.
+          h('button', { type: 'button', class: 'ansicht-bereich ansicht-preisliste', onclick: () => { dialog.close(); location.hash = '#admin'; } },
+            h('span', { class: 'ansicht-bereich-symbol', 'aria-hidden': 'true' }, '📋'),
+            h('span', { class: 'ansicht-bereich-text' }, h('span', { class: 'ansicht-bereich-titel' }, 'Preisliste'),
+              h('span', { class: 'ansicht-bereich-unter' }, 'Preise, Marken und Materialien bearbeiten (später mit Passwort)')),
+            h('span', { class: 'ansicht-bereich-pfeil', 'aria-hidden': 'true' }, '›')),
         ],
         h('p', { class: 'erklaerung ansicht-sofort' }, 'Änderungen gelten sofort und bleiben auf diesem Gerät gemerkt.')));
     dialog.scrollTop = 0;

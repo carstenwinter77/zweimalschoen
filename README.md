@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v162` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v163` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -94,7 +94,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Jeder gewählte Schritt lässt sich antippen und ändern. Die Zurück-Geste des Browsers geht einen Schritt zurück.
 
 **Drumherum**
-- **Preisliste pflegen** (Klemmbrett „Preisliste“ oben rechts; neben der Überschrift der Hinweis „Dieser Bereich ist später
+- **Preisliste pflegen** („Preisliste“ ganz unten in den Einstellungen, seit 30.11.2026 nicht mehr im Kopf (Carsten), „Fertig“ führt zurück; neben der Überschrift der Hinweis „Dieser Bereich ist später
   passwortgeschützt.“ für die Testphase): alle Werte ansehen und als Entwurf ändern, mit Erklärung
   und Live-Rechenbeispiel in jedem Bereich. Siehe [Abschnitt 7](#7-preisliste-pflegen-und-auf-dem-webspace-speichern).
 - **Einstellungen** (Zahnrad oben rechts): Hell/Dunkel/Automatisch, Schriftgröße, hoher Kontrast, Vorlesen,
@@ -215,7 +215,7 @@ im Browser-Verlauf (`history.pushState`), damit Zurück-Wischen in der App bleib
 
 | Datei / Ordner | Inhalt |
 | --- | --- |
-| `index.html` | Gerüst, Kopf mit Logo, „Einstellungen“ und „Preisliste“, `noindex` |
+| `index.html` | Gerüst, Kopf mit Logo und „Einstellungen“ (die „Preisliste“ steht seit 30.11.2026 in den Einstellungen), `noindex` |
 | `css/app.css` | Gesamtes Layout, Farben (CSS-Variablen oben), Hell/Dunkel/Kontrast, Animationen |
 | `js/app.js` | Start, Kopf, Google Lens je Gerät, minütliches Nachladen, Wechsel zur Pflege (`#admin`), Schalter `NEUE_METHODE_AN` |
 | `js/ordner.js` | **Preislogik** (Grundpreis, Marke, Material, Rundung, Neuware, Mindestpreis). Ohne DOM, getestet |
@@ -277,7 +277,7 @@ im Browser-Verlauf (`history.pushState`), damit Zurück-Wischen in der App bleib
 
 ## 7. Preisliste pflegen und auf dem Webspace speichern
 
-**Pflege in der App** (`js/ordner-admin.js`, Klemmbrett „Preisliste“):
+**Pflege in der App** (`js/ordner-admin.js`, Einstellungen → „Preisliste“ ganz unten):
 - Bereiche: Grundpreise, Marken, Material, Oberkategorien, Regeln, Neuware & Lens, Nicht gefunden. Oben steht die Formel,
   in jedem Bereich „Was du hier änderst“ und „So wirkt es auf den Preis“, dazu ?-Hilfen.
 - Eine Zeile antippen zeigt ein **Live-Rechenbeispiel** (immer mit `berechneOrdnerPreis`, also genau wie im Laden).
@@ -457,7 +457,7 @@ Für Browser-Tests: In Testskripten vorher `localStorage` `zms:einfuehrung` = `1
 
 ### Typische Aufgaben
 
-**Preise oder Marken ändern**: in der App über „Preisliste“ (siehe Abschnitt 7) oder direkt `data/preisliste.json` bearbeiten
+**Preise oder Marken ändern**: in der App über Einstellungen → „Preisliste“ (siehe Abschnitt 7) oder direkt `data/preisliste.json` bearbeiten
 und mit `npm test` prüfen. Keine neue Service-Worker-Version nötig.
 
 #### Neues Kleidungsstück oder neue Oberkategorie

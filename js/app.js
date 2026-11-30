@@ -658,10 +658,7 @@ window.addEventListener('hashchange', () => {
   render();
 });
 document.body.classList.toggle('admin-modus', location.hash === '#admin');
-document.getElementById('admin-link').addEventListener('click', (e) => {
-  e.preventDefault();
-  location.hash = location.hash === '#admin' ? '' : '#admin';
-});
+// Carsten 30.11.2026: „Preisliste“ steht nicht mehr im Kopf, sondern ganz unten in den Einstellungen (js/ansicht.js).
 document.getElementById('logo-link').addEventListener('click', (e) => {
   e.preventDefault();
   if (location.hash === '#admin') location.hash = '';

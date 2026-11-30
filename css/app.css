@@ -1605,3 +1605,6 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 .kachel:active, .abc-knopf:active, .knopf:active, .knopf-klein:active, .lupe-knopf:active, .zurueck:active,
 .schritt-chip button:active, .ordner-kein-material:active, .daumen-suchfeld:active { box-shadow: var(--taste-gedrueckt); }
 .abc-knopf:disabled, .kachel-aus, .schritt-chip button:disabled { box-shadow: none; }
+
+/* „Preisliste“ ganz unten in den Einstellungen (Carsten 30.11.2026) */
+.ansicht-preisliste { width: 100%; margin-top: 14px; }
