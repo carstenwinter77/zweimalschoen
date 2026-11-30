@@ -1679,3 +1679,19 @@ body.admin-modus .such-knopf { display: none; }
 /* Carsten 30.11.2026: längerer Text „Zeige alle Kleidungsstücke A–Z als Liste an“: darf am Handy umbrechen. */
 .ordner-alle .kachel { grid-template-columns: auto minmax(0, max-content); max-width: 100%; }
 .ordner-alle .kachel-titel { white-space: normal; text-wrap: balance; font-size: 16.5px; line-height: 1.2; text-align: left; }
+
+/* Carsten 30.11.2026: Auf Handys und Tablets (Touch) schmalere Schritt-Knöpfe oben und weniger Weißraum um die
+   Überschrift, damit mehr Oberkategorien auf den Bildschirm passen. Computer mit Maus bleiben wie bisher. */
+@media (hover: none), (pointer: coarse) {
+  .uebersicht { padding-top: 6px; padding-bottom: 6px; }
+  .uebersicht ol { gap: 6px; }
+  .schritt-chip button { min-height: 38px; padding: 2px 12px 2px 3px; gap: 6px; }
+  .schritt-chip .nr { width: 28px; height: 28px; font-size: 14px; }
+  .chip-label { font-size: 12.5px; }
+  .chip-wert { font-size: 13px; }
+  .chip-text { line-height: 1.1; }
+  .ablauf { gap: 8px; }
+  .schritt-kopf { margin-bottom: 8px; gap: 10px; }
+  .schritt-kopf .zurueck { width: 40px; height: 40px; }
+  .schritt-kopf h2 { margin: 0; }
+}

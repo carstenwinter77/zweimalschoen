@@ -428,7 +428,8 @@ function daumenleiste(mitLeiste = true) {
   const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));
   const anfang = !(tiefe > 0);
   // Carsten 30.11.2026: Auf der ersten Seite keine Fußleiste, damit alle Oberkategorien zu sehen sind.
-  if (anfang && s.schritt === 'teil' && !s.teil) return null;
+  // Nicht an der Verlaufstiefe festmachen: nach „Nächstes Kleidungsstück“ ist die Tiefe > 0 (iPhone, Carsten 30.11.).
+  if (s.schritt === 'teil' && !s.teil && !ober) return null;
   let leiste = null;
   if (mitLeiste) {
     leiste = h('button', { type: 'button', class: 'preisleiste', onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt());
