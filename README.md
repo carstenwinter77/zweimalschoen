@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v161` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v162` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -54,7 +54,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Schrift auf Handys unter 380 px fallen die Icons der beiden Kacheln weg, damit die Titel lesbar bleiben.
 - **Material**: Seide, Cashmere, Leinen, Alpaka, Merino, Daunen. Anteil per Knopf (20, 50, 80, 100 %) oder Schieberegler.
   Oben „Kein besonderes Material / Weiter zum Preis“; ist der Knopf breiter als 520 px (Tablet, iPad, Laptop), stehen
-  beide Texte in einer Zeile (Container-Abfrage). Der Erklärtext zum Materialaufschlag hat ebenfalls das runde „i“; er beginnt mit „Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle & Daunen.“, sein letzter Satz lautet (Stand 30.11.2026) „Der Aufschlag ergibt sich je nach prozentualem Anteil, z. B. bei 50 % Wolle nur der halbe Aufschlag.“ (Carstens Wortlaut).
+  beide Texte in einer Zeile (Container-Abfrage). Der Erklärtext zum Materialaufschlag hat ebenfalls das runde „i“; er besteht seit 30.11.2026 aus einem Satz: „Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle und Daunen je nach prozentualem Anteil, z. B. bei 50 % Wolle nur der halbe Aufschlag.“ (Carstens Wortlaut).
   „Kein besonderes Material“ (oben) und „Weiter zum Preis“ (unten) tragen rechts ein abgesetztes, dunkleres Pfeilfeld
   (`pfeilFeld()` in `js/ordner-ansicht.js`, Carsten 29.11.2026, Variante D). Jede Material-Karte hat rechts ebenfalls ein Pfeilfeld
   (hellrosa bei 0 %, lila mit Anteil), das direkt zum Preis führt; bei 0 % gilt dann 100 % dieses Materials (Variante A).

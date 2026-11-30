@@ -870,7 +870,7 @@ function renderMaterial(schritt) {
     h('button', { type: 'button', class: 'ordner-kein-material', onclick: keins },
       h('span', { class: 'ordner-kein-material-text' }, h('strong', {}, 'Kein besonderes Material'), h('span', {}, 'Weiter zum Preis')),
       pfeilFeld()),
-    h('p', { class: 'info-hinweis material-info' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle & Daunen. Der Aufschlag ergibt sich je nach prozentualem Anteil, z. B. bei 50 % Wolle nur der halbe Aufschlag.')),
+    h('p', { class: 'info-hinweis material-info' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Materialaufschlag bei Seide, Leinen, Cashmere-, Merino-, Alpakawolle und Daunen je nach prozentualem Anteil, z. B. bei 50 % Wolle nur der halbe Aufschlag.')),
     h('div', { class: 'ordner-materialien' }, zeilen),
     summe,
     h('div', { class: 'aktionen' },
