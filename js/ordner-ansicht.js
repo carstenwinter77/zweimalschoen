@@ -668,7 +668,7 @@ function renderTeil(schritt) {
         h('div', { class: 'kacheln ordner-ober' }, oberliste.map((o) => u.kachel({
           titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, onclick: () => waehleOber(o.id) }))),
         h('div', { class: 'kacheln kacheln-schnell ordner-alle' },
-          u.kachel({ titel: 'Zeige mir alle Kleidungsstücke A–Z als Liste an', icon: beereSymbol('liste'), klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
+          u.kachel({ titel: 'Zeige alle Kleidungsstücke A–Z als Liste an', icon: beereSymbol('liste'), klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
       return;
     }
     const gewaehlt = oberliste.find((o) => o.id === ober);
