@@ -1668,3 +1668,11 @@ body.admin-modus .such-knopf { display: none; }
   :root[data-schrift='sehr-gross'] .daumenleiste { display: none; }
   :root[data-schrift='sehr-gross'] body:has(.daumenleiste) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
 }
+/* Carsten 30.11.2026: Fußleiste auf Handys und Tablets über die volle Breite, Ränder bündig mit dem Inhalt darüber. */
+.daumenleiste, :root[data-schrift] .daumenleiste {
+  grid-template-columns: auto minmax(0, 1fr); justify-content: stretch;
+  padding-left: max(var(--abstand), env(safe-area-inset-left), calc((100% - 1320px) / 2 + var(--abstand)));
+  padding-right: max(var(--abstand), env(safe-area-inset-right), calc((100% - 1320px) / 2 + var(--abstand)));
+}
+.daumenleiste .daumen-zurueck { margin-left: -4px; }
+@media (hover: hover) and (pointer: fine) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: minmax(0, 1fr); } }
