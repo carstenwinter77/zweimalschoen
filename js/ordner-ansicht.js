@@ -283,7 +283,7 @@ export function renderOrdner(umgebung) {
     renderUebersicht(liste.filter((x) => x.id !== 'ergebnis'), index),
     h('section', { class: 'buehne', 'aria-live': 'polite' }, inhalt),
     mitPreis && h('aside', { class: 'preis-spalte', 'aria-label': 'Preis' }, preisSpalteInhalt())),
-  daumenleiste(!['neuware', 'lens'].includes(s.schritt))];
+  daumenleiste(!['ergebnis', 'neuware', 'lens'].includes(s.schritt))];
 }
 
 // ---------- Preis immer sichtbar ----------
@@ -304,9 +304,7 @@ function preisSpalteInhalt() {
       h('span', { class: 'preis-spalte-symbol', 'aria-hidden': 'true' }, '€'),
       h('p', {}, 'Hier steht der Preis, sobald ein Kleidungsstück gewählt ist. Er rechnet bei jeder Wahl sofort mit.'));
   }
-  const karte = preisKarte(r);
-  karte.classList.add('preis-karte-blass');
-  return [karte, rechenweg(r)];
+  return [preisKarte(r), rechenweg(r)];
 }
 // Nach jeder Änderung (z. B. am Material-Regler) Leiste und Spalte neu rechnen, ohne die Seite neu zu zeichnen.
 function aktualisierePreis() {
@@ -420,11 +418,10 @@ const symbol = (name) => {
   return s2;
 };
 // Carsten 30.11.2026: Unten steht neben „Zurück“ die Auswahl mit dem Preis (vorher das Suchfeld,
-// die Suche ist jetzt oben rechts im Kopf). Bis zum Preis-Schritt blass, auf der Preisseite kräftig.
+// die Suche ist jetzt oben rechts im Kopf). Kräftiger Farbton; auf der Preisseite entfällt sie (Preis steht oben).
 function setzePreisleiste(leiste) {
   leiste.hidden = !s.teil; // Carsten 30.11.2026: frei lassen, solange nichts gewählt ist.
   leiste.classList.toggle('preis-offen', Boolean(s.marke?.absprache));
-  leiste.classList.toggle('blass', s.schritt !== 'ergebnis');
 }
 function daumenleiste(mitLeiste = true) {
   const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));

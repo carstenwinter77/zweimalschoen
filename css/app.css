@@ -1647,10 +1647,6 @@ button.ordner-material-kopf:focus-visible { outline: 3px solid var(--gold); outl
   box-shadow: var(--taste-schatten);
 }
 .daumenleiste .preisleiste-preis { font-size: 22px; }
-.preisleiste.blass:not(.preis-offen), .preis-spalte .preis-karte-blass:not(.preis-offen) {
-  background: color-mix(in srgb, var(--akzent) 16%, var(--flaeche)); color: var(--pflaume);
-}
-.preisleiste.blass:not(.preis-offen) .preisleiste-marke, .preis-spalte .preis-karte-blass:not(.preis-offen) .preis-label { color: var(--text-neben); }
 body:has(.daumenleiste), body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
 .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 1fr); }
 @media (min-width: 700px) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 560px); } }
