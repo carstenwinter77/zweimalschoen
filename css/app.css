@@ -1695,3 +1695,14 @@ body.admin-modus .such-knopf { display: none; }
   .schritt-kopf .zurueck { width: 40px; height: 40px; }
   .schritt-kopf h2 { margin: 0; }
 }
+
+/* Carsten 30.11.2026: Als App auf dem iPhone (Home-Bildschirm) lag der Kopf beim Kleben unter der Statusleiste, und iOS
+   blendet diesen Bereich weich aus. Jetzt reicht der weiße Kopf selbst bis hinter die Statusleiste und das Logo beginnt
+   erst darunter. Der Seitenrand oben (Body) entfällt dafür. */
+body { padding-top: 0; }
+.kopf { padding-top: calc(8px + env(safe-area-inset-top, 0px)); min-height: calc(var(--kopf-hoehe) + env(safe-area-inset-top, 0px)); }
+/* iOS blendet als App oben einen Streifen weich aus: dort nur weiße Kopffläche, das Logo beginnt darunter. */
+@media (display-mode: standalone) and (hover: none) { .kopf { padding-top: calc(24px + env(safe-area-inset-top, 0px)); } }
+@media (orientation: landscape) and (max-height: 520px) { .kopf { padding-top: calc(4px + env(safe-area-inset-top, 0px)); } }
+.uebersicht { top: calc(var(--kopf-hoehe) + 4px + env(safe-area-inset-top, 0px)); }
+@media (display-mode: standalone) and (hover: none) { .uebersicht { top: calc(var(--kopf-hoehe) + 20px + env(safe-area-inset-top, 0px)); } }

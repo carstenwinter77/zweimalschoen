@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v175` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v176` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -363,6 +363,9 @@ Zweimalschön beschreibt die PDF-Anleitung „Der Preisfinder zieht um“ (liegt
   und **Desktop** gut aussehen, jeweils hoch und quer, mit Schrift normal, groß und sehr groß.
 - **Tablets und iPads bekommen die Handy-Darstellung.** Die Desktop-Ansicht (Schritte als Seitenleiste, Preis rechts)
   gibt es nur für Geräte mit Maus: `@media (hover: hover) and (pointer: fine) and (min-width: 768px) …` in `css/app.css`.
+- **Als App auf dem Home-Bildschirm** (Carsten 30.11.2026): Der weiße Kopf reicht bis hinter die Statusleiste
+  (`padding-top` mit `env(safe-area-inset-top)`, als App 24 px mehr), weil iOS den obersten Streifen weich ausblendet.
+  Die Statusleistenfarbe (`theme-color`) ist die Kopffarbe `--flaeche`. Auf einem echten iPhone prüfen.
 - Kachel-Spalten richten sich nach dem verfügbaren Platz per **Container-Abfrage** (`.ordner-teile`), nie nach der Gerätebreite.
 - **Kategorie-Knöpfe**: so kompakt wie möglich, große Bilder, gut lesbare Schrift, damit man wenig scrollt.
 - **Keine Silbentrennung mit Bindestrich** in Knöpfen. Passt ein Wort nicht, verkleinert `js/passend.js` nur diesen Titel.

@@ -28,7 +28,7 @@ function anwenden() {
   root.dataset.kontrast = einstellungen.kontrast;
   root.classList.toggle('ruhig', einstellungen.ruhig);
   // Statusleisten-Farbe an den tatsächlich sichtbaren Hintergrund anpassen.
-  const farbe = getComputedStyle(root).getPropertyValue('--hintergrund').trim() || '#faf6f8';
+  const farbe = getComputedStyle(root).getPropertyValue('--flaeche').trim() || '#ffffff'; // wie der Kopf (Carsten 30.11.2026)
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.setAttribute('content', farbe); m.removeAttribute('media'); });
 }
 
