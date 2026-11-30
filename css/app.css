@@ -1706,3 +1706,19 @@ body { padding-top: 0; }
 @media (orientation: landscape) and (max-height: 520px) { .kopf { padding-top: calc(4px + env(safe-area-inset-top, 0px)); } }
 .uebersicht { top: calc(var(--kopf-hoehe) + 4px + env(safe-area-inset-top, 0px)); }
 @media (display-mode: standalone) and (hover: none) { .uebersicht { top: calc(var(--kopf-hoehe) + 20px + env(safe-area-inset-top, 0px)); } }
+/* Carsten 30.11.2026: Schritt-Knöpfe auf Handys und Tablets gleichmäßig über die ganze Zeilenbreite. */
+@media (hover: none), (pointer: coarse) {
+  .uebersicht ol { overflow: visible; }
+  .uebersicht ol > .schritt-chip { flex: 1 1 0; min-width: 0; }
+  .schritt-chip button { width: 100%; min-width: 0; padding-right: 8px; }
+  .chip-text { min-width: 0; overflow: hidden; }
+  .chip-label, .chip-wert { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media ((hover: none) or (pointer: coarse)) and (max-width: 359px) {
+  .schritt-chip .nr { width: 24px; height: 24px; font-size: 12px; }
+  .schritt-chip button { gap: 4px; padding-right: 6px; }
+}
+@media ((hover: none) or (pointer: coarse)) and (max-width: 600px) {
+  :root[data-schrift='sehr-gross'] .schritt-chip .nr { display: none; }
+  :root[data-schrift='sehr-gross'] .schritt-chip button { padding-left: 12px; }
+}
