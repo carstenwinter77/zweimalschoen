@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v167` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v168` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -99,7 +99,8 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 - **Bedienung** (Carsten 30.11.2026): Fußleiste unten mit „Zurück“ und daneben der Preisleiste (Kleidungsstück, Marke,
   Live-Preis, Antippen zeigt den Rechenweg). Bei Kategorie, Marke und Material ist sie blass, erst auf der Preisseite im
   kräftigen Zweimalschön-Farbton. Vor der Wahl bleibt die Stelle frei. Am Computer (Maus) steht der Preis
-  rechts in der Preisspalte, ebenfalls blass bis zur Preisseite. Die Suche ist überall oben rechts im Kopf.
+  rechts in der Preisspalte, ebenfalls blass bis zur Preisseite. Dort gibt es keine Fußleiste und kein „Zurück“ unten,
+  zurück geht es mit dem Pfeil am Titel. Die Suche ist überall oben rechts im Kopf.
   Jeder gewählte Schritt lässt sich antippen und ändern. Die Zurück-Geste des Browsers geht einen Schritt zurück.
 
 **Drumherum**

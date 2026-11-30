@@ -1656,3 +1656,19 @@ body:has(.daumenleiste), body:has(.daumenleiste):has(.preisleiste:not([hidden]))
 @media (min-width: 700px) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 560px); } }
 .kopf .such-knopf { margin-left: 0; border: 0; background: none; cursor: pointer; }
 body.admin-modus .such-knopf { display: none; }
+/* Carsten 30.11.2026: Am Computer (Maus) kein „Zurück“ unten, dort gibt es den Zurück-Pfeil am Titel.
+   Handys und Tablets behalten ihn. Ist dann unten nichts mehr übrig, entfällt die Fußleiste ganz. */
+@media (hover: hover) and (pointer: fine) {
+  .daumen-zurueck { display: none !important; }
+  .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: minmax(0, 560px); justify-content: center; }
+  .daumenleiste:not(:has(.preisleiste:not([hidden]))) { display: none; }
+  body:has(.daumenleiste):not(:has(.preisleiste:not([hidden]))) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 521px) {
+  :root:not([data-schrift='sehr-gross']) .daumenleiste { display: none; }
+  :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1150px) and (min-height: 521px) {
+  :root[data-schrift='sehr-gross'] .daumenleiste { display: none; }
+  :root[data-schrift='sehr-gross'] body:has(.daumenleiste) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+}
