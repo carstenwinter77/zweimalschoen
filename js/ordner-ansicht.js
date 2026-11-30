@@ -426,6 +426,8 @@ function setzePreisleiste(leiste) {
 function daumenleiste(mitLeiste = true) {
   const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));
   const anfang = !(tiefe > 0);
+  // Carsten 30.11.2026: Auf der ersten Seite keine Fußleiste, damit alle Oberkategorien zu sehen sind.
+  if (anfang && s.schritt === 'teil' && !s.teil) return null;
   let leiste = null;
   if (mitLeiste) {
     leiste = h('button', { type: 'button', class: 'preisleiste', onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt());
