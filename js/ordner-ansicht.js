@@ -807,7 +807,7 @@ function renderMarke(schritt) {
   if (!markenSuche) document.activeElement?.blur?.();
   return [kopf(schritt, () => gehe('teil')), h('div', { class: 'marken-schnell' }, oben),
     // Carsten 29.11.2026: Hinweis mit Info-Zeichen über den Buchstaben.
-    h('p', { class: 'info-hinweis' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Zum Suchen der Marke den Buchstaben antippen oder durchscrollen. „A“ steht für Absprache.')),
+    h('p', { class: 'info-hinweis' }, h('span', { class: 'info-zeichen', 'aria-hidden': 'true' }, 'i'), h('span', {}, 'Zum Suchen der Marke den Buchstaben antippen oder durchscrollen.')),
     leiste, ergebnisse]; // Suchfeld unter den Buchstaben entfernt (Carsten 29.11.2026), gesucht wird unten in der Daumenleiste.
 }
 
