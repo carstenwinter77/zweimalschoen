@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 29.11.2026, Service-Worker-Version `v155` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v156` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -76,6 +76,11 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   Auf sehr kleinen Handys (unter 380 px) mit großer Schrift und bei sehr großer Schrift unter 700 px entfällt das Zeichen,
   damit Einstellungen und Preisliste passen.
   Auf Tablet und Laptop steht daneben „PREISFINDER“ etwa so groß wie der Schriftzug (bis 30 px, mit der Breite wachsend).
+- **Schaltflächen mit leichtem 3D-Effekt** (Variante A „Sanfter Schatten“, etwas kräftiger; Carsten 30.11.2026): Alle
+  Schaltflächen (Kacheln, Buchstaben, Knöpfe, Lupe, Zurück, Schritt-Chips, Material-Karten, Suchfeld unten, Preisleiste)
+  heben sich mit einem weichen Schatten vom Hintergrund ab; beim Antippen wird der Schatten kleiner. Werte als
+  `--taste-schatten`, `--taste-schatten-voll` (gefüllte Knöpfe) und `--taste-gedrueckt`, im Dunkelmodus dunklere Schatten
+  mit feiner heller Oberkante. Vorschläge A–D: `/mnt/project-files/vorschlaege/tasten-*.png`.
 - **Symbole in Beere**: Die Kamera bei „Suche mit Google Lens“ (Welches Kleidungsstück?) und „Google Lens“ (Welche Marke?)
   sowie das Fragezeichen bei „Ohne Marke“ sind eigene SVG-Symbole in Zweimalschön-Beere statt bunter Emojis, passend zur
   Lupe (`beereSymbol()` in `js/ordner-ansicht.js`, Klasse `.symbol-beere`, Farbe `--beere`, im Dunkelmodus hell, Carsten 29.11.2026).

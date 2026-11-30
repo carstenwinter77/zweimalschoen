@@ -1575,3 +1575,33 @@ dialog.saison-buehne .saison-regen { position: absolute; }
 @media (max-width: 479px) { .ng-knoepfe .knopf { flex-basis: 100%; } }
 /* Symbol genau in der Mitte der Kachel: gleicher Abstand nach oben und unten (Carsten 29.11.2026) */
 .kachel-icon:has(> .symbol-beere) { display: flex; align-items: center; justify-content: center; line-height: 0; align-self: center; }
+
+/* ---------- Leichter 3D-Effekt für alle Schaltflächen (Variante A, etwas kräftiger; Carsten 30.11.2026) ----------
+   Die Knöpfe heben sich mit einem weichen Schatten vom Hintergrund ab und wirken wie leicht erhabene Tasten.
+   Beim Antippen wird der Schatten kleiner, die Taste „geht runter“. Farben über --taste-* je Modus. */
+:root {
+  --taste-schatten: 0 1px 2px rgb(42 0 28 / .16), 0 4px 12px rgb(42 0 28 / .14);
+  --taste-schatten-voll: 0 1px 3px rgb(42 0 28 / .24), 0 5px 14px rgb(42 0 28 / .22);
+  --taste-gedrueckt: 0 1px 2px rgb(42 0 28 / .16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus='hell']):not([data-theme='light']) {
+    --taste-schatten: 0 1px 2px rgb(0 0 0 / .55), 0 4px 12px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .06);
+    --taste-schatten-voll: 0 1px 3px rgb(0 0 0 / .6), 0 5px 14px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .12);
+    --taste-gedrueckt: 0 1px 2px rgb(0 0 0 / .5);
+  }
+}
+:root[data-modus='dunkel'], :root[data-theme='dark'], :root[data-kontrast='dunkel'] {
+  --taste-schatten: 0 1px 2px rgb(0 0 0 / .55), 0 4px 12px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .06);
+  --taste-schatten-voll: 0 1px 3px rgb(0 0 0 / .6), 0 5px 14px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .12);
+  --taste-gedrueckt: 0 1px 2px rgb(0 0 0 / .5);
+}
+.kachel, .abc-knopf, .knopf, .knopf-klein, .lupe-knopf, .zurueck, .schritt-chip button, .ordner-material, .daumen-suchfeld {
+  box-shadow: var(--taste-schatten);
+}
+.knopf-haupt, .ordner-kein-material, .schritt-chip.aktiv button, .knopf-mit-pfeil, .abc-knopf.aktiv, .preisleiste {
+  box-shadow: var(--taste-schatten-voll);
+}
+.kachel:active, .abc-knopf:active, .knopf:active, .knopf-klein:active, .lupe-knopf:active, .zurueck:active,
+.schritt-chip button:active, .ordner-kein-material:active, .daumen-suchfeld:active { box-shadow: var(--taste-gedrueckt); }
+.abc-knopf:disabled, .kachel-aus, .schritt-chip button:disabled { box-shadow: none; }
