@@ -16,6 +16,7 @@ let u = null; // Helfer aus app.js: kachel, lensKnopf, lensHilfe, haptik, sprich
 // passend zur Lupe. Farbe über currentColor aus .symbol-beere (CSS), damit hell und dunkel stimmen.
 const SYMBOLE = {
   kamera: '<path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.5-2.2h5.6l1.5 2.2h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
+  liste: '<path d="M4 5h16M4 10h16M4 15h16M4 20h10"/>', // Carsten 30.11.2026, Variante D
   frage: '<circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/>',
 };
 function beereSymbol(name) {
@@ -667,7 +668,7 @@ function renderTeil(schritt) {
         h('div', { class: 'kacheln ordner-ober' }, oberliste.map((o) => u.kachel({
           titel: o.name, icon: `icons/ordner/ober-${o.id}.svg`, onclick: () => waehleOber(o.id) }))),
         h('div', { class: 'kacheln kacheln-schnell ordner-alle' },
-          u.kachel({ titel: 'Zeige mir alle Kleidungsstücke A–Z als Liste an', icon: '🔤', klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
+          u.kachel({ titel: 'Zeige mir alle Kleidungsstücke A–Z als Liste an', icon: beereSymbol('liste'), klasse: 'kachel-neutral', onclick: () => waehleOber('alle') })));
       return;
     }
     const gewaehlt = oberliste.find((o) => o.id === ober);
