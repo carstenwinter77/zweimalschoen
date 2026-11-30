@@ -1639,3 +1639,23 @@ button.ordner-material-kopf:focus-visible { outline: 3px solid var(--gold); outl
 .material-frage { margin: 0; font-size: 15px; color: var(--text-neben); }
 .material-frage { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .material-frage .ordner-anteil { margin-left: auto; white-space: nowrap; }
+
+/* Fußleiste und Kopf (Carsten 30.11.2026): unten Zurück + Auswahl mit Preis, Suche oben rechts. */
+.daumenleiste .preisleiste {
+  position: static; left: auto; right: auto; bottom: auto; z-index: auto;
+  min-height: 52px; min-width: 0; padding: 5px 8px 5px 14px; gap: 10px; border-radius: 14px;
+  box-shadow: var(--taste-schatten);
+}
+.daumenleiste .preisleiste-preis { font-size: 22px; }
+.preisleiste.blass:not(.preis-offen), .preis-spalte .preis-karte-blass:not(.preis-offen) {
+  background: color-mix(in srgb, var(--akzent) 16%, var(--flaeche)); color: var(--pflaume);
+}
+.preisleiste.blass:not(.preis-offen) .preisleiste-marke, .preis-spalte .preis-karte-blass:not(.preis-offen) .preis-label { color: var(--text-neben); }
+.preisleiste.leer { box-shadow: none; border: 1.5px dashed var(--beere-rand); background: transparent !important; cursor: default; }
+.preisleiste.leer .preisleiste-was { font-weight: 400; color: var(--text-neben); }
+.preisleiste:disabled { opacity: 1; }
+body:has(.daumenleiste), body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+.daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 1fr); }
+@media (min-width: 700px) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 560px); } }
+.kopf .such-knopf { margin-left: 0; border: 0; background: none; cursor: pointer; }
+body.admin-modus .such-knopf { display: none; }

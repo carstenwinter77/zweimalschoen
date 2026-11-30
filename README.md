@@ -13,7 +13,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 > (Datum und Service-Worker-Version). Eine Änderung ohne passende README-Aktualisierung gilt als nicht fertig.
 > So bleibt die App jederzeit nachvollziehbar übergebbar (Wunsch von Carsten Winter, 29.11.2026).
 
-> **Stand:** 30.11.2026, Service-Worker-Version `v165` (siehe `sw.js`).
+> **Stand:** 30.11.2026, Service-Worker-Version `v166` (siehe `sw.js`).
 > Entwickelt von Carsten Winter mit Claude (Anthropic). Carsten übergibt die App kostenfrei mit allen Rechten
 > und Pflichten an Zweimalschön, ohne Vergütungsansprüche (siehe Umzugsanleitung).
 
@@ -45,7 +45,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   alphabetisch, jeweils mit eigenem Bild. Darin die Kleidungsstücke der Ordner-Liste (123 Stück). Die Oberkategorien
   lassen sich in den Einstellungen abschalten, dann erscheint eine lange Liste A–Z.
 - **Marke**: 564 Marken aus dem Ordner, per Buchstabenleiste A–Z (auf dem Handy 9 schmale Buchstaben je Zeile, also drei
-  Zeilen) oder über das Suchfeld unten in der Daumenleiste. Das eigene Suchfeld unter den Buchstaben ist entfernt
+  Zeilen) oder über die Suche oben rechts im Kopf. Das eigene Suchfeld unter den Buchstaben ist entfernt
   (Carsten 29.11.2026). Über den Buchstaben ein Hinweis mit rundem „i“: „Zum Suchen der Marke den Anfangsbuchstaben
   antippen oder nach unten scrollen.“ (Wortlaut Carsten 30.11.2026) (Satz zu „A“ am 30.11.2026 entfernt, steht schon auf den Kacheln.) Oben eine kleine quadratische **Lupe** (`.lupe-knopf`), daneben „Ohne Marke“
   und „Google Lens“, alle drei auf allen Geräten nebeneinander auf einer Linie (`flex-wrap: nowrap`). Die Lupe ist immer quadratisch und
@@ -68,7 +68,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
 - **Neuware mit Etikett**: Neupreis eintippen, Preis = eingestellter Anteil (Vorgabe 1/3).
 - **Suche mit Google Lens**: öffnet Google Lens (iPhone: Google-App, Android: Lens-App, Desktop: lens.google.com).
   Den gefundenen Neupreis tippt man ab, gerechnet wird wie bei Neuware.
-- **Suchen** (Daumenleiste unten): fehlertolerant, ohne KI. Erkennt Kleidungsstück und Marke in einem Satz
+- **Suchen** (Lupe „Suche“ oben rechts im Kopf, rechts neben „Einstellungen“): fehlertolerant, ohne KI. Erkennt Kleidungsstück und Marke in einem Satz
   („Esprit Bluse“), verträgt Tippfehler (Levenshtein), ähnlichen Klang (Kölner Phonetik), Synonyme und zerlegt
   zusammengesetzte Wörter („Winterjacke“). Allgemeine Wörter („Jacke“) zeigen alle passenden Stücke mit Preis.
 - **„Nicht gefunden“-Liste** (Carsten 29.11.2026): Findet eine Suche nichts, merkt sich die App den Begriff, damit die
@@ -83,7 +83,7 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   (`--text-neben`, hell #4a3743, dunkel #ddcbd6; „A = Absprache“ #5e4000 bzw. #ffd77a). Usability-Check dazu:
   https://claude.ai/artifact/2Utww9NUTX3uFDtJEtXK1o (Punkt 4).
 - **Schaltflächen mit leichtem 3D-Effekt** (Variante A „Sanfter Schatten“, etwas kräftiger; Carsten 30.11.2026): Alle
-  Schaltflächen (Kacheln, Buchstaben, Knöpfe, Lupe, Zurück, Schritt-Chips, Material-Karten, Suchfeld unten, Preisleiste)
+  Schaltflächen (Kacheln, Buchstaben, Knöpfe, Lupe, Zurück, Schritt-Chips, Material-Karten, Preisleiste)
   heben sich mit einem weichen Schatten vom Hintergrund ab; beim Antippen wird der Schatten kleiner. Werte als
   `--taste-schatten`, `--taste-schatten-voll` (gefüllte Knöpfe) und `--taste-gedrueckt`, im Dunkelmodus dunklere Schatten
   mit feiner heller Oberkante. Vorschläge A–D: `/mnt/project-files/vorschlaege/tasten-*.png`.
@@ -96,7 +96,10 @@ was man beim Weiterentwickeln beachten muss. Es richtet sich an Menschen und an 
   (Kleidungsstück · Marke) ab. CSS `@container (min-width: 560px)` setzt die Grundgrößen, `gleichBreit()` in
   `js/ordner-ansicht.js` stimmt Zeile und Preis aufeinander ab (Carsten 29.11.2026). Handy und die schmale Preisspalte
   auf dem Laptop bleiben unverändert.
-- **Bedienung**: Daumenleiste unten (Zurück und langes Suchfeld „Suche, z. B. Bluse Zara“), darüber die Preisleiste mit Live-Preis.
+- **Bedienung** (Carsten 30.11.2026): Fußleiste unten mit „Zurück“ und daneben der Preisleiste (Kleidungsstück, Marke,
+  Live-Preis, Antippen zeigt den Rechenweg). Bei Kategorie, Marke und Material ist sie blass, erst auf der Preisseite im
+  kräftigen Zweimalschön-Farbton. Vor der Wahl steht dort „Noch nichts gewählt“. Am Computer (Maus) steht der Preis
+  rechts in der Preisspalte, ebenfalls blass bis zur Preisseite. Die Suche ist überall oben rechts im Kopf.
   Jeder gewählte Schritt lässt sich antippen und ändern. Die Zurück-Geste des Browsers geht einen Schritt zurück.
 
 **Drumherum**

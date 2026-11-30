@@ -283,15 +283,14 @@ export function renderOrdner(umgebung) {
     renderUebersicht(liste.filter((x) => x.id !== 'ergebnis'), index),
     h('section', { class: 'buehne', 'aria-live': 'polite' }, inhalt),
     mitPreis && h('aside', { class: 'preis-spalte', 'aria-label': 'Preis' }, preisSpalteInhalt())),
-  mitPreis && h('button', { type: 'button', class: `preisleiste${s.marke?.absprache ? ' preis-offen' : ''}`, hidden: !s.teil, onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt()),
-  daumenleiste()];
+  daumenleiste(!['neuware', 'lens'].includes(s.schritt))];
 }
 
 // ---------- Preis immer sichtbar ----------
 const aktuellerPreis = () => (s.teil ? berechneOrdnerPreis(daten, s) : null);
 function preisleisteInhalt() {
   const r = aktuellerPreis();
-  if (!r) return [];
+  if (!r) return [h('span', { class: 'preisleiste-text' }, h('span', { class: 'preisleiste-was' }, 'Noch nichts gewählt'))];
   return [h('span', { class: 'preisleiste-text' },
     h('span', { class: 'preisleiste-was' }, s.teil.name),
     h('span', { class: 'preisleiste-marke' }, s.marke ? (s.marke.absprache ? `${s.marke.name} · A = Absprache` : s.marke.name) : s.markeGesetzt ? 'ohne Markenaufschlag' : 'Marke noch offen')),
@@ -305,12 +304,14 @@ function preisSpalteInhalt() {
       h('span', { class: 'preis-spalte-symbol', 'aria-hidden': 'true' }, '€'),
       h('p', {}, 'Hier steht der Preis, sobald ein Kleidungsstück gewählt ist. Er rechnet bei jeder Wahl sofort mit.'));
   }
-  return [preisKarte(r), rechenweg(r)];
+  const karte = preisKarte(r);
+  karte.classList.add('preis-karte-blass');
+  return [karte, rechenweg(r)];
 }
 // Nach jeder Änderung (z. B. am Material-Regler) Leiste und Spalte neu rechnen, ohne die Seite neu zu zeichnen.
 function aktualisierePreis() {
   const leiste = document.querySelector('.preisleiste');
-  if (leiste) { leere(leiste, preisleisteInhalt()); leiste.hidden = !s.teil; leiste.classList.toggle('preis-offen', Boolean(s.marke?.absprache)); }
+  if (leiste) { leere(leiste, preisleisteInhalt()); setzePreisleiste(leiste); }
   const spalte = document.querySelector('.preis-spalte');
   if (spalte) leere(spalte, preisSpalteInhalt());
   const blatt = document.querySelector('.rechenweg-blatt[open] .blatt-inhalt');
@@ -418,15 +419,28 @@ const symbol = (name) => {
   s2.innerHTML = SYMBOL[name];
   return s2;
 };
-function daumenleiste() {
+// Carsten 30.11.2026: Unten steht neben „Zurück“ die Auswahl mit dem Preis (vorher das Suchfeld,
+// die Suche ist jetzt oben rechts im Kopf). Bis zum Preis-Schritt blass, auf der Preisseite kräftig.
+function setzePreisleiste(leiste) {
+  leiste.disabled = !s.teil;
+  leiste.classList.toggle('preis-offen', Boolean(s.marke?.absprache));
+  leiste.classList.toggle('blass', s.schritt !== 'ergebnis');
+  leiste.classList.toggle('leer', !s.teil);
+}
+function daumenleiste(mitLeiste = true) {
   const knopf = (name, text, onclick, aus = false) => h('button', { type: 'button', class: `daumen-knopf daumen-${name}`, onclick, disabled: aus }, symbol(name), h('span', {}, text));
   const anfang = !(tiefe > 0);
-  // Carsten 29.11.2026: „Nächstes“ entfällt, statt des Such-Knopfs ein langes Suchfeld.
+  let leiste = null;
+  if (mitLeiste) {
+    leiste = h('button', { type: 'button', class: 'preisleiste', onclick: zeigeRechenwegBlatt, 'aria-label': 'Preis und Rechenweg zeigen' }, preisleisteInhalt());
+    setzePreisleiste(leiste);
+  }
   return h('nav', { class: 'daumenleiste', 'aria-label': 'Bedienung' },
-    knopf('zurueck', 'Zurück', () => history.back(), anfang),
-    h('button', { type: 'button', class: 'daumen-suchfeld', onclick: () => oeffneSuche(), 'aria-label': 'Suchen, zum Beispiel Bluse Zara' },
-      symbol('suchen'), h('span', { class: 'daumen-suchfeld-text' }, 'Suche, z. B. Bluse Zara')));
+    knopf('zurueck', 'Zurück', () => history.back(), anfang), leiste);
 }
+
+// Lupe oben rechts im Kopf (Carsten 30.11.2026) öffnet die Suche.
+document.addEventListener('click', (e) => { if (e.target.closest?.('#such-knopf') && daten) oeffneSuche(); });
 
 function renderUebersicht(liste, index) {
   return h('nav', { class: 'uebersicht', 'aria-label': 'Ihre Auswahl' },
