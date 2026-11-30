@@ -1,0 +1,6 @@
+{
+  "standard": "hildesheim",
+  "filialen": [
+    { "id": "hildesheim", "name": "Hildesheim", "aktiv": true }
+  ]
+}

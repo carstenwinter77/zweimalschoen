@@ -1,0 +1,91 @@
+﻿Kategorie;Art;Grundpreis;Typische Materialien
+T-Shirt / Top;T-Shirt;2;Leinen, Merinowolle, Seide
+T-Shirt / Top;Top;2;Seide, Leinen
+T-Shirt / Top;Poloshirt;3;
+T-Shirt / Top;Langarmshirt;3;Merinowolle, Wolle, Seide, Leinen
+Bluse / Hemd;Bluse;3;Seide, Leinen
+Bluse / Hemd;Hemd;3;Leinen, Seide
+Bluse / Hemd;Tunika;4;Leinen, Seide
+Pullover / Strick;Pullover;4;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
+Pullover / Strick;Strickjacke;4;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
+Pullover / Strick;Rollkragenpullover;4;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
+Sweatshirt / Hoodie;Sweatshirt;4;
+Sweatshirt / Hoodie;Hoodie;4;
+Sweatshirt / Hoodie;Sweatjacke / Zip-Hoodie;5;
+Hose / Jeans;Jeans;4;
+Hose / Jeans;Stoffhose;4;Wolle, Leinen, Seide
+Hose / Jeans;Shorts;3;Leinen
+Hose / Jeans;Leggings;2;Leder
+Hose / Jeans;Jumpsuit;5;Leinen, Seide
+Rock;Minirock;3;Wolle, Leder, Wildleder, Seide
+Rock;Midirock;4;Wolle, Seide, Leinen, Leder, Wildleder
+Rock;Maxirock;4;Seide, Leinen, Wolle
+Kleid;Sommerkleid;5;Leinen, Seide
+Kleid;Strickkleid;6;Wolle, Merinowolle, Kaschmir, Alpaka / Mohair
+Kleid;Etuikleid;6;Wolle, Seide, Leinen
+Kleid;Abendkleid;10;Seide
+Blazer / Sakko;Blazer;5;Wolle, Leinen, Kaschmir, Seide
+Blazer / Sakko;Sakko;5;Wolle, Leinen, Kaschmir, Seide
+Blazer / Sakko;Kostüm / Anzug;10;Wolle, Leinen, Kaschmir, Seide
+Jacke;Übergangsjacke;6;Wolle, Leder, Wildleder, Funktionsmembran (z. B. Gore-Tex)
+Jacke;Jeansjacke;6;
+Jacke;Lederjacke;12;Leder, Wildleder, Lammfell
+Jacke;Daunenjacke;10;Daunen, Funktionsmembran (z. B. Gore-Tex)
+Jacke;Steppjacke;7;Daunen
+Jacke;Winterjacke;9;Daunen, Wolle, Lammfell, Funktionsmembran (z. B. Gore-Tex)
+Jacke;Regen- / Funktionsjacke;8;Funktionsmembran (z. B. Gore-Tex)
+Jacke;Fleecejacke;5;
+Mantel;Wollmantel;10;Wolle, Kaschmir, Kamelhaar, Alpaka / Mohair
+Mantel;Trenchcoat;10;Wolle
+Mantel;Daunenmantel;12;Daunen, Funktionsmembran (z. B. Gore-Tex)
+Mantel;Parka;9;Daunen, Lammfell, Funktionsmembran (z. B. Gore-Tex)
+Sportbekleidung;Sport- / Funktionsshirt;3;Merinowolle
+Sportbekleidung;Trikot (Fußball u. a.);5;
+Sportbekleidung;Sporthose / Shorts;3;
+Sportbekleidung;Leggings / Tights;3;
+Sportbekleidung;Sport-BH;2;
+Sportbekleidung;Trainingsjacke;4;
+Sportbekleidung;Trainingsanzug;6;
+Sportbekleidung;Lauf- / Outdoorjacke;5;Funktionsmembran (z. B. Gore-Tex), Merinowolle
+Sportbekleidung;Fußballschuhe;5;Leder
+Sportbekleidung;Lauf- / Sportschuhe;5;
+Schuhe;Sneaker;4;Leder, Wildleder
+Schuhe;Lauf- / Sportschuhe;5;
+Schuhe;Fußballschuhe;5;Leder
+Schuhe;Hallen- / Tennisschuhe;4;
+Schuhe;Halbschuhe / Schnürschuhe;5;Leder, Wildleder
+Schuhe;Business-Schuhe (Oxford, Derby, Budapester);8;Leder
+Schuhe;Loafer / Slipper / Mokassins;5;Leder, Wildleder
+Schuhe;Bootsschuhe;4;Leder
+Schuhe;Stiefeletten / Chelsea Boots;6;Leder, Wildleder, Lammfell
+Schuhe;Stiefel;8;Leder, Wildleder, Lammfell
+Schuhe;Winterstiefel;8;Leder, Wildleder, Lammfell, Funktionsmembran (z. B. Gore-Tex)
+Schuhe;Wander- / Trekkingschuhe;7;Leder, Wildleder, Funktionsmembran (z. B. Gore-Tex)
+Schuhe;Gummistiefel;3;
+Schuhe;Pumps / High Heels;5;Leder, Wildleder
+Schuhe;Ballerinas;3;Leder, Wildleder
+Schuhe;Sandalen / Sandaletten;3;Leder
+Schuhe;Pantoletten / Clogs;3;Leder
+Schuhe;Espadrilles;2;
+Schuhe;Hausschuhe;2;Lammfell, Wolle
+Taschen & Kleinleder;Handtasche;5;Leder, Wildleder
+Taschen & Kleinleder;Umhängetasche;4;Leder, Wildleder
+Taschen & Kleinleder;Clutch / Abendtasche;3;Leder, Wildleder, Seide
+Taschen & Kleinleder;Shopper / große Tasche;4;Leder
+Taschen & Kleinleder;Rucksack;4;Leder
+Taschen & Kleinleder;Sport- / Reisetasche;4;Leder
+Taschen & Kleinleder;Koffer / Trolley;8;
+Taschen & Kleinleder;Gürtel- / Bauchtasche;3;Leder
+Taschen & Kleinleder;Geldbörse;3;Leder, Wildleder
+Taschen & Kleinleder;Karten- / Schlüsseletui;2;Leder
+Accessoires;Schal / Tuch;2;Wolle, Kaschmir, Seide, Merinowolle, Alpaka / Mohair
+Accessoires;Mütze;2;Wolle, Kaschmir, Merinowolle, Alpaka / Mohair
+Accessoires;Hut / Cap;2;Wolle, Leinen, Leder
+Accessoires;Handschuhe;2;Leder, Wolle, Kaschmir, Lammfell
+Accessoires;Gürtel;2;Leder, Wildleder
+Accessoires;Krawatte / Fliege;2;Seide, Wolle
+Accessoires;Sonnenbrille;3;
+Accessoires;Armbanduhr;5;Leder
+Accessoires;Modeschmuck;2;
+Accessoires;Haarschmuck;1;Seide
+Accessoires;Regenschirm;2;

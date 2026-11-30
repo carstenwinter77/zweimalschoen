@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zweimalschön</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Preisfindung für gebrauchte Kleidung in den Zweimalschön-Filialen">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#21111b" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Zweimalschön">
+  <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/fira-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Ansicht sofort setzen, damit beim Start nichts hell aufblitzt.
+    try { const a = JSON.parse(localStorage.getItem('zms:ansicht') || '{}'); const r = document.documentElement;
+      if (a.modus) r.dataset.modus = a.modus; if (a.kontrast) r.dataset.kontrast = a.kontrast; if (a.schrift) r.dataset.schrift = a.schrift; } catch (e) {}
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="kopf">
+    <a href="./" id="logo-link" class="logo" aria-label="Zweimalschön Preisfinder, neues Teil">
+      <img src="icons/logo-zeichen.svg" alt="" class="app-zeichen logo-fuer-hell" width="754" height="857">
+      <img src="icons/logo-zeichen-hell.svg" alt="" class="app-zeichen logo-fuer-dunkel" width="754" height="857">
+      <img src="icons/logo.png" alt="Zweimalschön" class="logo-bild logo-fuer-hell" width="401" height="99">
+      <img src="icons/logo-hell.png" alt="Zweimalschön" class="logo-bild logo-fuer-dunkel" width="401" height="99">
+    </a>
+    <div class="kopf-text">
+      <span class="kopf-titel">Preisfinder</span>
+    </div>
+    <button type="button" id="ansicht-knopf" class="admin-link ansicht-knopf" aria-label="Einstellungen: Oberkategorien, Schriftgröße, Kontrast, Vorlesen" title="Einstellungen" aria-haspopup="dialog">
+      <svg class="kopf-symbol" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="kopf-beschriftung" aria-hidden="true">Einstellungen</span>
+    </button>
+    <button type="button" id="such-knopf" class="admin-link such-knopf" aria-label="Suchen, zum Beispiel Bluse Zara" title="Suchen">
+      <svg class="kopf-symbol" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <span class="kopf-beschriftung" aria-hidden="true">Suche</span>
+    </button>
+  </header>
+  <main id="app" class="inhalt">
+    <p class="laden">Preisliste wird geladen …</p>
+  </main>
+  <noscript><p class="fehler">Bitte JavaScript aktivieren.</p></noscript>
+</body>
+</html>

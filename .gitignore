@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+vis/
+zugang.php
+data/nicht-gefunden.json
+data/.nicht-gefunden.lock

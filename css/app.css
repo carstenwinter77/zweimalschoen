@@ -1,0 +1,1724 @@
+/* Zweimalschön Preisfinder
+   Farben und Schrift angelehnt an zweimalschoen.de (Pflaume #360125, Beere #852767, Fira Sans). */
+
+@font-face { font-family: 'Fira Sans'; font-weight: 300; font-display: swap; src: url('../fonts/fira-sans-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url('../fonts/fira-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url('../fonts/fira-sans-latin-600-normal.woff2') format('woff2'); }
+
+:root {
+  --pflaume: #360125;
+  --pflaume-70: rgba(54, 1, 37, 0.7);
+  --beere: #852767;
+  --beere-hell: #f7edf3;
+  --beere-rand: #e6d3df;
+  --gold: #fcbf2c;
+  --gold-dunkel: #9f6e00;
+  --navy: #222e59;
+  --text: #1f0915;
+  --text-leise: #6b5562;
+  --flaeche: #ffffff;
+  --hintergrund: #faf6f8;
+  --ok: #1d6b3a;
+  --warn-bg: #fff6dd;
+  --warn-text: #5b4300;
+  --rot: #a33333;
+  --warn-rand: #f1dc9b;
+  --radius: 14px;
+  --abstand: clamp(12px, 2.5vw, 24px);
+  --kachel-min: 150px;
+  --kachel-hoehe: 104px;
+  --kopf-hoehe: 72px;
+  --schrift: 'Fira Sans', 'Helvetica Neue', Arial, sans-serif;
+  --auf-dunkel: #ffffff;       /* Text auf Pflaume/Beere */
+  --auf-dunkel-leise: #f0d9e7;
+  --rand-breite: 2px;
+  --zoom: 1;
+  --akzent: var(--beere);          /* Flächen: Hauptknopf, erledigte Schritte */
+  /* Carsten 29.11.2026: statt dunklem Brombeerton überall der Zweimalschön-Farbton aus dem Logo (#852767). */
+  --akzent-stark: #852767;         /* Flächen: Preis-Karte, aktiver Schritt */
+}
+
+/* ---------- Dunkler Modus ----------
+   "auto" folgt dem Gerät (bzw. der Claude-Ansicht über data-theme), "dunkel" erzwingt ihn.
+   Die Hochkontrast-Einstellungen haben Vorrang. */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus='hell']):not([data-modus='dunkel']):not([data-theme='light']):not([data-kontrast='hell']):not([data-kontrast='dunkel']) {
+    color-scheme: dark;
+    --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
+    --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #21111b;
+    --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #852767;
+    --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
+  }
+}
+:root[data-modus='dunkel']:not([data-kontrast='hell']):not([data-kontrast='dunkel']),
+:root:not([data-modus='hell']):not([data-modus='dunkel'])[data-theme='dark']:not([data-kontrast='hell']):not([data-kontrast='dunkel']) {
+  color-scheme: dark;
+  --pflaume: #f3c9e4; --beere: #e79bcd; --beere-hell: #3b1a31; --beere-rand: #4d2d43;
+  --text: #f5ecf1; --text-leise: #c4afbc; --hintergrund: #150911; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #21111b;
+  --warn-bg: #3a2c08; --warn-text: #ffe7a3; --warn-rand: #6b5410; --ok: #7dd49a; --akzent: #a0397f; --akzent-stark: #852767;
+  --auf-dunkel: #ffffff; --auf-dunkel-leise: #f0d9e7; --rot: #ff9a9a;
+}
+
+/* ---------- Ansicht: Schriftgröße und Kontrast ---------- */
+:root[data-schrift='gross'] { --zoom: 1.2; }
+:root[data-schrift='sehr-gross'] { --zoom: 1.45; }
+body { zoom: var(--zoom); }
+
+:root[data-kontrast='hell'] {
+  --pflaume: #2a001c; --beere: #5c0a44; --beere-hell: #f1dcea; --beere-rand: #1a1a1a;
+  --text: #000000; --text-leise: #1f1f1f; --hintergrund: #ffffff; --logo-hell-anzeige: block; --logo-dunkel-anzeige: none; --flaeche: #ffffff;
+  --warn-bg: #fff1c2; --rand-breite: 3px; --gold: #e0a000;
+  --akzent: #5c0a44; --akzent-stark: #2a001c;
+}
+:root[data-kontrast='dunkel'] {
+  color-scheme: dark;
+  --pflaume: #ffd9f0; --beere: #ffaee0; --beere-hell: #3a1030; --beere-rand: #f5f5f5;
+  --text: #ffffff; --text-leise: #e8e8e8; --hintergrund: #000000; --logo-hell-anzeige: none; --logo-dunkel-anzeige: block; --flaeche: #0d0d0d;
+  --warn-bg: #3d2f00; --rand-breite: 3px; --auf-dunkel: #000000; --auf-dunkel-leise: #2a001c;
+  --gold: #ffd34d; --ok: #7dffa8;
+  --akzent: #ffaee0; --akzent-stark: #ffd9f0; --rot: #ff9a9a; --warn-text: #fff1c2; --warn-rand: #ffd34d;
+}
+:root[data-kontrast='dunkel'] .hinweisband, :root[data-kontrast='dunkel'] .warnung { color: #fff1c2; border-color: #ffd34d; }
+:root[data-kontrast='hell'] .kachel-unter, :root[data-kontrast='dunkel'] .kachel-unter { font-weight: 400; }
+:root[data-kontrast] :focus-visible { outline-width: 4px !important; }
+.ruhig * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--schrift);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--hintergrund);
+  -webkit-tap-highlight-color: transparent;
+  min-height: calc(100dvh / var(--zoom));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+h2, h3 { font-weight: 400; margin: 0; }
+code { background: var(--beere-hell); padding: 0 .3em; border-radius: 4px; font-size: .9em; }
+
+/* ---------- Kopfzeile ---------- */
+.kopf {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 16px;
+  min-height: var(--kopf-hoehe);
+  padding: 8px var(--abstand);
+  background: var(--flaeche);
+  color: var(--text);
+  border-bottom: 4px solid var(--akzent-stark);
+}
+.logo { display: flex; align-items: center; text-decoration: none; color: var(--beere); flex-shrink: 0; }
+/* Original-Logo auf weißem Grund, damit es auch im Dunkelmodus lesbar bleibt. */
+/* App-Zeichen links neben dem Schriftzug (Carsten 29.11.2026, zum Testen); Höhe wie der Schriftzug samt Rand. */
+.app-zeichen { height: 56px; width: auto; margin-right: 8px; flex: none; }
+.app-zeichen.logo-fuer-dunkel { background: transparent; }
+.logo-bild { display: block; height: 48px; width: auto; background: #fff; border-radius: 8px; padding: 4px 6px; box-sizing: content-box; }
+.kachel-bild { display: block; width: 1.15em; height: 1.15em; }
+.kopf-text { display: flex; flex-direction: column; line-height: 1.15; border-left: 1px solid var(--beere-rand); padding-left: 16px; min-width: 0; }
+.kopf-titel { text-transform: uppercase; letter-spacing: .08em; font-weight: 400; color: var(--pflaume); font-size: clamp(17px, 2.9vw, 30px); letter-spacing: .06em; } /* Carsten 29.11.2026: etwa so groß wie „Zweimalschön“ im Logo */
+.kopf-filiale { color: var(--text-leise); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-link {
+  margin-left: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 56px; min-height: 44px; padding: 2px 6px; border-radius: 12px;
+  color: var(--pflaume); text-decoration: none;
+}
+/* Beschriftung unter den Symbolen oben rechts: „Ansicht“ und „Preisliste“, damit klar ist, wohin es geht. */
+.kopf-symbol { display: block; line-height: 1; }
+.kopf-beschriftung { font-size: 12px; font-weight: 400; line-height: 1.1; letter-spacing: .02em; white-space: nowrap; }
+.admin-link:focus-visible { background: var(--beere-hell); }
+/* Hover nur bei echter Maus: auf Touch-Geräten bleibt :hover sonst nach dem Tippen hängen. */
+@media (hover: hover) { .admin-link:hover { background: var(--beere-hell); } }
+body.admin-modus .admin-zahnrad { background: var(--akzent-stark); color: var(--auf-dunkel); }
+.admin-zahnrad { margin-left: 0; }
+.ansicht-knopf { border: 0; background: none; font-size: 22px; font-weight: 600; cursor: pointer; }
+
+/* ---------- Grundgerüst ---------- */
+.inhalt { max-width: 1320px; margin: 0 auto; padding: var(--abstand); }
+.laden { color: var(--text-leise); text-align: center; padding: 15vh 0; }
+.hinweisband {
+  margin: 0 0 var(--abstand); padding: 10px 16px; border-radius: 10px;
+  background: var(--warn-bg); border: 1px solid var(--warn-rand); color: var(--warn-text); font-size: 15px;
+}
+.fehler { padding: 24px; background: var(--flaeche); border-radius: var(--radius); border: 2px solid #d9a3a3; }
+
+.ablauf { display: flex; flex-direction: column; gap: var(--abstand); }
+
+/* Schritt-Übersicht: auf schmalen Geräten eine waagerechte Leiste */
+.uebersicht {
+  position: sticky; top: calc(var(--kopf-hoehe) + 4px); z-index: 5;
+  margin: calc(var(--abstand) * -1) calc(var(--abstand) * -1) 0;
+  padding: 10px var(--abstand);
+  background: var(--hintergrund);
+  display: flex; align-items: center; gap: 8px;
+}
+.uebersicht ol {
+  list-style: none; margin: 0; padding: 0; display: flex; gap: 8px;
+  overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0;
+}
+.uebersicht ol::-webkit-scrollbar { display: none; }
+.schritt-chip button {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 6px 14px 6px 6px;
+  border: 1px solid var(--beere-rand); border-radius: 999px;
+  background: var(--flaeche); white-space: nowrap; text-align: left;
+}
+.schritt-chip button:disabled { cursor: default; }
+.schritt-chip:not(.aktiv):not(.fertig) button:disabled { opacity: .55; }
+.schritt-chip .nr {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: var(--beere-hell); color: var(--beere); font-weight: 400; font-size: 15px;
+}
+.schritt-chip.fertig .nr { background: var(--akzent); color: var(--auf-dunkel); }
+.schritt-chip.aktiv button { border-color: var(--akzent-stark); background: var(--akzent-stark); color: var(--auf-dunkel); }
+.schritt-chip.aktiv .nr { background: var(--auf-dunkel); color: var(--akzent-stark); }
+.chip-text { display: flex; flex-direction: column; line-height: 1.15; }
+.chip-label { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; }
+.chip-wert { font-size: 14px; font-weight: 400; color: var(--beere); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
+.schritt-chip.aktiv .chip-wert { color: var(--auf-dunkel-leise); }
+.neu-knopf { flex-shrink: 0; }
+
+/* ---------- Schritt-Bühne ---------- */
+.buehne { min-width: 0; }
+.schritt-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.schritt-kopf h2 { font-size: clamp(24px, 3.4vw, 34px); text-transform: uppercase; letter-spacing: .04em; color: var(--pflaume); }
+.zurueck {
+  width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%;
+  border: 1px solid var(--beere-rand); background: var(--flaeche); color: var(--pflaume);
+  font-size: 32px; line-height: 1; padding-bottom: 4px;
+}
+.zwischentitel { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); margin: 20px 0 10px; }
+.erklaerung { color: var(--text-leise); margin: 0 0 14px; font-size: 16px; }
+.erklaerung p { margin: 0 0 8px; }
+.erklaerung strong { color: var(--text); font-weight: 500; }
+.entwurf-hinweis { margin: 12px 0; }
+.entwurf-hinweis p { margin: 0 0 10px; }
+.entwurf-hinweis .aktionen { margin-top: 0; }
+
+.kacheln {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--kachel-min), 1fr));
+}
+.kacheln + .kacheln { margin-top: 12px; }
+.kacheln-breit { --kachel-min: 220px; }
+.kachel {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: var(--kachel-hoehe); padding: 14px 12px;
+  background: var(--flaeche); border: var(--rand-breite) solid var(--beere-rand); border-radius: var(--radius);
+  text-align: center; transition: transform .08s, border-color .15s, background .15s;
+}
+@media (hover: hover) { .kachel:hover { border-color: var(--beere); } }
+.kachel:active { transform: scale(.97); }
+.kachel:focus-visible, .knopf:focus-visible, .zurueck:focus-visible, .schritt-chip button:focus-visible, .tab:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+.kachel.gewaehlt { border-color: var(--beere); background: var(--beere-hell); }
+.kachel-icon { font-size: 32px; line-height: 1; }
+.kachel-titel { font-size: 19px; font-weight: 400; line-height: 1.2; }
+.kachel-unter { font-size: 14px; color: var(--text-leise); }
+.kachel-neutral { border-style: dashed; }
+.kachel .badge { margin-top: 4px; }
+
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 400; letter-spacing: .03em; white-space: nowrap;
+  background: var(--beere-hell); color: var(--beere);
+}
+.stufe-guenstig { --stufe: #5f6b76; }
+.stufe-mittel { --stufe: var(--navy); }
+.stufe-gehoben { --stufe: var(--beere); }
+.stufe-premium { --stufe: var(--gold-dunkel); }
+.badge[class*='stufe-'] { background: var(--stufe); color: #fff; }
+.stufe-luxus { --stufe: #1a1a1a; }
+.badge.stufe-premium { background: var(--gold); color: #2a001c; }
+.badge.stufe-luxus { background: #1a1a1a; color: #ffd34d; box-shadow: inset 0 0 0 1px #ffd34d; }
+.badge.stufe-faktor { background: var(--beere-hell); color: var(--beere); }
+.kachel-stufe { border-left: 8px solid var(--stufe); }
+
+.suchfeld {
+  width: 100%; min-height: 56px; padding: 10px 18px;
+  border: 2px solid var(--beere-rand); border-radius: var(--radius);
+  background: var(--flaeche); font-size: 20px; outline: none;
+}
+.suchfeld:focus { border-color: var(--beere); }
+
+/* ---------- Markenauswahl A–Z ---------- */
+/* Handy: 9 schmale Buchstaben je Zeile, also drei Zeilen für A–Z und # (Carsten 29.11.2026). Breite Bildschirme: so viele wie passen. */
+.abc { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+:root[data-schrift='sehr-gross'] .abc { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (min-width: 600px) { .abc { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; } }
+.abc-knopf {
+  min-height: 42px; border-radius: 9px; border: var(--rand-breite) solid var(--beere-rand);
+  background: var(--flaeche); color: var(--pflaume); font-size: 19px; font-weight: 400; padding: 0;
+}
+.abc-knopf:disabled { opacity: .3; cursor: default; }
+.abc-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
+.abc-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.marken-ergebnisse { scroll-margin-top: calc(var(--kopf-hoehe) + 80px); }
+.kacheln-kompakt { --kachel-hoehe: 72px; }
+.kacheln-kompakt .kachel { padding: 8px 10px; gap: 2px; }
+.kacheln-kompakt .kachel-titel { font-size: 17px; }
+.anzahl { text-transform: none; letter-spacing: 0; }
+
+/* ---------- Ansicht-Dialog ---------- */
+.ansicht-dialog {
+  /* Der Dialog sitzt im gezoomten body: Viewport-Maße durch den Zoom teilen. */
+  width: min(560px, calc((100vw - 16px) / var(--zoom))); max-width: none; max-height: calc((100dvh - 24px) / var(--zoom)); overflow: auto;
+  border: var(--rand-breite) solid var(--pflaume); border-radius: calc(var(--radius) + 4px);
+  padding: 0; background: var(--flaeche); color: var(--text);
+}
+.ansicht-dialog::backdrop { background: rgba(20, 0, 14, .55); }
+.ansicht-inhalt { padding: 20px 22px 22px; display: grid; gap: 18px; }
+.ansicht-kopf { display: flex; align-items: center; justify-content: space-between; }
+.ansicht-kopf h2 { color: var(--pflaume); font-size: 24px; }
+.ansicht-kopf .loeschen { color: var(--text); }
+.ansicht-gruppe { border: 0; margin: 0; padding: 0; }
+.ansicht-gruppe legend { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); margin-bottom: 8px; padding: 0; }
+.segmente { display: flex; flex-wrap: wrap; gap: 8px; }
+.segment { flex: 1 1 120px; position: relative; }
+.segment input { position: absolute; opacity: 0; inset: 0; }
+.segment span {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 6px 12px;
+  border: var(--rand-breite) solid var(--beere-rand); border-radius: 12px; background: var(--flaeche); cursor: pointer;
+}
+.segment input:checked + span { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); font-weight: 400; }
+.segment input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.schalter { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+.schalter-text { display: flex; flex-direction: column; }
+.schalter-titel { font-weight: 400; }
+.schalter-unter { font-size: 15px; color: var(--text-leise); }
+.schalter input { appearance: none; width: 60px; height: 34px; border-radius: 999px; background: var(--beere-rand); position: relative; flex-shrink: 0; cursor: pointer; transition: background .15s; }
+.schalter input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--flaeche); transition: transform .15s; }
+.schalter input:checked { background: var(--akzent); }
+.schalter input:checked::after { transform: translateX(26px); }
+.schalter input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.hilfe { border: 2px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); }
+.hilfe summary { cursor: pointer; font-weight: 600; color: var(--pflaume); min-height: 52px; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 8px 14px; list-style: none; }
+.hilfe summary::-webkit-details-marker { display: none; }
+.hilfe summary::before { content: '?'; flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--akzent); color: var(--auf-dunkel); font-weight: 700; }
+/* Rechts ein deutlicher Hinweis, dass hier mehr kommt. */
+.hilfe summary::after { content: 'Anzeigen ▾'; margin-left: auto; flex-shrink: 0; font-size: 14px; font-weight: 400; padding: 4px 10px; border-radius: 999px; background: var(--beere-hell); color: var(--pflaume); }
+.hilfe[open] summary::after { content: 'Ausblenden ▴'; }
+.hilfe[open] summary { border-bottom: 1px solid var(--beere-rand); }
+.hilfe ol { padding: 12px 16px 14px 38px !important; }
+.hilfe ol { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: 16px; }
+.ansicht-inhalt .aktionen { margin-top: 0; }
+
+/* ---------- Materialanteile ---------- */
+.anteile { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.anteil-zeile { background: var(--flaeche); border: 2px solid var(--beere); border-radius: var(--radius); padding: 10px 14px 12px; }
+.anteil-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.anteil-name { font-size: 19px; font-weight: 400; }
+.anteil-auf { font-size: 14px; color: var(--text-leise); font-weight: 300; }
+.anteil-steuerung { display: flex; align-items: center; gap: 10px; }
+.anteil-steuerung input[type='range'] { flex: 1; min-width: 0; height: 44px; accent-color: var(--beere); }
+.anteil-wert { min-width: 4.2ch; text-align: right; font-size: 22px; font-weight: 400; color: var(--pflaume); font-variant-numeric: tabular-nums; }
+.rund {
+  width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%;
+  border: 2px solid var(--beere-rand); background: var(--flaeche); color: var(--beere); font-size: 26px; line-height: 1;
+}
+.rund:active { background: var(--beere-hell); }
+.material-summe { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 12px 0 0; color: var(--text-leise); font-size: 16px; }
+.material-summe strong { color: var(--pflaume); font-weight: 400; }
+.kachel-aus { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Ergebnis ---------- */
+.ergebnis { display: grid; gap: var(--abstand); }
+.preis-karte {
+  background: var(--akzent-stark); color: var(--auf-dunkel); border-radius: calc(var(--radius) + 6px);
+  padding: clamp(20px, 4vw, 40px); text-align: center;
+  container-type: inline-size;
+}
+.preis-label { margin: 0; font-size: 18px; color: var(--auf-dunkel-leise); }
+.preis { margin: 4px 0 12px; font-size: clamp(48px, 22cqi, 120px); font-weight: 400; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.rechenweg { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 20px; }
+.rechenweg h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); margin-bottom: 10px; }
+.rechenweg dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; }
+.rechenweg dt { margin: 0; }
+.rechenweg dd { margin: 0; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* „A“ (Absprache): Preisfindung noch nicht fertig, gelb statt lila (Carsten 29.11.2026). In allen Farbschemata dunkle Schrift. */
+.preis-karte.preis-offen, .preisleiste.preis-offen { background: var(--gold); color: #2a001c; }
+.preis-offen .preis-label, .preis-offen .kw-in-karte, .preisleiste.preis-offen .preisleiste-marke { color: #4a2a00 !important; }
+.preis-offen-hinweis { margin: 4px auto 0; max-width: 34em; font-size: 17px; line-height: 1.4; color: #2a001c; }
+.warnung { background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; margin: 12px 0 0; color: var(--warn-text); font-size: 16px; }
+.ok { color: var(--ok); font-weight: 400; }
+
+.aktionen { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--abstand); }
+.knopf {
+  min-height: 52px; padding: 10px 22px; border-radius: 999px;
+  border: 2px solid var(--beere); font-weight: 400; font-size: 18px;
+}
+.knopf-haupt { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
+@media (hover: hover) { .knopf-haupt:hover { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); filter: brightness(.88); } }
+.knopf-leise { background: var(--flaeche); color: var(--beere); }
+@media (hover: hover) { .knopf-leise:hover { background: var(--beere-hell); } }
+.aktionen .knopf { flex: 1 1 220px; }
+
+/* ---------- Admin ---------- */
+.admin-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.admin-kopf h2 { font-size: clamp(22px, 3vw, 30px); color: var(--pflaume); }
+.admin-titel { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; min-width: 0; }
+.admin-schutz-hinweis { margin: 0; font-size: 16px; color: var(--text-leise); }
+.admin-status { display: block; color: var(--text-leise); font-size: 15px; margin: 6px 0 14px; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 2px solid var(--beere-rand); margin-bottom: 16px; scrollbar-width: none; }
+.tab {
+  flex-shrink: 0; min-height: 48px; padding: 8px 16px; border: 0; background: none;
+  border-bottom: 3px solid transparent; margin-bottom: -2px; color: var(--text-leise); white-space: nowrap;
+}
+.tab.aktiv { border-bottom-color: var(--beere); color: var(--pflaume); font-weight: 400; }
+.tab-inhalt > * + * { margin-top: 14px; }
+.tab-inhalt h3 { font-size: 20px; color: var(--pflaume); margin-top: 24px; }
+.tabelle-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); border: 1px solid var(--beere-rand); background: var(--flaeche); }
+.tabelle { width: 100%; border-collapse: collapse; }
+.tabelle th, .tabelle td { padding: 6px 10px; border-bottom: 1px solid var(--beere-rand); text-align: left; vertical-align: middle; }
+.tabelle thead th { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-leise); font-weight: 400; background: var(--beere-hell); position: sticky; top: 0; }
+.tabelle tbody th { font-weight: 400; white-space: nowrap; }
+.tabelle tr:last-child > * { border-bottom: 0; }
+.tabelle input[type='text'], .tabelle select, .zeile-neu input, .zeile-neu select {
+  min-height: 44px; width: 100%; min-width: 7ch; padding: 6px 10px;
+  border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text);
+}
+.tabelle input.zahl, .zeile-neu input.zahl { width: 8ch; text-align: right; }
+.ungueltig { border-color: #c0392b !important; background: #fdeeee !important; }
+.mitte { text-align: center !important; }
+.tabelle input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--beere); }
+.loeschen { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; color: var(--rot); font-size: 18px; }
+@media (hover: hover) { .loeschen:hover { background: var(--beere-hell); } }
+.zeile-neu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zeile-neu > input[type='text']:not(.zahl) { flex: 2 1 180px; width: auto; }
+.zeile-neu > select { flex: 1 1 140px; width: auto; }
+.zeile-neu > .knopf { flex: 0 0 auto; }
+.faktoren { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.faktoren > * { min-width: 0; }
+.faktor-block .tabelle { width: 100%; }
+.faktor-block thead th { white-space: nowrap; }
+.arten-gitter { display: grid; gap: var(--abstand); grid-template-columns: repeat(auto-fill, minmax(min(100%, 620px), 1fr)); }
+.arten-gitter > .faktor-block { min-width: 0; overflow-x: auto; }
+.mat-zelle input { font-size: 15px; }
+.arten-gitter .zeile-neu { margin-top: 8px; }
+.faktor-block h3 { margin-top: 0 !important; margin-bottom: 8px; }
+.faktor-block .tabelle { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); overflow: hidden; }
+.import-meldung p { margin: 4px 0; font-size: 15px; }
+
+/* ======================================================================
+   Responsives Verhalten
+   ====================================================================== */
+
+/* Handy hochkant */
+@media (max-width: 479px) {
+  :root { --kachel-min: 130px; --kachel-hoehe: 92px; --kopf-hoehe: 60px; }
+  body { font-size: 17px; }
+  .logo-bild { height: 38px; padding: 3px 5px; }
+  .app-zeichen { height: 44px; margin-right: 6px; }
+  .kopf { gap: 10px; }
+  .kopf-text { padding-left: 10px; }
+  .kopf-titel { font-size: 14px; }
+  .kopf-filiale { font-size: 13px; }
+  .kachel-titel { font-size: 17px; }
+  .kachel-icon { font-size: 28px; }
+  .kacheln { gap: 10px; }
+  .kacheln-breit { --kachel-min: 100%; }
+  .kacheln-breit .kachel { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; text-align: left; min-height: 72px; column-gap: 10px; }
+  .kacheln-breit .kachel .kachel-unter { flex-basis: 100%; order: 3; }
+  .kacheln-breit .kachel .badge { margin: 0 0 0 auto; }
+  .chip-wert { max-width: 11ch; }
+  :root[data-schrift='gross'] .kopf-filiale, :root[data-schrift='sehr-gross'] .kopf-text { display: none; }
+  /* Sehr große Schrift auf dem Handy: Kopf enger, damit Logo, „Einstellungen“ und „Preisliste“ nebeneinander passen. */
+  :root[data-schrift='gross'] .kopf { gap: 10px; }
+  :root[data-schrift='gross'] .admin-link { min-width: 0; }
+  :root[data-schrift='sehr-gross'] .kopf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  :root[data-schrift='sehr-gross'] .logo-bild { height: 28px; padding: 3px 5px; }
+  :root[data-schrift='sehr-gross'] .admin-link { min-width: 0; padding: 2px 3px; }
+  :root[data-schrift='sehr-gross'] .kopf-beschriftung { font-size: 10px; letter-spacing: 0; }
+  :root[data-schrift='sehr-gross'] .admin-zahnrad { margin-left: 6px; }
+  :root[data-schrift='sehr-gross'] .logo-bild { height: 26px; }
+  :root[data-schrift='sehr-gross'] .app-zeichen { height: 32px; margin-right: 4px; }
+  .neu-knopf { display: none; }
+  .rechenweg { padding: 16px; font-size: 16px; }
+}
+
+/* Breite Ansicht: iPad quer, Desktop, Handy quer → Seitenleiste mit der Auswahl */
+/* Carsten 29.11.2026: Seitenleiste nur am Computer (Maus) und am Handy quer; iPads und Tablets wie das Handy. */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px), (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
+  .ablauf { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; align-items: start; }
+  .uebersicht {
+    margin: 0; padding: 0; flex-direction: column; align-items: stretch; gap: 12px;
+    top: calc(var(--kopf-hoehe) + 4px + var(--abstand));
+    max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 2 * var(--abstand)); overflow-y: auto;
+    background: none;
+  }
+  .uebersicht ol { flex-direction: column; overflow: visible; }
+  .schritt-chip button { width: 100%; border-radius: var(--radius); padding: 8px 12px 8px 8px; min-height: 58px; }
+  .chip-wert { max-width: none; white-space: normal; }
+  /* Preis-Schritt am Laptop (Carsten 29.11.2026): Preiskarte und Rechenweg gleich hoch nebeneinander, KW in der Karte. */
+  .ergebnis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .ergebnis > .kw-hinweis { display: none; }
+  .ergebnis > .preis-karte { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: min(240px, 42vh); }
+  .ergebnis .kw-in-karte { display: block; position: absolute; top: 12px; right: 20px; font-size: 22px; font-weight: 500; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
+  .ergebnis > .preis-karte .preis { margin-bottom: 0; }
+  /* Neuware und Google Lens genauso (Carsten 29.11.2026): KW oben rechts in der lila Karte. */
+  .neupreis-form > .kw-hinweis { display: none; }
+  .neupreis-karte { position: relative; }
+  .neupreis-karte .kw-in-karte { display: block; position: absolute; top: 12px; right: 20px; font-size: 22px; font-weight: 500; letter-spacing: .04em; color: var(--auf-dunkel-leise); }
+}
+
+/* Großer Bildschirm / Desktop */
+@media (hover: hover) and (pointer: fine) and (min-width: 1200px) {
+  :root { --kachel-min: 180px; --kachel-hoehe: 120px; }
+}
+
+/* Niedrige Bildschirme (Handy quer): alles kompakter */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --kopf-hoehe: 52px; --kachel-hoehe: 76px; --kachel-min: 140px; --abstand: 12px; }
+  .kopf { position: static; padding-top: 4px; padding-bottom: 4px; }
+  .logo-bild { height: 36px; }
+  .app-zeichen { height: 44px; }
+  .uebersicht { top: var(--abstand); }
+  .uebersicht ol { gap: 6px; }
+  .schritt-chip button { min-height: 44px; padding: 4px 10px 4px 4px; }
+  .schritt-chip .nr { width: 30px; height: 30px; }
+  .ablauf { grid-template-columns: 200px 1fr; }
+  .kachel { padding: 8px; }
+  .kachel-icon { font-size: 24px; }
+  .schritt-kopf { margin-bottom: 10px; }
+  .preis { font-size: clamp(44px, 18cqi, 80px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* Neupreis bekannt / Google Lens */
+/* Startseite: zwei Abkürzungen nebeneinander, auch hochkant auf dem Handy */
+.schnellwege { margin-bottom: var(--abstand); max-width: 720px; }
+.schnellweg-reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.schnellweg { position: relative; min-width: 0; }
+.schnellweg-knopf {
+  width: 100%; height: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 40px 8px 12px; font: inherit; font-size: 18px; line-height: 1.2; text-align: left;
+  color: var(--text); background: var(--flaeche); cursor: pointer;
+  border: var(--rand-breite, 1px) dashed var(--beere-rand); border-radius: var(--radius);
+}
+.schnellweg-icon { font-size: 24px; line-height: 1; flex-shrink: 0; }
+.schnellweg-frage {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  width: 32px; height: 32px; border-radius: 50%; padding: 0; cursor: pointer;
+  font: inherit; font-size: 17px; font-weight: 600; line-height: 1;
+  color: var(--pflaume); background: var(--beere-hell); border: var(--rand-breite, 1px) solid var(--beere-rand);
+}
+.schnellweg-frage::before { content: ''; position: absolute; inset: -8px; } /* größere Tippfläche */
+.schnellweg-frage[aria-expanded='true'] { background: var(--akzent); color: var(--auf-dunkel); border-color: var(--akzent); }
+.schnellweg-hilfe { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--flaeche); border: var(--rand-breite, 1px) solid var(--beere-rand); font-size: 16px; }
+.schnellweg-hilfe[hidden] { display: none; }
+@media (hover: hover) { .schnellweg-knopf:hover { border-color: var(--beere); } }
+@media (max-width: 479px) {
+  /* Hochkant: Icon über dem Text, „?“ oben rechts in der Ecke */
+  .schnellweg-knopf { flex-direction: column; gap: 4px; padding: 10px 28px; text-align: center; font-size: 17px; }
+  .schnellweg-frage { top: 6px; right: 6px; transform: none; width: 28px; height: 28px; font-size: 15px; }
+}
+@media (max-width: 359px) { .kopf-text { display: none; } }
+.badge.stufe-lens { background: var(--flaeche); color: var(--pflaume); border: var(--rand-breite, 1px) solid var(--beere-rand); }
+.lens-schritte { margin: 0 0 8px; padding-left: 1.4em; display: grid; gap: 6px; font-size: 1.05em; }
+.aktionen-links { margin-top: 8px; }
+.aktionen a.knopf { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.neupreis-form { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; max-width: 560px; margin-top: var(--abstand); }
+.neupreis-label { font-weight: 600; font-size: 1.05em; }
+.neupreis-zeile { display: flex; align-items: center; gap: 10px; }
+.neupreis-feld {
+  flex: 1; min-width: 0; width: 100%; font: inherit; font-size: 40px; font-weight: 600; line-height: 1.1;
+  padding: 10px 16px; border-radius: 14px; color: var(--text); background: var(--flaeche);
+  border: 2px solid var(--beere-rand);
+}
+.neupreis-feld:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; border-color: var(--akzent); }
+.neupreis-feld.ungueltig { border-color: var(--rot); }
+.neupreis-euro { font-size: 36px; font-weight: 600; color: var(--text-leise); }
+.neupreis-vorschau { margin: 0; font-size: 1.1em; }
+.neupreis-vorschau strong { font-size: 1.25em; color: var(--pflaume); }
+
+.lens-hilfe { padding: 10px 14px; border-radius: var(--radius); border: var(--rand-breite, 1px) solid var(--beere-rand); background: var(--flaeche); font-size: 16px; margin-top: 10px; }
+.lens-hilfe p { margin: 0; }
+.lens-hilfe p + p { margin-top: 6px; }
+.lens-hilfe a { color: var(--pflaume); font-weight: 600; }
+.lens-hilfe.hervorgehoben { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-rand); }
+.lens-hilfe.hervorgehoben a { color: inherit; }
+.lens-hilfe[hidden] { display: none; }
+
+/* Neupreis-Live-Rechner */
+.feld-mit-x { position: relative; flex: 1; min-width: 0; display: flex; }
+.feld-mit-x .neupreis-feld { padding-right: 60px; }
+.feld-leeren {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: 20px; line-height: 1; color: var(--text-leise); background: var(--beere-hell);
+}
+.neupreis-feld:placeholder-shown + .feld-leeren { display: none; }
+/* Suchfeld mit eigenem X (statt des kleinen X vom Browser) */
+.such-mit-x { flex: none; }
+.such-mit-x .suchfeld { width: 100%; padding-right: 56px; }
+.such-mit-x .suchfeld::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.such-mit-x .suchfeld:placeholder-shown + .feld-leeren { display: none; }
+.neupreis-feld.klein { font-size: 28px; }
+.neupreis-karte { margin: 4px 0 0; }
+.neupreis-karte .preis { margin: 4px 0; }
+.neupreis-karte .neupreis-vorschau { color: var(--auf-dunkel-leise); font-size: 16px; }
+.neupreis-karte.leer .preis { opacity: .5; }
+
+/* Große Schrift: Preisfelder skalieren mit der verfügbaren Breite, nichts wird abgeschnitten */
+.neupreis-zeile { container-type: inline-size; }
+.neupreis-zeile .neupreis-feld { font-size: clamp(22px, 13cqi, 40px); }
+.neupreis-zeile .neupreis-feld.klein { font-size: clamp(20px, 10cqi, 28px); }
+.neupreis-zeile .neupreis-euro { font-size: clamp(22px, 10cqi, 36px); }
+.feld-mit-x .neupreis-feld { padding-right: 52px; }
+.feld-leeren { width: 40px; height: 40px; right: 6px; }
+.feld-leeren::before { content: ''; position: absolute; inset: -4px; }
+/* Admin-Tabellen: Eingabefelder nie schmaler als ihr Inhalt, die Tabelle scrollt dafür seitlich */
+.tabelle input[type='text']:not(.zahl), .tabelle select { min-width: 10em; }
+.tabelle input.zahl { min-width: 5em; }
+
+/* ---------- Große Schrift: nichts abschneiden ---------- */
+/* Lange Wörter (z. B. „Funktionsmembran“) dürfen umbrechen statt über den Rand zu laufen. */
+.kachel-titel, .kachel-unter, .preis-label, .rechenweg dt, .rechenweg dd, .anteil-name, .schnellweg-knopf, h2, h3, legend, .segment span {
+  overflow-wrap: break-word; hyphens: none; -webkit-hyphens: none;
+}
+.rechenweg dl > * { min-width: 0; }
+.preis { font-size: clamp(34px, 22cqi, 120px); overflow-wrap: anywhere; }
+.neupreis-zeile .neupreis-feld { font-size: clamp(20px, 11cqi, 40px); }
+.feld-mit-x .neupreis-feld { padding-left: 12px; padding-right: 48px; }
+.tabelle input[type='text']:not(.zahl) { min-width: 15em; }
+.anteil-kopf { flex-wrap: wrap; }
+.anteil-steuerung { flex-wrap: wrap; }
+.anteil-steuerung input[type='range'] { min-width: 80px; }
+@media (max-width: 479px) {
+  :root[data-schrift='gross'] .kopf-text { display: none; }
+}
+/* Fieldsets schrumpfen sonst nicht unter ihre Inhaltsbreite (Dialog lief auf kleinen Handys rechts raus). */
+.ansicht-gruppe { min-width: 0; margin: 0; }
+.ansicht-inhalt { grid-template-columns: minmax(0, 1fr); }
+/* Startknöpfe: auf schmalen Handys mit großer Schrift kompakter, Wörter nicht mitten im Wort zerhacken */
+.schnellweg-knopf { overflow-wrap: break-word; }
+@media (max-width: 479px) {
+  :root[data-schrift='sehr-gross'] .schnellweg-knopf,
+  :root[data-schrift='gross'] .schnellweg-knopf { padding: 8px 6px 10px; font-size: 15px; min-height: 76px; }
+  :root[data-schrift='sehr-gross'] .schnellweg-frage,
+  :root[data-schrift='gross'] .schnellweg-frage { top: 4px; right: 4px; width: 24px; height: 24px; font-size: 13px; }
+  :root[data-schrift='sehr-gross'] .schnellweg-icon,
+  :root[data-schrift='gross'] .schnellweg-icon { font-size: 20px; }
+}
+/* Admin-Tabellen: Kopfzeile (Marke, Stufe, Häufig …) bleibt beim Scrollen stehen.
+   Dafür scrollt die Tabelle in ihrem eigenen Rahmen, auch senkrecht. */
+.tabelle-scroll { max-height: calc(72dvh / var(--zoom)); overflow: auto; overscroll-behavior: contain; }
+.tabelle thead th { z-index: 2; box-shadow: inset 0 -1px 0 var(--beere-rand); }
+/* Sehr schmale Handys mit großer Schrift: Felder etwas kompakter */
+.neupreis-zeile .neupreis-feld { font-size: clamp(16px, 10cqi, 40px); }
+@media (max-width: 379px) { .suchfeld { padding-left: 12px; padding-right: 12px; } }
+.tabelle input[type='text']:not(.zahl) { min-width: 9em; }
+/* Reiter umbrechen statt rechts abgeschnitten zu werden */
+.tabs { flex-wrap: wrap; overflow-x: visible; }
+/* Markenliste in der Preispflege: Buchstaben-Zwischenzeilen, die beim Scrollen oben kleben */
+.tabelle-marken thead th { height: 40px; box-sizing: border-box; }
+.buchstabe-zeile th {
+  position: sticky; top: 40px; z-index: 1;
+  padding: 4px 14px; font-size: 20px; font-weight: 600; letter-spacing: .04em;
+  color: var(--auf-dunkel); background: var(--akzent); text-align: left;
+}
+.abc-admin { margin: 10px 0 12px; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+.abc-admin .abc-knopf { min-height: 44px; font-size: 18px; }
+
+/* Logo: hell auf Weiß, im Dunkelmodus helle Variante ohne weißen Kasten */
+.logo-fuer-hell { display: var(--logo-hell-anzeige, block); }
+.logo-fuer-dunkel { display: var(--logo-dunkel-anzeige, none); background: transparent; }
+
+/* Carsten 29.11.2026: In Schaltflächen nie Wörter mit Bindestrich trennen, nur zwischen ganzen Wörtern umbrechen. */
+.kachel-titel, .kachel-unter { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+.am-stueck { white-space: nowrap; }
+.kachel-bild { width: 1.25em; height: 1.25em; }
+
+/* ======================================================================
+   Kleine Freuden: Begrüßung und schöne Funde
+   ====================================================================== */
+.freude {
+  position: fixed; z-index: 50; left: 50%; top: calc(var(--kopf-hoehe, 72px) + 12px);
+  /* body hat bei großer Schrift zoom, daher die Bildschirmbreite zurückrechnen. */
+  width: min(440px, calc((100vw - 32px) / var(--zoom, 1))); transform: translateX(-50%);
+  max-height: calc((100dvh - 120px) / var(--zoom, 1)); overflow: hidden;
+  display: flex; gap: 14px; align-items: center; padding: 16px 18px;
+  background: var(--flaeche); color: var(--text); border: 2px solid var(--gold);
+  border-radius: 18px; box-shadow: 0 12px 32px rgb(54 1 37 / .22); cursor: pointer;
+  animation: freude-rein .55s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.freude-gruss { border-color: var(--beere); }
+.freude.weg { animation: freude-raus .3s ease-in both; }
+.freude-symbol { font-size: 34px; line-height: 1; flex: none; animation: freude-wippen 1.2s ease-in-out .5s 2; }
+.freude-text { display: grid; gap: 2px; min-width: 0; }
+.freude-text strong { font-size: 20px; font-weight: 500; color: var(--pflaume); }
+.freude-text span { font-size: 16px; color: var(--text-leise); }
+.freude-luxus { background: linear-gradient(135deg, var(--flaeche) 55%, color-mix(in srgb, var(--gold) 22%, var(--flaeche))); }
+.freude-konfetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.freude-konfetti i {
+  position: absolute; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
+  background: var(--gold); animation: freude-konfetti 1.1s ease-out var(--d) both;
+}
+.freude-konfetti i:nth-child(3n + 1) { background: var(--beere); }
+.freude-konfetti i:nth-child(3n + 2) { background: var(--pflaume); width: 6px; height: 6px; border-radius: 50%; }
+@keyframes freude-rein { from { opacity: 0; transform: translate(-50%, -24px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes freude-raus { to { opacity: 0; transform: translate(-50%, -16px) scale(.96); } }
+@keyframes freude-wippen { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(12deg); } }
+@keyframes freude-konfetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+}
+/* Weniger Bewegung: Nachricht ja, Bewegung nein. */
+.ruhig .freude-konfetti { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .freude, .freude.weg, .freude-symbol { animation: none; }
+  .freude-konfetti { display: none; }
+}
+.rueckfrage { flex: 1 1 100%; margin: 0 0 4px; font-weight: 500; color: var(--pflaume); }
+@media (max-width: 420px) {
+  .freude { gap: 10px; padding: 14px; }
+  .freude-symbol { font-size: 26px; }
+}
+:root[data-schrift='sehr-gross'] .freude-symbol { display: none; }
+/* Saison (Carsten 29.11.2026): Schneeflocken im Advent, Ostereier zu Ostern. Nur bei der Begrüßung, kurz und dezent. */
+.saison-regen { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
+.saison-regen span {
+  position: absolute; top: -40px; font-size: calc(22px * var(--s)); line-height: 1; opacity: 0;
+  animation: saison-fall var(--t) cubic-bezier(.35, .1, .6, 1) var(--d) both;
+}
+.saison-weihnachten span { font-size: calc(26px * var(--s)); color: #6fa0d2; text-shadow: 0 0 3px rgb(255 255 255 / .9); }
+.saison-ostern span { font-size: calc(26px * var(--s)); }
+@keyframes saison-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: .9; }
+  80% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(200deg); }
+}
+.saison-ostern span { animation-name: saison-huepf; }
+@keyframes saison-huepf {
+  0% { opacity: 0; transform: translate(0, 0); }
+  10% { opacity: .95; }
+  85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(25deg); }
+}
+/* Herbst: Blätter schaukeln beim Fallen. Halloween: Kürbisse fallen, Fledermäuse flattern quer. */
+.saison-herbst span { font-size: calc(26px * var(--s)); animation-name: saison-blatt; }
+@keyframes saison-blatt {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: .95; }
+  25% { transform: translate(calc(var(--x) + 28px), 25dvh) rotate(40deg); }
+  50% { transform: translate(calc(var(--x) - 24px), 50dvh) rotate(-30deg); }
+  75% { transform: translate(calc(var(--x) + 20px), 75dvh) rotate(35deg); }
+  85% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--x), calc(100dvh / var(--zoom, 1) + 40px)) rotate(-10deg); }
+}
+.saison-halloween span { font-size: calc(26px * var(--s)); }
+.saison-regen span.flieg { left: -50px !important; top: var(--h); animation-name: saison-flug; animation-timing-function: linear; }
+/* Valentinstag: Herzen steigen auf. Sommer: Seifenblasen steigen auf. Silvester: Feuerwerk leuchtet auf. */
+.saison-regen span.steig, .saison-regen span.blase { top: auto; bottom: -50px; animation-name: saison-steig; animation-timing-function: ease-out; }
+.saison-regen span.blase {
+  width: calc(28px * var(--s)); height: calc(28px * var(--s)); border-radius: 50%;
+  border: 1.5px solid rgb(120 170 220 / .8); background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / .95) 0 12%, rgb(180 215 245 / .25) 35%, rgb(240 180 220 / .18) 70%, transparent 72%);
+}
+@keyframes saison-steig {
+  0% { opacity: 0; transform: translate(0, 0) scale(.8); }
+  12% { opacity: .95; }
+  50% { transform: translate(calc(var(--x) * -1), -50dvh) scale(1); }
+  85% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--x), calc(-100dvh / var(--zoom, 1) - 40px)) scale(1.05); }
+}
+.saison-regen span.funkel { top: var(--h); font-size: calc(34px * var(--s)); animation-name: saison-funkel; animation-duration: calc(var(--t) * .6); }
+.saison-regen span.knall {
+  top: var(--h); width: 8px; height: 8px; border-radius: 50%; background: currentColor; color: #e3bf5e;
+  --r: calc(52px * var(--s)); --q: calc(37px * var(--s));
+  box-shadow: 0 calc(var(--r) * -1) currentColor, var(--q) calc(var(--q) * -1) currentColor, var(--r) 0 currentColor, var(--q) var(--q) currentColor,
+    0 var(--r) currentColor, calc(var(--q) * -1) var(--q) currentColor, calc(var(--r) * -1) 0 currentColor, calc(var(--q) * -1) calc(var(--q) * -1) currentColor;
+  animation-name: saison-knall; animation-duration: calc(var(--t) * .55); animation-timing-function: ease-out;
+}
+.saison-regen span.knall:nth-child(3n + 1) { color: #c76aa6; }
+.saison-regen span.knall:nth-child(3n + 2) { color: #6f9fd8; }
+@keyframes saison-knall {
+  0% { opacity: 0; transform: scale(.1); }
+  15% { opacity: 1; }
+  70% { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.25) translateY(10px); }
+}
+.saison-regen span.zweig, .saison-regen span.kugel { width: calc(32px * var(--s)); height: calc(30px * var(--s)); background: center / contain no-repeat; }
+.saison-regen span.zweig { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M6 42 L42 6' stroke='%235b3a1e' stroke-width='2.2' stroke-linecap='round'/><g stroke='%232e7d4f' stroke-width='2.4' stroke-linecap='round'><path d='M12 36l-6-2M12 36l2 6M17 31l-7-3M17 31l3 7M22 26l-7-3M22 26l3 7M27 21l-7-3M27 21l3 7M32 16l-6-3M32 16l3 6M37 11l-5-2M37 11l2 5'/></g><g stroke='%233f9a63' stroke-width='1.6' stroke-linecap='round'><path d='M14.5 33.5l-5-4M19.5 28.5l-5-4M24.5 23.5l-5-4M29.5 18.5l-5-4M34.5 13.5l-4-3'/></g></svg>"); width: calc(44px * var(--s)); height: calc(44px * var(--s)); }
+.saison-regen span.kugel { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M24 2v6' stroke='%23b8860b' stroke-width='1.5'/><rect x='19' y='7' width='10' height='6' rx='1.5' fill='%23c9a227'/><circle cx='24' cy='29' r='16' fill='%23852767'/><circle cx='24' cy='29' r='16' fill='url%28%23g%29'/><defs><radialGradient id='g' cx='.35' cy='.3' r='.75'><stop offset='0' stop-color='%23fff' stop-opacity='.55'/><stop offset='.35' stop-color='%23fff' stop-opacity='.08'/><stop offset='1' stop-color='%23360125' stop-opacity='.45'/></radialGradient></defs><path d='M10 27q14 6 28 0' stroke='%23e3bf5e' stroke-width='1.6' fill='none' opacity='.8'/></svg>"); }
+.saison-weihnachten span.zweig, .saison-weihnachten span.kugel { animation-name: saison-blatt; }
+@keyframes saison-funkel {
+  0% { opacity: 0; transform: scale(.2) rotate(0); }
+  30% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  60% { opacity: .9; transform: scale(1) rotate(30deg); }
+  100% { opacity: 0; transform: scale(1.4) rotate(45deg); }
+}
+@keyframes saison-flug {
+  0% { opacity: 0; transform: translate(0, 0) scaleX(-1); }
+  8% { opacity: .95; }
+  25% { transform: translate(28vw, -30px) scaleX(-1); }
+  50% { transform: translate(56vw, 15px) scaleX(-1); }
+  75% { transform: translate(84vw, -25px) scaleX(-1); }
+  92% { opacity: .9; }
+  100% { opacity: 0; transform: translate(calc(100vw + 60px), 0) scaleX(-1); }
+}
+.ruhig .saison-regen { display: none; }
+@media (prefers-reduced-motion: reduce) { .saison-regen { display: none; } }
+
+/* Marken-Schritt: Abkürzungen ganz oben, kompakt in einer Reihe */
+.marken-schnell { margin-bottom: 14px; }
+.kacheln-schnell { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kacheln-schnell .kachel { min-height: 0; padding: 10px 8px; gap: 4px; }
+.kacheln-schnell .kachel-titel { font-size: 16px; line-height: 1.2; }
+@media (max-width: 560px) {
+  .kacheln-schnell .kachel-unter { display: none; }
+  .kacheln-schnell .kachel-titel { font-size: 15px; }
+}
+.marken-schnell-unten { margin-top: 20px; }
+
+/* ======================================================================
+   Reiter oben: Neue Methode / Bewährte Methode
+   ====================================================================== */
+.methoden-reiter {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: var(--abstand);
+  background: var(--beere-hell); border: 1px solid var(--beere-rand); border-radius: 999px; max-width: 520px;
+}
+.methode-tab {
+  min-height: 44px; padding: 6px 12px; border: 0; border-radius: 999px; background: none;
+  color: var(--beere); font-size: 17px; line-height: 1.15;
+}
+.methode-tab.aktiv { background: var(--akzent); color: var(--auf-dunkel); box-shadow: 0 2px 6px rgb(54 1 37 / .18); }
+@media (hover: hover) { .methode-tab:not(.aktiv):hover { background: var(--flaeche); } }
+.methode-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Bewährte Methode */
+.ordner-schnell { margin-bottom: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ordner-bereiche { margin: 12px 0 4px; }
+/* Oberkategorien: größere Kacheln mit Bild, darunter „Alle A–Z“ */
+.ordner-ober { --kachel-hoehe: 132px; }
+.ordner-ober .kachel-bild { width: 2.1em; height: 2.1em; }
+.ordner-alle { grid-template-columns: 1fr; margin-top: 12px; }
+.ordner-alle .kachel-unter { display: block; }
+.ordner-teile { scroll-margin-top: calc(var(--klebe-oben, 80px) + 8px); }
+.ober-zurueck { margin: 4px 0 12px; }
+.such-mit-x + .ordner-teile, .such-mit-x + .marken-ergebnisse { margin-top: 12px; }
+/* Namen der Oberkategorien nicht mitten im Wort trennen („Kos-tüme“) */
+.ordner-ober .kachel-titel { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; }
+.ordner-kein-material {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin: 0 0 10px; padding: 12px 18px;
+  border: 0; border-radius: var(--radius); background: var(--akzent); color: var(--auf-dunkel); text-align: left; cursor: pointer;
+  box-shadow: 0 3px 10px rgb(54 1 37 / .22);
+}
+.ordner-kein-material:active { transform: scale(.98); }
+.ordner-kein-material:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ordner-kein-material-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ordner-kein-material-text strong { font-size: 21px; font-weight: 600; line-height: 1.2; }
+.ordner-kein-material-text span { font-size: 15px; opacity: .9; }
+.ordner-kein-material { padding-right: 0; overflow: hidden; container-type: inline-size; }
+/* Breiter Knopf (Tablet, iPad, Laptop): „Weiter zum Preis“ in derselben Zeile wie „Kein besonderes Material“ (Carsten 29.11.2026). */
+@container (min-width: 520px) {
+  .ordner-kein-material-text { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
+  .ordner-kein-material-text span { font-size: 18px; }
+}
+/* Pfeil als abgesetztes, dunkleres Feld am rechten Rand (Carsten 29.11.2026, Variante D). */
+.pfeil-feld { flex: none; align-self: stretch; display: grid; place-items: center; width: 56px; padding: 0 16px; margin: -12px 0 -12px auto; background: rgb(0 0 0 / .18); }
+.pfeil-feld svg { width: 100%; height: auto; max-height: 30px; }
+.knopf-mit-pfeil { display: flex; align-items: center; padding: 0 0 0 24px; overflow: hidden; }
+.knopf-mit-pfeil-text { flex: 1; text-align: center; padding: 10px 0; }
+.knopf-mit-pfeil .pfeil-feld { margin: 0 0 0 12px; width: 58px; padding: 0 16px; }
+/* Material-Karten mit Pfeilfeld rechts (Carsten 29.11.2026, Variante A): hellrosa bei 0 %, lila sobald ein Anteil gewählt ist. */
+.ordner-material.ordner-material-mit-pfeil { grid-template-columns: minmax(0, 1fr) auto; padding-right: 0; overflow: hidden; }
+.ordner-material-mit-pfeil > * { grid-column: 1; }
+.ordner-material-mit-pfeil > .material-weiter { grid-column: 2; grid-row: 1 / span 3; margin: -12px 0; width: 52px; padding: 0 15px; border: 0; cursor: pointer; background: var(--akzent); color: var(--auf-dunkel); }
+.ordner-material-mit-pfeil > .material-weiter.aus { background: var(--beere-hell); color: var(--akzent); }
+.material-weiter:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.material-weiter:active { filter: brightness(.9); }
+/* „Fertig 🎉 / Nächstes Kleidungsstück“: zwei ruhige Zeilen statt zufälligem Umbruch, am Laptop in einer Zeile. */
+.knopf-zeile { display: block; }
+.knopf-zeile:first-child { font-weight: 600; }
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) { .knopf-zeile { display: inline; } }
+:root[data-schrift='sehr-gross'] .knopf-mit-pfeil { padding-left: 14px; }
+:root[data-schrift='sehr-gross'] .knopf-mit-pfeil-text { font-size: 16px; }
+.segment-knopf {
+  flex: 1 1 110px; min-height: 46px; padding: 6px 12px; border-radius: 12px;
+  border: var(--rand-breite) solid var(--beere-rand); background: var(--flaeche); color: var(--text);
+}
+.segment-zeile { display: block; white-space: nowrap; }
+.segment-knopf.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); color: var(--auf-dunkel); }
+/* Buchstaben-Zeilen wie in der Markenliste der Preispflege: kleben beim Scrollen oben */
+.ordner-gruppe { margin-top: 14px; }
+.ordner-buchstabe {
+  position: sticky; top: var(--klebe-oben, calc(var(--kopf-hoehe) + 4px)); z-index: 3;
+  margin: 0 0 10px; padding: 6px 14px; border-radius: 10px;
+  font-size: 22px; font-weight: 600; letter-spacing: .04em; line-height: 1.3;
+  color: var(--auf-dunkel); background: var(--akzent);
+  box-shadow: 0 0 0 6px var(--hintergrund);
+  scroll-margin-top: var(--klebe-oben, calc(var(--kopf-hoehe) + 4px));
+}
+.ordner-buchstabe .anzahl { font-size: 15px; font-weight: 400; letter-spacing: 0; opacity: .85; margin-left: 6px; }
+.abc-sprung { margin: 12px 0 4px; }
+.kachel-absprache .kachel-unter { color: #7a5300; color: light-dark(#7a5300, #ffcf5c); font-weight: 500; }
+.preis.preis-spanne { font-size: clamp(30px, 12cqi, 64px); }
+.ordner-materialien { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); margin: 12px 0; }
+.ordner-material { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; }
+.ordner-material-kopf { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ordner-material-kopf strong { font-weight: 500; font-size: 18px; }
+.ordner-anteil { margin-left: auto; font-weight: 500; color: var(--pflaume); font-size: 18px; }
+.ordner-material input[type='range'] { width: 100%; accent-color: var(--beere); min-height: 32px; }
+.ordner-schnellanteil { display: flex; gap: 8px; flex-wrap: wrap; }
+.knopf.knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 16px; flex: 1 1 70px; }
+.ordner-schnellanteil .knopf-klein { flex: 1 1 auto; min-width: 0; padding: 6px 4px; white-space: nowrap; }
+.ordner-schnellanteil .knopf-klein.aktiv { background: var(--akzent); border-color: var(--akzent); color: var(--auf-dunkel); }
+.ordner-tabelle { margin-top: var(--abstand); }
+.ordner-tabelle .tabelle { max-width: 360px; }
+
+
+/* Einstellungen: Zwischentitel vor den Ansicht-Optionen */
+.ansicht-zwischentitel { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--beere-rand); font-size: 1.05em; }
+
+/* Preis antippen zum Vorlesen */
+.preis-vorlesbar { cursor: pointer; }
+.preis-vorlesbar:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.preis-vorlesen { margin: 8px 0 0; font-size: 14px; color: var(--auf-dunkel-leise); }
+
+/* Handy (hoch und quer): Kopf und Schrittleiste scrollen mit weg, damit mehr Platz für die Liste bleibt.
+   Ganz oben sind sie wieder da. Die Buchstaben-Zeilen kleben dann direkt am oberen Rand. */
+@media (max-width: 699px), (max-height: 520px) {
+  .kopf, .uebersicht { position: static; }
+  .marken-ergebnisse { scroll-margin-top: 8px; }
+  /* Als App auf dem Home-Bildschirm nicht unter die Statusleiste rutschen. */
+  .ordner-buchstabe { top: calc(var(--klebe-oben, 0px) + env(safe-area-inset-top, 0px)); }
+}
+
+/* Handy: Das größere Logo braucht den Platz, „Preisfinder / Filiale“ entfällt dort (Filiale steht in der Preisliste). */
+@media (max-width: 479px) {
+  .kopf-text { display: none; }
+  .kopf { gap: 8px; }
+  .admin-zahnrad { margin-left: 4px; }
+}
+@media (max-width: 379px) {
+  :root[data-schrift='gross'] .logo-bild { height: 32px; }
+  /* Kleine Handys: App-Zeichen und Schriftzug etwas kleiner, damit Einstellungen und Preisliste daneben passen. */
+  .app-zeichen { height: 30px; margin-right: 4px; }
+  .logo-bild { height: 28px; }
+  /* Mit großer Schrift ist auf so kleinen Handys kein Platz: dann nur der Schriftzug. */
+  :root[data-schrift='gross'] .app-zeichen, :root[data-schrift='sehr-gross'] .app-zeichen { display: none; }
+}
+/* Schalter in den Einstellungen: bei sehr großer Schrift rutscht der Schalter unter den Text statt aus dem Bild. */
+.schalter { flex-wrap: wrap; }
+.schalter-text { flex: 1 1 9em; min-width: 0; }
+
+/* ======================================================================
+   Umbau Nutzererlebnis (28.11.2026)
+   ====================================================================== */
+
+/* ---------- Daumenleiste unten: Zurück, Suchen, Nächstes ---------- */
+.daumenleiste {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding: 6px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
+  background: color-mix(in srgb, var(--flaeche) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  border-top: 1px solid var(--beere-rand);
+  view-transition-name: daumenleiste;
+}
+.daumen-knopf {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 54px; border: 0; border-radius: 14px; background: none; color: var(--pflaume);
+  font-size: 13px; line-height: 1.1;
+}
+.daumen-knopf:disabled { opacity: .35; cursor: default; }
+.daumen-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.daumen-suchen { color: var(--beere); }
+@media (hover: hover) { .daumen-knopf:not(:disabled):hover { background: var(--beere-hell); } }
+@media (min-width: 700px) { .daumenleiste { grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; } }
+body:has(.daumenleiste) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+
+/* ---------- Preisleiste: Preis immer sichtbar (Handy) ---------- */
+.preisleiste {
+  position: fixed; left: 8px; right: 8px; z-index: 19;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px; padding: 6px 10px 6px 16px; border: 0; border-radius: 16px;
+  background: var(--akzent-stark); color: var(--auf-dunkel); text-align: left;
+  box-shadow: 0 6px 20px rgba(54, 1, 37, .25);
+  view-transition-name: preisleiste;
+}
+.preisleiste[hidden] { display: none; }
+.preisleiste-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+.preisleiste-was { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preisleiste-marke { font-size: 14px; color: var(--auf-dunkel-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preisleiste-preis { font-size: 24px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.preisleiste-pfeil { font-size: 28px; line-height: 1; opacity: .8; }
+.preisleiste:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Preisspalte rechts (iPad, Computer) ---------- */
+.preis-spalte { display: none; }
+.preis-spalte-leer { border: 2px dashed var(--beere-rand); border-radius: var(--radius); padding: 24px; text-align: center; color: var(--text-leise); }
+.preis-spalte-leer p { margin: 8px 0 0; font-size: 15px; }
+.preis-spalte-symbol { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--beere-hell); color: var(--beere); font-size: 28px; }
+.preis-karte-klein { padding: 18px 20px; }
+.preis-karte-klein .preis { font-size: clamp(36px, 16cqi, 64px); margin-bottom: 4px; }
+.preis-spalte .rechenweg, .blatt .rechenweg { margin-top: 12px; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 521px) {
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
+  :root:not([data-schrift='sehr-gross']) .preis-spalte { display: block; grid-area: spalte; position: sticky; top: calc(var(--klebe-oben, var(--kopf-hoehe)) + 12px); max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 110px); overflow-y: auto; }
+  :root:not([data-schrift='sehr-gross']) .preisleiste { display: none !important; }
+  :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1150px) and (min-height: 521px) {
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; align-items: start; }
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte > .uebersicht { grid-area: leiste; }
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte > .buehne { grid-area: buehne; }
+  :root[data-schrift='sehr-gross'] .preis-spalte { display: block; grid-area: spalte; position: sticky; top: calc(var(--klebe-oben, var(--kopf-hoehe)) + 12px); max-height: calc(100dvh / var(--zoom) - var(--kopf-hoehe) - 110px); overflow-y: auto; }
+  :root[data-schrift='sehr-gross'] .preisleiste { display: none !important; }
+  :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) and (min-height: 521px), (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 1000px) {
+  /* :root:not(...) wie oben, sonst gewinnt die Regel darüber und die Schritte stehen als drei breite Balken oben. */
+  :root:not([data-schrift='sehr-gross']) .ablauf.ordner.mit-preisspalte, .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste buehne spalte'; }
+}
+/* Große Schrift vergrößert alles (zoom): drei Spalten erst, wenn danach noch genug Breite bleibt. */
+@media (max-width: 1149px) {
+  :root[data-schrift='gross'] .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; }
+}
+@media (max-width: 1389px) {
+  :root[data-schrift='sehr-gross'] .ablauf.ordner.mit-preisspalte { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); grid-template-areas: 'leiste leiste' 'buehne spalte'; }
+}
+
+/* ---------- Rechenweg als Balken ---------- */
+.balken { display: flex; gap: 3px; height: 34px; margin: 4px 0 14px; border-radius: 10px; overflow: hidden; }
+.balken-teil { display: grid; place-items: center; min-width: 44px; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.balken-grund { background: #852767; }
+.balken-marke { background: #222e59; }
+.balken-material { background: #9f6e00; }
+.rechenweg-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.posten { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; }
+.posten-punkt { width: 12px; height: 12px; border-radius: 3px; background: var(--beere-rand); transform: translateY(1px); }
+.posten-grund .posten-punkt { background: #852767; }
+.posten-marke .posten-punkt { background: #222e59; }
+.posten-material .posten-punkt { background: #9f6e00; }
+.posten-rundung { color: var(--text-leise); font-size: .92em; }
+.posten-wert { font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root[data-modus='dunkel'] .posten-grund .posten-punkt, :root[data-modus='dunkel'] .balken-grund { background: #852767; }
+
+/* ---------- Blätter von unten (Suche, Rechenweg) ---------- */
+dialog.blatt {
+  width: min(680px, 100vw); max-width: 100vw; max-height: calc(100dvh / var(--zoom) - 24px);
+  margin: auto auto 0; padding: 0 0 env(safe-area-inset-bottom);
+  border: 0; border-radius: 22px 22px 0 0; background: var(--hintergrund); color: var(--text);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+dialog.blatt:not([open]) { display: none; }
+dialog.blatt::backdrop { background: rgba(31, 9, 21, .45); }
+.such-blatt { height: calc(100dvh / var(--zoom) - 24px); }
+.blatt-kopf { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 16px 8px; }
+.blatt-kopf h2 { font-size: 22px; color: var(--pflaume); }
+.blatt-griff { position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--beere-rand); }
+.blatt-inhalt { padding: 4px 16px 20px; overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+@media (min-width: 700px) { dialog.blatt { margin: auto; border-radius: 22px; } .such-blatt { height: min(760px, calc(100dvh / var(--zoom) - 48px)); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.ruhig) dialog.blatt[open] { animation: blatt-hoch .22s ease-out; }
+  @keyframes blatt-hoch { from { transform: translateY(40px); opacity: 0; } }
+}
+
+/* ---------- Suche ---------- */
+.such-zeile-oben { display: flex; gap: 10px; align-items: center; padding: 0 16px; }
+.such-zeile-oben .such-mit-x { flex: 1; min-width: 0; }
+.such-status { margin: 8px 16px 0; min-height: 1.3em; font-size: 15px; color: var(--text-leise); }
+.such-status:empty { display: none; }
+.such-erkannt { margin: 8px 0 4px; }
+.such-erkannt-titel { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-leise); }
+.such-erkannt-knopf {
+  width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left;
+  padding: 14px 16px; border: 0; border-radius: 16px; background: var(--akzent-stark); color: var(--auf-dunkel);
+}
+.such-erkannt-was { font-size: 20px; font-weight: 600; display: flex; flex-direction: column; min-width: 0; }
+.such-erkannt-was small { font-size: 15px; font-weight: 400; color: var(--auf-dunkel-leise); }
+.such-erkannt-knopf strong { font-size: 22px; white-space: nowrap; }
+.such-erkannt-ok { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: var(--auf-dunkel); color: var(--akzent-stark); font-weight: 600; font-size: 15px; }
+.such-erkannt-marke { margin: 0; font-size: 22px; font-weight: 600; }
+.such-erkannt-frage { margin: 2px 0 10px; font-size: 17px; }
+.such-zuletzt { display: grid; gap: 8px; }
+.such-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--beere-rand); border-radius: 14px; background: var(--flaeche); text-align: left; }
+.such-zeile span { display: flex; flex-direction: column; }
+.such-zeile small { color: var(--text-leise); font-size: 14px; }
+
+/* ---------- Übergänge zwischen den Schritten ---------- */
+.kopf { view-transition-name: kopf; }
+.ordner .buehne { view-transition-name: buehne; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(buehne), ::view-transition-new(buehne) { animation-duration: .24s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  :root[data-richtung='vor']::view-transition-old(buehne) { animation-name: raus-links; }
+  :root[data-richtung='vor']::view-transition-new(buehne) { animation-name: rein-rechts; }
+  :root[data-richtung='zurueck']::view-transition-old(buehne) { animation-name: raus-rechts; }
+  :root[data-richtung='zurueck']::view-transition-new(buehne) { animation-name: rein-links; }
+  @keyframes raus-links { to { transform: translateX(-30px); opacity: 0; } }
+  @keyframes rein-rechts { from { transform: translateX(40px); opacity: 0; } }
+  @keyframes raus-rechts { to { transform: translateX(40px); opacity: 0; } }
+  @keyframes rein-links { from { transform: translateX(-30px); opacity: 0; } }
+}
+.ordner-haeufig { margin-bottom: 8px; }
+
+/* ---------- Einführung beim ersten Start ---------- */
+dialog.einfuehrung {
+  width: min(460px, calc(100vw / var(--zoom) - 24px)); max-height: calc(100dvh / var(--zoom) - 24px); overflow: auto;
+  border: 0; border-radius: 24px; padding: 0; background: var(--flaeche); color: var(--text);
+}
+dialog.einfuehrung::backdrop { background: rgba(31, 9, 21, .55); }
+.einf-inhalt { padding: 28px 24px 22px; text-align: center; }
+.einf-symbol { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+.einf-inhalt h2 { font-size: 24px; color: var(--pflaume); margin-bottom: 10px; font-weight: 600; }
+.einf-inhalt > p { margin: 0 0 16px; font-size: 17px; line-height: 1.45; }
+.einf-punkte { display: flex; justify-content: center; gap: 6px; margin: 8px 0 4px; }
+.einf-punkte span { width: 8px; height: 8px; border-radius: 50%; background: var(--beere-rand); }
+.einf-punkte span.an { background: var(--akzent); width: 22px; border-radius: 4px; }
+.einf-zaehler { margin: 0 0 14px !important; font-size: 13px !important; color: var(--text-leise); }
+.einf-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.einf-knoepfe .knopf-haupt { flex: 1 1 140px; }
+.daumenleiste { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.daumen-knopf span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 479px) {
+  :root[data-schrift='sehr-gross'] .daumen-knopf { font-size: 11px; min-height: 48px; }
+  :root[data-schrift='sehr-gross'] .daumen-knopf svg { width: 22px; height: 22px; }
+  :root[data-schrift='sehr-gross']   :root[data-schrift='sehr-gross'] .preisleiste { padding: 6px 8px 6px 12px; gap: 8px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-preis { font-size: 19px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-was, :root[data-schrift='sehr-gross'] .preisleiste-marke { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-pfeil { display: none; }
+}
+@media (max-width: 479px) {
+  :root[data-schrift='sehr-gross'] .daumen-knopf { font-size: 10px; letter-spacing: -.01em; }
+  :root[data-schrift='sehr-gross'] .daumenleiste { gap: 0; padding-left: 2px; padding-right: 2px; }
+  :root[data-schrift='sehr-gross'] .preisleiste-marke { -webkit-line-clamp: 1; }
+}
+
+/* Schieberegler beim Material (Carsten 29.11.2026): Bahn hellrosa, Punkt kräftig, auch bei 0 % gut als Regler erkennbar.
+   --wert (aus JS) färbt den gewählten Teil der Bahn. */
+.ordner-material input[type='range'] {
+  --regler-bahn: #f6cfe4; --regler-rand: #e3a6c8; --regler-voll: var(--beere);
+  -webkit-appearance: none; appearance: none; background: transparent; height: 44px; cursor: pointer; margin: 4px 0;
+}
+.ordner-material input[type='range']::-webkit-slider-runnable-track {
+  height: 12px; border-radius: 999px; border: 1px solid var(--regler-rand);
+  background: linear-gradient(to right, var(--regler-voll) var(--wert, 0%), var(--regler-bahn) var(--wert, 0%));
+}
+.ordner-material input[type='range']::-moz-range-track {
+  height: 12px; border-radius: 999px; border: 1px solid var(--regler-rand); background: var(--regler-bahn);
+}
+.ordner-material input[type='range']::-moz-range-progress { height: 12px; border-radius: 999px; background: var(--regler-voll); }
+.ordner-material input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%;
+  background: var(--beere); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--regler-rand), 0 2px 6px rgb(0 0 0 / .25);
+}
+.ordner-material input[type='range']::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--beere); border: 4px solid #fff;
+  box-shadow: 0 0 0 2px var(--regler-rand), 0 2px 6px rgb(0 0 0 / .25);
+}
+.ordner-material input[type='range']:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus='hell']):not([data-kontrast='hell']) .ordner-material input[type='range'] { --regler-bahn: #5c2f4e; --regler-rand: #8a4f77; }
+}
+:root[data-modus='dunkel'] .ordner-material input[type='range'], :root[data-kontrast='dunkel'] .ordner-material input[type='range'] { --regler-bahn: #5c2f4e; --regler-rand: #8a4f77; }
+:root[data-kontrast='dunkel'] .ordner-material input[type='range'] { --regler-voll: #ffd34d; }
+:root[data-kontrast='hell'] .ordner-material input[type='range'] { --regler-bahn: #fff; --regler-rand: #000; --regler-voll: #000; }
+
+/* KW über dem Preis (Carsten 29.11.2026): klein, grau, rechtsbündig */
+.kw-in-karte { display: none; }
+.kw-hinweis { margin: 0 0 4px; text-align: right; font-size: 20px; font-weight: 500; letter-spacing: .04em; color: var(--text-leise); }
+
+/* Schritt „Welches Kleidungsstück?“: kompakte Kacheln mit großem Bild und gut lesbarer Schrift,
+   damit man wenig scrollen muss (Carsten 29.11.). Spalten und Aufbau richten sich nach der wirklich
+   verfügbaren Breite (Container-Abfragen), damit es auf jedem iPhone und Android und bei jeder
+   Schriftgröße passt. */
+.ordner-teile { container-type: inline-size; width: 100%; min-width: 0; }
+.ordner-ober { --kachel-hoehe: 0px; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ordner-ober .kachel { padding: 6px 4px 8px; gap: 3px; justify-content: flex-start; }
+.ordner-ober .kachel-titel { font-size: 16.5px; line-height: 1.15; }
+.ordner-teile .kachel-icon:has(.kachel-bild) { line-height: 0; }
+.ordner-teile .ordner-ober .kachel-bild { width: 46px; height: 46px; }
+/* Breit genug (je Kachel ab etwa 185 px): Bild links neben dem Namen, Kachel nur halb so hoch */
+@container (min-width: 380px) {
+  .ordner-ober .kachel { flex-direction: row; text-align: left; padding: 6px 8px 6px 6px; gap: 8px; min-height: 74px; }
+  .ordner-ober .kachel-titel { flex: 1; min-width: 0; font-size: 17px; }
+  .ordner-teile .ordner-ober .kachel-bild { width: 50px; height: 50px; }
+}
+@container (min-width: 600px) { .ordner-ober { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 820px) { .ordner-ober { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ordner-teile .ordner-ober .kachel-bild { width: 56px; height: 56px; } }
+.ordner-teile .kacheln-kompakt { --kachel-hoehe: 0px; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 520px) { .ordner-teile .kacheln-kompakt { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 760px) { .ordner-teile .kacheln-kompakt { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ordner-teile .kacheln-kompakt .kachel { padding: 5px 4px 6px; gap: 1px; justify-content: flex-start; }
+.ordner-teile .kachel-titel { font-size: 17.5px; line-height: 1.12; }
+.ordner-teile .kachel-unter { font-size: 15.5px; line-height: 1.15; }
+.ordner-teile .kachel-bild { width: 42px; height: 42px; }
+.ordner-schnell { gap: 8px; }
+/* Neuware und Google Lens: flache Knöpfe, kleines Bild links, Text immer in einer Zeile (Carsten 29.11.).
+   Die Schrift richtet sich nach der Breite (cqi = Breite der Bühne). Ist es für zwei nebeneinander zu eng,
+   stehen sie als flache Zeilen untereinander, damit die Schrift gut lesbar bleibt. */
+.buehne { container-type: inline-size; min-width: 0; }
+.ordner-schnell { gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ordner-schnell .kachel { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px; text-align: center; min-height: 46px; padding: 4px 5px; }
+.ordner-schnell .kachel-icon { flex: 0 0 auto; font-size: min(22px, calc(4cqi + 4px)); line-height: 1; }
+.ordner-schnell .kachel-titel { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; font-size: min(17.5px, calc((50cqi - 3px - 4cqi - 26px) / 10.2)); line-height: 1.2; letter-spacing: -.01em; }
+.ordner-schnell .kachel-unter { display: none; }
+@container (min-width: 460px) { .ordner-schnell { gap: 8px; } .ordner-schnell .kachel { gap: 8px; padding: 4px 8px; min-height: 50px; } .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 4cqi - 42px) / 10.2)); } }
+.ordner-alle .kachel { padding: 8px 6px; }
+.ordner-alle .kachel-titel { font-size: 17.5px; line-height: 1.12; }
+.ordner-teile .kachel-titel { max-width: 100%; }
+
+/* Carsten 29.11.: Leiste „Kategorie A–Z / Vintage / Textil“ und Suchfeld so flach wie „Neuware mit Etikett“,
+   alles einzeilig; „Alle Kleidungsstücke A–Z“ flach mit Bild links; untere Leiste niedriger. */
+.ordner-bereiche { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 8px 0 6px; }
+.ordner-bereiche .segment-knopf { min-height: 46px; padding: 4px 6px; white-space: nowrap; font-size: min(17.5px, calc((100cqi - 60px) / 14.5)); line-height: 1.2; }
+.ordner-bereiche .segment-zeile { display: inline; }
+.ordner-bereiche .segment-zeile + .segment-zeile::before { content: ' '; }
+.ordner-bereiche ~ .such-mit-x .suchfeld { min-height: 46px; padding-top: 6px; padding-bottom: 6px; font-size: min(18px, calc((100cqi - 96px) / 10.6)); }
+.ordner-bereiche ~ .such-mit-x .feld-leeren { width: 40px; height: 40px; }
+.ordner-alle .kachel { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 10px; min-height: 46px; padding: 4px 10px; }
+.ordner-alle .kachel-icon { font-size: 22px; line-height: 1; }
+.ordner-alle .kachel-titel { white-space: nowrap; font-size: min(17.5px, calc((100cqi - 70px) / 15.4)); }
+.daumenleiste { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+.daumen-knopf { min-height: 44px; gap: 1px; font-size: 12.5px; }
+.daumen-knopf svg { width: 22px; height: 22px; }
+body:has(.daumenleiste) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
+.preisleiste { bottom: calc(56px + env(safe-area-inset-bottom)); }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 521px) { :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1150px) and (min-height: 521px) { :root[data-schrift='sehr-gross'] body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } }
+
+/* ---------- Hinweis „Als App auf den Home-Bildschirm“ (Carsten 29.11.2026) ---------- */
+.install-hinweis {
+  max-width: 1320px; margin: 10px auto 0; padding: 0 var(--abstand);
+  display: flex; align-items: stretch; gap: 6px;
+}
+.install-hinweis-knopf {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 6px 12px; text-align: left; cursor: pointer;
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 12px;
+  background: var(--beere-hell); color: var(--text); font: inherit;
+}
+.install-hinweis-symbol { font-size: 22px; line-height: 1; flex-shrink: 0; }
+.install-hinweis-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.install-hinweis-text strong { font-weight: 600; color: var(--pflaume); font-size: 16px; }
+.install-hinweis-text small { font-size: 14px; color: var(--text-leise); }
+.install-hinweis-pfeil { margin-left: auto; font-size: 26px; line-height: 1; color: var(--beere); flex-shrink: 0; }
+.install-hinweis-weg {
+  flex: 0 0 46px; min-height: 46px; display: grid; place-items: center; cursor: pointer;
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 12px;
+  background: var(--flaeche); color: var(--text); font-size: 18px;
+}
+.install-hinweis-knopf:focus-visible, .install-hinweis-weg:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .install-hinweis-knopf:hover, .install-hinweis-weg:hover { border-color: var(--beere); } }
+.install-hinweis + .inhalt { padding-top: 10px; }
+.install-anleitung { display: grid; gap: 12px; }
+.install-geraet { margin: 0; font-size: 15px; color: var(--text-leise); }
+.install-oder { margin: 0; font-size: 15px; color: var(--text-leise); }
+.install-schritte { margin: 0; padding: 0; list-style: none; counter-reset: schritt; display: grid; gap: 10px; }
+.install-schritte li {
+  counter-increment: schritt; position: relative; padding: 10px 12px 10px 48px; min-height: 48px;
+  border-radius: 12px; background: var(--flaeche); border: var(--rand-breite, 1px) solid var(--beere-rand); font-size: 16px; line-height: 1.35;
+}
+.install-schritte li::before {
+  content: counter(schritt); position: absolute; left: 10px; top: 10px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--akzent); color: var(--auf-dunkel); font-weight: 700; font-size: 15px;
+}
+.install-ok { margin: 0; font-size: 17px; }
+.install-anleitung .erklaerung { margin: 0; }
+
+/* ---------- Einstellungen in Bereichen (Carsten 29.11.2026) ---------- */
+.ansicht-kopf { gap: 8px; }
+.ansicht-kopf h2 { flex: 1 1 auto; min-width: 0; font-size: 22px; line-height: 1.2; }
+.ansicht-zurueck {
+  flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 12px; background: var(--flaeche);
+  color: var(--pflaume); font-size: 28px; line-height: 1; padding: 0 0 3px;
+}
+.ansicht-bereiche { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ansicht-bereich {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; cursor: pointer;
+  text-align: left; font: inherit; color: var(--text);
+  border: var(--rand-breite, 1px) solid var(--beere-rand); border-radius: 14px; background: var(--flaeche);
+}
+.ansicht-bereich-symbol { font-size: 24px; line-height: 1; flex-shrink: 0; width: 30px; text-align: center; }
+.ansicht-bereich-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ansicht-bereich-titel { color: var(--pflaume); font-weight: 600; overflow-wrap: break-word; }
+.ansicht-bereich-unter { font-size: 14px; color: var(--text-leise); overflow-wrap: break-word; }
+.ansicht-bereich-pfeil { margin-left: auto; font-size: 26px; line-height: 1; color: var(--beere); flex-shrink: 0; }
+.ansicht-bereich:focus-visible, .ansicht-zurueck:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .ansicht-bereich:hover, .ansicht-zurueck:hover { border-color: var(--beere); } }
+.ansicht-reset { justify-content: center; }
+.ansicht-sofort { margin: 0; font-size: 14px; text-align: center; }
+.hilfe-liste { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 16px; }
+.ansicht-knoepfe { display: grid; gap: 8px; }
+.ansicht-knoepfe .knopf { width: 100%; }
+.ansicht-bereiche, .ansicht-inhalt > * { min-width: 0; }
+.ansicht-bereiche { grid-template-columns: minmax(0, 1fr); }
+.ansicht-bereich-titel, .ansicht-bereich-unter, .ansicht-kopf h2 { overflow-wrap: break-word; }
+.ansicht-reset .knopf { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: break-word; }
+/* Schmale Dialoge (z. B. iPhone SE mit sehr großer Schrift): weniger Rand, kein Symbol. */
+.ansicht-dialog { container-type: inline-size; }
+@container (max-width: 330px) {
+  .ansicht-inhalt { padding: 14px 12px 16px; gap: 14px; }
+  .ansicht-bereich { padding: 8px 10px; gap: 8px; }
+  .ansicht-bereich-symbol { display: none; }
+  .ansicht-bereich-pfeil { font-size: 22px; }
+  .ansicht-kopf h2 { font-size: 20px; }
+}
+/* Rechenweg im Dunkelmodus: Marken-Blau etwas heller, damit es sich vom Hintergrund abhebt. */
+:root[data-modus='dunkel'] .posten-marke .posten-punkt, :root[data-modus='dunkel'] .balken-marke { background: #3f5196; }
+@media (prefers-color-scheme: dark) { :root:not([data-modus='hell']):not([data-modus='dunkel']):not([data-kontrast='hell']):not([data-kontrast='dunkel']) :is(.posten-marke .posten-punkt, .balken-marke) { background: #3f5196; } }
+
+/* iPhone als App auf dem Home-Bildschirm (Carsten 29.11.2026): Mit durchsichtiger Statusleiste („black-translucent“)
+   legt iOS über den oberen Rand einen Unschärfe-Verlauf, der das Logo verwischt. Darum Statusleiste „default“
+   in index.html: Die App beginnt unter der Statusleiste, nichts wird überblendet. */
+
+/* ======================================================================
+   Preisliste pflegen (Ordner-Methode): jeder Bereich erklärt sich selbst
+   ====================================================================== */
+.pflege .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pflege .leise { color: var(--text-leise); font-size: 15px; margin: 6px 0 0; }
+.pflege > * + * { margin-top: 14px; }
+.pflege-formel { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-formel-titel { margin: 0 0 8px; font-weight: 500; color: var(--pflaume); }
+.pflege-formel-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pflege-formel-teil {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px;
+  border: 2px solid var(--beere-rand); border-radius: 999px; background: var(--beere-hell); color: var(--pflaume); font-size: 17px;
+}
+.pflege-formel-teil.aktiv { border-color: var(--akzent); }
+.pflege-formel-teil:focus-visible, .pflege-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pflege-op { font-size: 22px; font-weight: 600; color: var(--text-leise); padding: 0 2px; }
+.pflege-formel-ergebnis { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: var(--akzent-stark); color: var(--auf-dunkel); font-size: 17px; }
+.pflege-formel-unter { margin: 8px 0 0; font-size: 15px; color: var(--text-leise); }
+.pflege-status { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-status > p, .entwurf-hinweis > p { margin: 0 0 6px; }
+.pflege-statusbox .aktionen { margin-top: 10px; }
+.pflege-statusbox .hilfe { margin-top: 10px; }
+.pflege-liste-aenderungen { margin: 6px 0; }
+.pflege-liste-aenderungen summary { cursor: pointer; font-weight: 500; min-height: 40px; display: flex; align-items: center; }
+.pflege-liste-aenderungen ul { margin: 4px 0 6px; padding-left: 20px; display: grid; gap: 4px; }
+
+.pflege-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+@media (max-width: 479px) { .pflege-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .pflege-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pflege-tab {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  min-height: 60px; padding: 8px 10px; border: 2px solid var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--text);
+}
+.pflege-tab-icon { grid-row: 1 / 3; font-size: 24px; line-height: 1; }
+.pflege-tab-name { font-size: 17px; font-weight: 500; color: var(--pflaume); line-height: 1.2; overflow-wrap: break-word; min-width: 0; }
+@media (max-width: 479px) { .pflege-tab-name { font-size: 16px; } .pflege-tab { padding: 8px; column-gap: 6px; } .pflege-tab-icon { font-size: 21px; } }
+.pflege-tab-unter { font-size: 13px; color: var(--text-leise); line-height: 1.2; }
+.pflege-tab.aktiv { background: var(--akzent-stark); border-color: var(--akzent-stark); }
+.pflege-tab.aktiv .pflege-tab-name, .pflege-tab.aktiv .pflege-tab-unter { color: var(--auf-dunkel); }
+@media (hover: hover) { .pflege-tab:not(.aktiv):hover { border-color: var(--beere); } }
+
+.pflege-inhalt { margin-top: 18px; }
+.pflege-erklaerung { background: var(--beere-hell); border-left: 6px solid var(--akzent); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; }
+.pflege-erklaerung p { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4; }
+.pflege-erklaerung strong { font-weight: 600; color: var(--pflaume); }
+.pflege-marke { flex-shrink: 0; font-size: 20px; line-height: 1.2; }
+.pflege-hilfe-text { padding: 10px 14px 14px; font-size: 16px; }
+.pflege-hilfe-text p { margin: 0 0 8px; }
+.pflege-hilfe-text ol { margin: 0; padding-left: 22px !important; display: grid; gap: 6px; }
+.pflege-begriffe { margin: 0; display: grid; gap: 4px; }
+.pflege-begriffe dt { font-weight: 600; color: var(--pflaume); margin-top: 6px; }
+.pflege-begriffe dd { margin: 0; }
+.pflege-tipp { margin: 0; font-size: 15px; color: var(--text-leise); }
+
+.pflege-neu { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-neu-titel { margin: 0 0 8px; font-weight: 500; color: var(--pflaume); }
+.pflege-neu-felder { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.pflege-feld { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; min-width: 0; }
+.pflege-feld.breit { flex: 3 1 200px; }
+.pflege-feld > span { font-size: 14px; color: var(--text-leise); }
+.pflege-feld input, .pflege-feld select {
+  min-height: 46px; width: 100%; padding: 6px 10px; font-size: 17px;
+  border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text);
+}
+.pflege-feld input.zahl { text-align: right; }
+.pflege-feld .zahl-zelle { display: flex; flex-direction: column; }
+.pflege-neu-felder > .knopf { flex: 0 0 auto; }
+.pflege-regel .pflege-feld { max-width: 260px; }
+.pflege-regel .pflege-feld.breit { max-width: none; }
+
+.zahl-zelle { display: inline-flex; flex-direction: column; align-items: flex-end; }
+.pflege-vorher { font-size: 13px; color: var(--warn-text); white-space: nowrap; }
+.pflege-vorher:empty { display: none; }
+input.geaendert { border-color: var(--gold) !important; border-width: 2px !important; }
+.pflege-haken { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; cursor: pointer; }
+.pflege-haken input { width: 24px; height: 24px; accent-color: var(--beere); margin: 0; }
+.pflege-haken-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.loeschen.nachfragen { width: auto; padding: 0 10px; border-radius: 999px; background: var(--rot); color: #fff; font-size: 15px; white-space: nowrap; }
+
+.pflege-tabelle tr.mit-beispiel > * { background: var(--beere-hell); }
+.beispiel-zeile > td { background: var(--beere-hell); padding: 4px 12px 14px !important; }
+.pflege-rechnung-titel { margin: 4px 0 8px; font-weight: 600; color: var(--pflaume); }
+.pflege-rechnungen { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.pflege-rechnung { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 10px 12px; }
+.pflege-rechnung .pflege-rechnung-titel { font-weight: 500; font-size: 15px; color: var(--text-leise); margin: 0 0 6px; }
+.pflege-rechnung dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 0; margin: 0; font-size: 15px; }
+.pflege-rechnung dt { margin: 0; padding-right: 12px; overflow-wrap: anywhere; }
+.pflege-rechnung dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pflege-rechnung .summe { border-top: 1px solid var(--beere-rand); padding-top: 6px; font-weight: 600; color: var(--pflaume); font-size: 16px; }
+.pflege-rechnung-hinweis { margin: 8px 0 0; font-size: 14px; color: var(--text-leise); }
+.pflege-beispiele { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pflege-beispiele li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+.pflege-kette { font-variant-numeric: tabular-nums; margin-left: auto; }
+.pflege-kette strong { color: var(--pflaume); }
+.pflege-live { background: var(--beere-hell); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.pflege-live > p { margin: 0 0 6px; }
+.pflege-probe { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-probe .pflege-feld { max-width: 260px; }
+.pflege-regel { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; }
+.pflege-regel h3 { margin: 0 !important; font-size: 18px !important; }
+.pflege-regel .leise { margin: 4px 0 10px; }
+.pflege-bereiche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pflege-bereiche .segment-knopf { min-height: 46px; padding: 4px 6px; white-space: nowrap; }
+
+.pflege-ober { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.pflege-ober-karte { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.pflege-ober-kopf { display: flex; align-items: center; gap: 10px; }
+.pflege-ober-kopf input, .pflege-ober-karte select {
+  min-height: 46px; width: 100%; min-width: 0; padding: 6px 10px; font-size: 17px;
+  border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text);
+}
+.pflege-ober-kopf input { font-weight: 500; color: var(--pflaume); }
+.pflege-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pflege-chips li { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 12px; border-radius: 999px; background: var(--beere-hell); font-size: 15px; max-width: 100%; }
+.pflege-chips li > span { overflow-wrap: anywhere; }
+.chip-weg { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 50%; background: none; color: var(--rot); font-size: 15px; }
+@media (hover: hover) { .chip-weg:hover { background: var(--flaeche); } }
+
+/* Handy: Tabellenzeilen als Karten, jede Zelle mit eigener Beschriftung */
+@media (max-width: 599px) {
+  .pflege-tabelle thead { display: none; }
+  .pflege-tabelle, .pflege-tabelle tbody { display: block; }
+  .pflege-tabelle .buchstabe-zeile { display: block; }
+  .pflege-tabelle .buchstabe-zeile th { display: block; top: 0; }
+  .pflege-tabelle tr.pflege-zeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 10px; padding: 10px 12px; border-bottom: 1px solid var(--beere-rand); }
+  .pflege-tabelle tr.pflege-zeile > * { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: 0; min-width: 0; }
+  .pflege-tabelle tr.pflege-zeile > [data-label]::before { content: attr(data-label); font-size: 13px; color: var(--text-leise); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name { flex: 1 1 calc(100% - 60px); }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name input { min-width: 0 !important; width: 100%; font-weight: 500; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-loeschen { order: -1; flex: 0 0 auto; margin-left: auto; align-self: flex-end; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name { order: -2; }
+  .pflege-tabelle tr.pflege-zeile > .mitte { align-items: center; }
+  .pflege-tabelle tr.pflege-zeile th[scope='row'] { flex: 1 1 auto; align-self: center; font-size: 17px; font-weight: 500; }
+  .pflege-tabelle-klein tr.pflege-zeile > td { margin-left: auto; }
+  .pflege-tabelle .zahl-zelle { align-items: flex-start; }
+  .pflege-tabelle input.zahl { min-width: 0 !important; width: 6.5em; }
+  .pflege-tabelle .beispiel-zeile { display: block; }
+  .pflege-tabelle .beispiel-zeile > td { display: block; }
+  .pflege-formel-teil, .pflege-formel-ergebnis { font-size: 16px; padding: 4px 10px; }
+}
+/* Unsichtbare Beschriftungen (absolut) dürfen nicht aus dem Scrollrahmen herausragen */
+.pflege .tabelle-scroll, .pflege-haken { position: relative; }
+@media (max-width: 599px) {
+  /* Kartenzeilen als Raster: oben Name und ✕, darunter die Zahlen nebeneinander */
+  .pflege-tabelle tr.pflege-zeile:has(> .zelle-name) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: start; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-name { grid-column: 1 / 4; grid-row: 1; }
+  .pflege-tabelle tr.pflege-zeile > .zelle-loeschen { grid-column: 4; grid-row: 1; justify-self: end; }
+  .pflege-tabelle tr.pflege-zeile .zahl-zelle, .pflege-tabelle tr.pflege-zeile .zahl-zelle input.zahl { width: 100%; }
+  .pflege-tabelle tr.pflege-zeile > * { background: none !important; }
+  .pflege-tabelle tr.pflege-zeile.mit-beispiel { background: var(--beere-hell); }
+}
+.pflege-ober-inhalt > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--beere); font-size: 16px; }
+.pflege-ober-inhalt > summary::after { content: ' ▾'; margin-left: 6px; }
+.pflege-ober-inhalt[open] > summary::after { content: ' ▴'; }
+.pflege-ober-inhalt[open] > * + * { margin-top: 8px; }
+.pflege-ober-inhalt select { min-height: 46px; width: 100%; padding: 6px 10px; font-size: 17px; border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text); }
+@media (max-width: 599px) {
+  .pflege-tabelle-klein tr.pflege-zeile { align-items: center; flex-wrap: nowrap; }
+  .pflege-tabelle-klein tr.pflege-zeile > td { flex: 0 0 auto; }
+  .pflege-tabelle-klein tr.pflege-zeile > td input.zahl { width: 6em !important; }
+  .pflege-tabelle-klein tr.pflege-zeile > th[data-label]::before { display: none; }
+}
+/* Sicherung laden: deutliche Rückfrage, bevor alle Preise ersetzt werden */
+.pflege-sicherung:empty { display: none; }
+.pflege-sicherung-frage, .pflege-sicherung-fehler { border: 3px solid var(--rot); border-radius: var(--radius); background: var(--flaeche); padding: 14px 16px; }
+.pflege-sicherung-frage > p, .pflege-sicherung-fehler > p { margin: 0 0 10px; }
+.pflege-sicherung-titel { font-size: 20px; font-weight: 600; color: var(--rot); }
+.pflege-sicherung-ok { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); cursor: pointer; }
+.pflege-sicherung-ok input { width: 26px; height: 26px; flex-shrink: 0; margin: 0; accent-color: var(--rot); }
+.knopf-gefahr { background: var(--rot); border-color: var(--rot); color: #fff; }
+.knopf-gefahr:disabled { opacity: .45; cursor: not-allowed; }
+/* Oberkategorien wählen: bis zu vier, mit ✕ und „+“ */
+.ober-wahl { display: grid; gap: 6px; }
+.ober-wahl-zeile { display: flex; align-items: center; gap: 4px; }
+.ober-wahl-zeile select { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 6px 10px; font-size: 17px; border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text); }
+.ober-wahl-zeile .chip-weg { width: 44px; height: 44px; }
+.ober-plus { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; padding: 4px 14px 4px 6px; border: 2px dashed var(--beere-rand); border-radius: 999px; background: var(--flaeche); color: var(--beere); font-size: 16px; }
+.ober-plus-zeichen { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--akzent); color: var(--auf-dunkel); font-size: 22px; font-weight: 600; line-height: 1; }
+@media (hover: hover) { .ober-plus:hover { border-color: var(--beere); } }
+.ober-plus:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pflege-feld-ober { flex: 2 1 240px; }
+.pflege-ober-teil { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; max-width: 520px; }
+.pflege-ober-teil .pflege-rechnung-titel { margin-top: 0; font-size: 15px; }
+/* Speichern direkt auf dem Webspace */
+.pflege-server { margin-top: 10px; }
+.pflege-server input[type='password'] { min-height: 46px; width: 100%; padding: 6px 10px; font-size: 17px; border: 1px solid var(--beere-rand); border-radius: 8px; background: var(--flaeche); color: var(--text); }
+.pflege-server-meldung { margin: 8px 0 0; font-size: 15px; }
+.pflege-server-meldung:empty { display: none; }
+.pflege-server-meldung.ok { color: var(--ok); font-weight: 500; }
+.pflege-server-meldung.fehler-text { color: var(--rot); font-weight: 500; }
+
+/* Carsten 29.11.2026: keine Silbentrennung in Knöpfen und Kacheln, auf keinem Gerät. */
+button, .knopf, .kachel, .kachel *, .schritt-chip, .segment span { hyphens: none !important; -webkit-hyphens: none !important; }
+
+/* Untere Leiste (Carsten 29.11.2026): links Zurück, daneben ein langes Suchfeld. */
+.daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+@media (min-width: 700px) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 520px); justify-content: center; } }
+.daumen-zurueck { min-width: 54px; padding: 0 4px; }
+.daumen-suchfeld {
+  display: flex; align-items: center; gap: 8px; min-height: 46px; min-width: 0; padding: 0 14px;
+  border: 1.5px solid var(--beere-rand); border-radius: 999px; background: var(--flaeche); color: var(--text-leise);
+  font: inherit; font-size: clamp(14px, calc((100vw / var(--zoom, 1) - 110px) / 13.5), 17px); text-align: left; cursor: text;
+}
+.daumen-suchfeld svg { flex: none; width: 22px; height: 22px; color: var(--beere); }
+.daumen-suchfeld-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daumen-suchfeld:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) { .daumen-suchfeld:hover { border-color: var(--beere); } }
+@media (max-width: 479px) { :root[data-schrift='sehr-gross'] .daumen-suchfeld { padding: 0 12px; gap: 6px; } }
+
+/* Einstellungen: Animationen im Jahr (Carsten 29.11.2026) */
+.saison-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.saison-zeile { border: 1px solid var(--beere-rand); border-radius: 14px; padding: 12px 14px; background: var(--flaeche); display: grid; gap: 10px; }
+.saison-zeile.saison-aus .saison-zeitraum { opacity: .5; }
+.saison-zeitraum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 15px; color: var(--text-leise); }
+.saison-auto { flex: 1 1 14em; min-width: 0; }
+.saison-von-bis { display: flex; flex-wrap: wrap; gap: 6px 14px; flex: 1 1 16em; }
+.saison-datum { display: inline-flex; align-items: center; gap: 6px; }
+.saison-datum-label { min-width: 1.8em; }
+.saison-datum select { min-height: 40px; padding: 4px 6px; border: 1px solid var(--beere-rand); border-radius: 10px; background: var(--flaeche); color: var(--text); font: inherit; font-size: 16px; }
+.knopf-klein { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+
+/* Vorschau der Animation über den Einstellungen: durchsichtige Bühne im obersten Bereich. */
+dialog.saison-buehne { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+dialog.saison-buehne::backdrop { background: transparent; }
+dialog.saison-buehne .saison-regen { position: absolute; }
+/* Sehr große Schrift bis Tablet-Breite: App-Zeichen weglassen, sonst passt der Kopf nicht (Carsten 29.11.2026). */
+@media (max-width: 699px) { :root[data-schrift='sehr-gross'] .app-zeichen { display: none; } }
+.marken-schnell .ordner-schnell { margin-bottom: 0; }
+/* Info-Hinweis mit rundem „i“ (Carsten 29.11.2026), z. B. über den Buchstaben bei „Welche Marke?“. */
+.info-hinweis { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--text-leise); font-size: 16px; line-height: 1.4; }
+.info-zeichen { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--akzent); color: var(--auf-dunkel); font: italic 700 15px/1 Georgia, 'Times New Roman', serif; }
+.marken-schnell + .info-hinweis + .abc { margin-top: 8px; }
+.abc + .marken-ergebnisse { margin-top: 14px; }
+.material-info { margin: 4px 0 12px; }
+/* Marke: Lupe klein und quadratisch links neben „Ohne Marke“ und „Google Lens“; aufgeklappt das Suchfeld über die ganze Breite (Carsten 29.11.2026). */
+.marken-oben { display: flex; flex-wrap: nowrap; gap: 6px; align-items: stretch; }
+.marken-oben > .ordner-schnell { flex: 1; min-width: 0; container-type: inline-size; }
+.lupe-knopf { flex: none; width: 46px; min-height: 46px; display: grid; place-items: center; padding: 0; border: 2px dashed var(--beere-rand); border-radius: var(--radius); background: var(--flaeche); color: var(--akzent); cursor: pointer; }
+.lupe-knopf svg { width: 24px; height: 24px; }
+.lupe-knopf:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.marken-oben.offen .marken-suchfeld { flex: 1; animation: suche-auf .18s ease-out; transform-origin: left center; }
+@keyframes suche-auf { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }
+.ruhig .marken-oben.offen .marken-suchfeld { animation: none; }
+.such-mit-x .suchfeld:placeholder-shown + .marken-suche-zu { display: block; }
+/* Kurze Titel („Ohne Marke“, „Google Lens“) neben der Lupe: Schrift an die schmalere Reihe anpassen. */
+.marken-oben .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 43px) / 6)); }
+
+/* Warndreieck vor dem Preis bei „A“, in Beere (Variante C, Carsten 29.11.2026) */
+.warn-zeichen { display: inline-block; width: .78em; height: .78em; margin-right: .18em; vertical-align: -.04em; color: #852767; flex: none; }
+.warn-zeichen svg { display: block; width: 100%; height: 100%; }
+.preisleiste-preis .warn-zeichen { width: .9em; height: .9em; vertical-align: -.12em; }
+.preis-offen-hinweis strong { font-weight: 700; }
+/* Sehr große Schrift auf kleinen Handys: Icons in den Marken-Schnellkacheln weglassen, damit die Titel lesbar bleiben */
+@media (max-width: 379px) {
+  :root[data-schrift='sehr-gross'] .marken-oben .kachel-icon { display: none; }
+  :root[data-schrift='sehr-gross'] .marken-oben .ordner-schnell .kachel-titel { font-size: min(17.5px, calc((50cqi - 16px) / 6)); }
+}
+
+/* Großer Preis auf Tablet, iPad und Laptop: Preis und erste Zeile (Kleidungsstück · Marke) schließen ungefähr bündig ab.
+   Feinabstimmung in gleichBreit() (js/ordner-ansicht.js). Carsten 29.11.2026 */
+@container (min-width: 560px) {
+  .preis-karte-gross .preis-label { --breit: 1; font-size: 22px; }
+  .preis-karte-gross .preis, .preis-karte-gross .preis.preis-spanne { font-size: clamp(80px, 13cqi, 150px); margin: 10px 0 14px; }
+  .preis-karte-gross .preis-offen-hinweis { font-size: 19px; }
+}
+
+/* Kamera und Fragezeichen in Zweimalschön-Beere (Carsten 29.11.2026), wie die Lupe */
+.symbol-beere { display: inline-grid; place-items: center; color: var(--beere); }
+.symbol-beere svg { width: 1.15em; height: 1.15em; display: block; }
+.lupe-knopf { color: var(--beere); }
+
+/* ---------- Preisliste-Pflege: Nicht gefunden (Carsten 29.11.2026) ---------- */
+.ng { display: grid; gap: 12px; }
+.ng-quelle { margin: 0; color: var(--text-leise); font-size: 15px; }
+.ng-filter { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; }
+.ng-mindestens { flex: 0 1 260px; }
+.ng-mindestens select { width: 100%; min-height: 44px; font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--beere-rand); background: var(--flaeche); color: inherit; }
+.ng-passwort { max-width: 420px; }
+.ng-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ng-eintrag { background: var(--flaeche); border: 1px solid var(--beere-rand); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
+.ng-kopf { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.ng-anzahl { flex: 0 0 auto; min-width: 52px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 999px; background: var(--akzent-stark); color: var(--auf-dunkel); font-weight: 600; font-size: 17px; }
+.ng-text { display: grid; min-width: 0; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.ng-text small { font-size: 14px; font-weight: 400; color: var(--text-leise); }
+.ng-varianten, .ng-hinweis { margin: 0; font-size: 15px; color: var(--text-leise); overflow-wrap: anywhere; }
+.ng-erledigt .ng-hinweis { color: var(--ok); font-weight: 500; }
+.ng-knoepfe, .ng-vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; }
+.ng-knoepfe .knopf, .ng-vorschlaege .knopf { flex: 1 1 auto; }
+.ng-zuordnen { border-top: 1px solid var(--beere-rand); padding-top: 10px; display: grid; gap: 8px; }
+.ng-zuordnen > p { margin: 0; }
+.ng-ignorierte { justify-self: start; }
+@media (max-width: 479px) { .ng-knoepfe .knopf { flex-basis: 100%; } }
+/* Symbol genau in der Mitte der Kachel: gleicher Abstand nach oben und unten (Carsten 29.11.2026) */
+.kachel-icon:has(> .symbol-beere) { display: flex; align-items: center; justify-content: center; line-height: 0; align-self: center; }
+
+/* ---------- Leichter 3D-Effekt für alle Schaltflächen (Variante A, etwas kräftiger; Carsten 30.11.2026) ----------
+   Die Knöpfe heben sich mit einem weichen Schatten vom Hintergrund ab und wirken wie leicht erhabene Tasten.
+   Beim Antippen wird der Schatten kleiner, die Taste „geht runter“. Farben über --taste-* je Modus. */
+:root {
+  --taste-schatten: 0 1px 2px rgb(42 0 28 / .16), 0 4px 12px rgb(42 0 28 / .14);
+  --taste-schatten-voll: 0 1px 3px rgb(42 0 28 / .24), 0 5px 14px rgb(42 0 28 / .22);
+  --taste-gedrueckt: 0 1px 2px rgb(42 0 28 / .16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus='hell']):not([data-theme='light']) {
+    --taste-schatten: 0 1px 2px rgb(0 0 0 / .55), 0 4px 12px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .06);
+    --taste-schatten-voll: 0 1px 3px rgb(0 0 0 / .6), 0 5px 14px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .12);
+    --taste-gedrueckt: 0 1px 2px rgb(0 0 0 / .5);
+  }
+}
+:root[data-modus='dunkel'], :root[data-theme='dark'], :root[data-kontrast='dunkel'] {
+  --taste-schatten: 0 1px 2px rgb(0 0 0 / .55), 0 4px 12px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .06);
+  --taste-schatten-voll: 0 1px 3px rgb(0 0 0 / .6), 0 5px 14px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .12);
+  --taste-gedrueckt: 0 1px 2px rgb(0 0 0 / .5);
+}
+.kachel, .abc-knopf, .knopf, .knopf-klein, .lupe-knopf, .zurueck, .schritt-chip button, .ordner-material, .daumen-suchfeld {
+  box-shadow: var(--taste-schatten);
+}
+.knopf-haupt, .ordner-kein-material, .schritt-chip.aktiv button, .knopf-mit-pfeil, .abc-knopf.aktiv, .preisleiste {
+  box-shadow: var(--taste-schatten-voll);
+}
+.kachel:active, .abc-knopf:active, .knopf:active, .knopf-klein:active, .lupe-knopf:active, .zurueck:active,
+.schritt-chip button:active, .ordner-kein-material:active, .daumen-suchfeld:active { box-shadow: var(--taste-gedrueckt); }
+.abc-knopf:disabled, .kachel-aus, .schritt-chip button:disabled { box-shadow: none; }
+
+/* „Preisliste“ ganz unten in den Einstellungen (Carsten 30.11.2026) */
+.ansicht-preisliste { width: 100%; margin-top: 14px; }
+
+/* ---------- Nebentexte größer und dunkler (Carsten 30.11.2026) ----------
+   Kachel-Unterzeilen (z. B. „Aufschlag +4,00 €“, Preise der Kleidungsstücke), Aufschläge im Material-Schritt,
+   „A = Absprache“ und „Zurück“ unten: mindestens 15 px, dunkleres Grau statt --text-leise. */
+:root { --text-neben: light-dark(#4a3743, #ddcbd6); }
+:root[data-kontrast='hell'], :root[data-kontrast='dunkel'] { --text-neben: var(--text-leise); }
+.kachel-unter, .ordner-teile .kachel-unter { font-size: 15px; color: var(--text-neben); }
+.ordner-teile .kachel-unter { font-size: 15.5px; }
+.kachel-absprache .kachel-unter { color: light-dark(#5e4000, #ffd77a); }
+.daumen-knopf { font-size: 15px; }
+
+/* Material Variante C (Carsten 30.11.2026): erst ankreuzen, dann Regler und Prozent-Knöpfe. */
+.ordner-materialien { align-items: start; }
+.ordner-material.ordner-material-ankreuzen { padding: 0; gap: 0; }
+.ordner-material-ankreuzen:not(.offen) { grid-template-columns: minmax(0, 1fr); }
+.ordner-material-ankreuzen:not(.offen) > .material-weiter,
+.ordner-material-ankreuzen:not(.offen) > .material-anteil,
+.ordner-material-ankreuzen:not(.offen) .ordner-anteil { display: none; }
+.ordner-material-ankreuzen.offen { border: 2px solid var(--akzent); }
+.ordner-material-mit-pfeil.ordner-material-ankreuzen > .material-weiter { grid-row: 1 / span 2; margin: 0; }
+button.ordner-material-kopf { appearance: none; background: none; border: 0; font: inherit; color: inherit; text-align: left; width: 100%;
+  padding: 12px 14px; min-height: 56px; cursor: pointer; align-items: center; flex-wrap: wrap; row-gap: 2px; -webkit-tap-highlight-color: transparent; }
+.ordner-material-ankreuzen.offen > button.ordner-material-kopf { padding: 11px 13px 6px; }
+button.ordner-material-kopf:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: var(--radius); }
+.material-box { flex: none; width: 28px; height: 28px; border: 2px solid var(--akzent); border-radius: 8px; display: grid; place-items: center; color: transparent; background: var(--flaeche); }
+.material-box svg { width: 20px; height: 20px; }
+.offen .material-box { background: var(--akzent); color: var(--auf-dunkel); }
+.material-anteil { display: grid; gap: 8px; padding: 0 13px 12px; }
+.material-frage { margin: 0; font-size: 15px; color: var(--text-neben); }
+.material-frage { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.material-frage .ordner-anteil { margin-left: auto; white-space: nowrap; }
+
+/* Fußleiste und Kopf (Carsten 30.11.2026): unten Zurück + Auswahl mit Preis, Suche oben rechts. */
+.daumenleiste .preisleiste {
+  position: static; left: auto; right: auto; bottom: auto; z-index: auto;
+  min-height: 52px; min-width: 0; padding: 5px 8px 5px 14px; gap: 10px; border-radius: 14px;
+  box-shadow: var(--taste-schatten);
+}
+.daumenleiste .preisleiste-preis { font-size: 22px; }
+body:has(.daumenleiste), body:has(.daumenleiste):has(.preisleiste:not([hidden])) { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+.daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 1fr); }
+@media (min-width: 700px) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: auto minmax(0, 560px); } }
+.kopf .such-knopf { margin-left: 0; border: 0; background: none; cursor: pointer; }
+body.admin-modus .such-knopf { display: none; }
+/* Carsten 30.11.2026: Am Computer (Maus) kein „Zurück“ unten, dort gibt es den Zurück-Pfeil am Titel.
+   Handys und Tablets behalten ihn. Ist dann unten nichts mehr übrig, entfällt die Fußleiste ganz. */
+@media (hover: hover) and (pointer: fine) {
+  .daumen-zurueck { display: none !important; }
+  .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: minmax(0, 560px); justify-content: center; }
+  .daumenleiste:not(:has(.preisleiste:not([hidden]))) { display: none; }
+  body:has(.daumenleiste):not(:has(.preisleiste:not([hidden]))) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (min-height: 521px) {
+  :root:not([data-schrift='sehr-gross']) .daumenleiste { display: none; }
+  :root:not([data-schrift='sehr-gross']) body:has(.daumenleiste) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1150px) and (min-height: 521px) {
+  :root[data-schrift='sehr-gross'] .daumenleiste { display: none; }
+  :root[data-schrift='sehr-gross'] body:has(.daumenleiste) { padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
+}
+/* Carsten 30.11.2026: Fußleiste auf Handys und Tablets über die volle Breite, Ränder bündig mit dem Inhalt darüber. */
+.daumenleiste, :root[data-schrift] .daumenleiste {
+  grid-template-columns: auto minmax(0, 1fr); justify-content: stretch;
+  padding-left: max(var(--abstand), env(safe-area-inset-left), calc((100% - 1320px) / 2 + var(--abstand)));
+  padding-right: max(var(--abstand), env(safe-area-inset-right), calc((100% - 1320px) / 2 + var(--abstand)));
+}
+.daumenleiste .daumen-zurueck { margin-left: -4px; }
+@media (hover: hover) and (pointer: fine) { .daumenleiste, :root[data-schrift] .daumenleiste { grid-template-columns: minmax(0, 1fr); } }
+/* Carsten 30.11.2026: längerer Text „Zeige alle Kleidungsstücke A–Z als Liste an“: darf am Handy umbrechen. */
+.ordner-alle .kachel { grid-template-columns: auto minmax(0, max-content); max-width: 100%; }
+.ordner-alle .kachel-titel { white-space: normal; text-wrap: balance; font-size: 16.5px; line-height: 1.2; text-align: left; }
+
+/* Carsten 30.11.2026: Auf Handys und Tablets (Touch) schmalere Schritt-Knöpfe oben und weniger Weißraum um die
+   Überschrift, damit mehr Oberkategorien auf den Bildschirm passen. Computer mit Maus bleiben wie bisher. */
+@media (hover: none), (pointer: coarse) {
+  .uebersicht { padding-top: 6px; padding-bottom: 6px; }
+  .uebersicht ol { gap: 6px; }
+  .schritt-chip button { min-height: 38px; padding: 2px 12px 2px 3px; gap: 6px; }
+  .schritt-chip .nr { width: 28px; height: 28px; font-size: 14px; }
+  .chip-label { font-size: 12.5px; }
+  .chip-wert { font-size: 13px; }
+  .chip-text { line-height: 1.1; }
+  .ablauf { gap: 8px; }
+  .schritt-kopf { margin-bottom: 8px; gap: 10px; }
+  .schritt-kopf .zurueck { width: 40px; height: 40px; }
+  .schritt-kopf h2 { margin: 0; }
+}
+
+/* Carsten 30.11.2026: Als App auf dem iPhone (Home-Bildschirm) lag der Kopf beim Kleben unter der Statusleiste, und iOS
+   blendet diesen Bereich weich aus. Jetzt reicht der weiße Kopf selbst bis hinter die Statusleiste und das Logo beginnt
+   erst darunter. Der Seitenrand oben (Body) entfällt dafür. */
+body { padding-top: 0; }
+.kopf { padding-top: calc(8px + env(safe-area-inset-top, 0px)); min-height: calc(var(--kopf-hoehe) + env(safe-area-inset-top, 0px)); }
+/* iOS blendet als App oben einen Streifen weich aus: dort nur weiße Kopffläche, das Logo beginnt darunter. */
+@media (display-mode: standalone) and (hover: none) { .kopf { padding-top: calc(24px + env(safe-area-inset-top, 0px)); } }
+@media (orientation: landscape) and (max-height: 520px) { .kopf { padding-top: calc(4px + env(safe-area-inset-top, 0px)); } }
+.uebersicht { top: calc(var(--kopf-hoehe) + 4px + env(safe-area-inset-top, 0px)); }
+@media (display-mode: standalone) and (hover: none) { .uebersicht { top: calc(var(--kopf-hoehe) + 20px + env(safe-area-inset-top, 0px)); } }
+/* Carsten 30.11.2026: Schritt-Knöpfe auf Handys und Tablets gleichmäßig über die ganze Zeilenbreite. */
+@media (hover: none), (pointer: coarse) {
+  .uebersicht ol { overflow: visible; }
+  .uebersicht ol > .schritt-chip { flex: 1 1 0; min-width: 0; }
+  .schritt-chip button { width: 100%; min-width: 0; padding-right: 8px; }
+  .chip-text { min-width: 0; overflow: hidden; }
+  .chip-label, .chip-wert { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media ((hover: none) or (pointer: coarse)) and (max-width: 359px) {
+  .schritt-chip .nr { width: 24px; height: 24px; font-size: 12px; }
+  .schritt-chip button { gap: 4px; padding-right: 6px; }
+}
+@media ((hover: none) or (pointer: coarse)) and (max-width: 600px) {
+  :root[data-schrift='sehr-gross'] .schritt-chip .nr { display: none; }
+  :root[data-schrift='sehr-gross'] .schritt-chip button { padding-left: 12px; }
+}
